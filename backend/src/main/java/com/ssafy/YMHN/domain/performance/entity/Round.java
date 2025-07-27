@@ -21,7 +21,7 @@ public class Round extends BaseEntity {
     private Long roundNum;
 
     @Column(nullable = false)
-    private LocalDateTime ticketingDateTime;
+    private LocalDateTime ticketingDatetime;
 
     @Column(nullable = false)
     private LocalDateTime openStart;

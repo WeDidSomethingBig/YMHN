@@ -21,10 +21,10 @@ public class Performance extends BaseEntity {
     private String name;
 
     @Column(nullable = false)
-    private LocalDateTime startDateTime;
+    private LocalDateTime startDatetime;
 
     @Column(nullable = false)
-    private LocalDateTime endDateTime;
+    private LocalDateTime endDatetime;
 
     @Column(nullable = false)
     private String place;
