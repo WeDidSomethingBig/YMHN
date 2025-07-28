@@ -1,15 +1,17 @@
-import styled from 'styled-components';
+import styled from "styled-components";
+import { useState } from "react";
+import UserMenuTab from "./UserMenuTab";
 
 const HeaderContainer = styled.header`
   position: relative;
   width: 100%;
   height: 66px;
-  background: #FFFAEC;
+  background: #fffaec;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
-  border-bottom: 1px solid #8B6852;
+  border-bottom: 1px solid #8b6852;
   box-sizing: border-box;
   z-index: 10;
 `;
@@ -43,7 +45,7 @@ const Logo = styled.div`
   height: 68px;
   font-size: 24px;
   font-weight: 700;
-  color: #8B6852;
+  color: #8b6852;
   background: none;
   letter-spacing: -1px;
 `;
@@ -92,30 +94,71 @@ interface HeaderProps {
   onNotificationClick?: () => void;
   onMenuClick?: () => void;
   hasNotification?: boolean;
+  userName?: string;
+  onInfoManagementClick?: () => void;
+  onFavoriteWorksClick?: () => void;
 }
 
-const Header = ({ onNotificationClick, onMenuClick, hasNotification = false }: HeaderProps) => {
+const Header = ({
+  onNotificationClick,
+  onMenuClick,
+  hasNotification = false,
+  userName = "OOO님",
+  onInfoManagementClick,
+  onFavoriteWorksClick,
+}: HeaderProps) => {
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  const handleMenuClick = () => {
+    setIsUserMenuOpen(!isUserMenuOpen);
+    onMenuClick?.();
+  };
+
+  const handleCloseMenu = () => {
+    setIsUserMenuOpen(false);
+  };
+
   return (
-    <HeaderContainer>
-      <Side>
-        <NotificationIcon onClick={onNotificationClick} aria-label="알림">
+    <>
+      <HeaderContainer>
+        <Side>
+          <NotificationIcon onClick={onNotificationClick} aria-label="알림">
+            <img
+              src={
+                hasNotification ? "/bell_notification.svg" : "/bell_default.svg"
+              }
+              alt="알림"
+              style={{ width: 44, height: 44, objectFit: "contain" }}
+            />
+          </NotificationIcon>
+        </Side>
+        <Logo>
           <img
-            src={hasNotification ? '/bell_notification.svg' : '/bell_default.svg'}
-            alt="알림"
-            style={{ width: 44, height: 44, objectFit: 'contain' }}
+            src="/Logo.svg"
+            alt="예매했냥?"
+            style={{ height: "56px", objectFit: "contain" }}
           />
-        </NotificationIcon>
-      </Side>
-      <Logo>
-        <img src="/Logo.svg" alt="예매했냥?" style={{height: '56px', objectFit: 'contain'}} />
-      </Logo>
-      <Side>
-        <MenuIcon onClick={onMenuClick} aria-label="메뉴">
-          <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
-        </MenuIcon>
-      </Side>
-    </HeaderContainer>
+        </Logo>
+        <Side>
+          <MenuIcon onClick={handleMenuClick} aria-label="메뉴">
+            <img
+              src="/User.svg"
+              alt="유저"
+              style={{ width: 32, height: 32, objectFit: "contain" }}
+            />
+          </MenuIcon>
+        </Side>
+      </HeaderContainer>
+
+      <UserMenuTab
+        isOpen={isUserMenuOpen}
+        onClose={handleCloseMenu}
+        userName={userName}
+        onInfoManagementClick={onInfoManagementClick}
+        onFavoriteWorksClick={onFavoriteWorksClick}
+      />
+    </>
   );
 };
 
-export default Header; 
+export default Header;
