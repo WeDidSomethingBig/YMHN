@@ -42,7 +42,7 @@ const TicketingPage = () => {
 
   const handleFavoriteWorksClick = () => {
     console.log("관심 작품 클릭");
-    // 관심 작품 페이지로 이동하는 로직 추가 예정
+    navigate("/favorite-works");
   };
 
   // 샘플 이벤트 데이터
