@@ -17,6 +17,7 @@ import MyCalendarPage from "./pages/MyCalendarPage";
 import TicketingDetailPage from "./pages/TicketingDetailPage";
 import InfoEditPage from "./pages/InfoEditPage";
 import FavoriteWorksPage from "./pages/FavoriteWorksPage";
+import NotificationPage from "./pages/NotificationPage";
 const LoginPage = () => <div>로그인 페이지</div>;
 const SignupPage = () => <div>회원가입 페이지</div>;
 const HomePage = () => <div>홈 페이지</div>;
@@ -47,6 +48,7 @@ function App() {
           />
           <Route path="/info-edit" element={<InfoEditPage />} />
           <Route path="/favorite-works" element={<FavoriteWorksPage />} />
+          <Route path="/notifications" element={<NotificationPage />} />
 
           {/* 기본 리다이렉트 */}
           <Route path="*" element={<Navigate to="/" replace />} />
