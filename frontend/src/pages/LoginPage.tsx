@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../styles/GlobalStyles';
 
@@ -161,6 +162,7 @@ const SignupLink = styled.button`
 `;
 
 const LoginPage = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('example@example.com');
   const [password, setPassword] = useState('example1234');
   const [showPassword, setShowPassword] = useState(false);
@@ -179,7 +181,7 @@ const LoginPage = () => {
 
   const handleSignup = () => {
     // 회원가입 페이지로 이동
-    console.log('Signup clicked');
+    navigate('/signup');
   };
 
   const handleEmailFocus = () => {

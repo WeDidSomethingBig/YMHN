@@ -11,7 +11,7 @@ import TicketPage from './pages/TicketPage';
 import MyCalendarPage from './pages/MyCalendarPage';
 import TicketingDetailPage from './pages/TicketingDetailPage';
 import LoginPage from './pages/LoginPage';
-const SignupPage = () => <div>회원가입 페이지</div>;
+import SignupPage from './pages/SignupPage';
 const HomePage = () => <div>홈 페이지</div>;
 const ProfilePage = () => <div>프로필 페이지</div>;
 
