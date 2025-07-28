@@ -1,160 +1,233 @@
 import styled from 'styled-components';
 import PageContainer from '../components/Layout/PageContainer';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ticketYellow from '/ticket_yellow.svg';
+import ticketGray from '/ticket_gray.svg';
+import ticketPink from '/ticket_pink.svg';
+import catGarbage from '/cat_garbage.svg';
+import ticketButton from '/ticket_button.svg';
 
 const TabRow = styled.div`
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1rem;
   margin: 2rem 0 0 0;
-  border-bottom: 1.5px solid #E0E0E0;
+  border-bottom: 1px solid rgba(139, 104, 82, 0.4);
   width: 100%;
   box-sizing: border-box;
+  padding-bottom: 0.5rem;
 `;
 
 const Tab = styled.button<{ active?: boolean }>`
-  background: none;
+  background: ${({ active }) => active ? '#FEECAA' : 'transparent'};
+  color: ${({ active }) => active ? '#8B6852' : '#BCA89B'};
   border: none;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: ${props => props.active ? '#8B6852' : '#BCA89B'};
-  border-bottom: ${props => props.active ? '2.5px solid #8B6852' : 'none'};
-  padding: 0 0.5rem 0.5rem 0.5rem;
+  border-radius: ${({ active }) => active ? '20px' : '0'};
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 100%;
+  box-shadow: ${({ active }) => active ? '0px 2px 20px rgba(0,0,0,0.06)' : 'none'};
+  padding: 3px 10px;
+  margin: 2px 2px;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  outline: none;
+
+  &:focus {
+    outline: none;
+  }
 
   @media (max-width: 360px) {
-    font-size: 1.125rem;
-    padding: 0 0.375rem 0.375rem 0.375rem;
+    font-size: 18px;
+    padding: 2px 8px;
   }
 `;
 
 const DateTitle = styled.div`
-  font-size: 0.9375rem;
+  font-family: 'Pretendard';
+  font-style: normal;
   font-weight: 700;
+  font-size: 15px;
+  line-height: 140%;
   color: #8B6852;
   margin: 2rem 0 0.5rem 0;
   width: 100%;
+  text-align: center;
+  padding-left: 0;
 `;
 
 const TicketCard = styled.div<{ type: '양수' | '양도' | '직접예매' }>`
-  min-height: 11.6875rem;
-  background: ${({ type }) =>
-    type === '양수' ? '#FFF1C8' : type === '양도' ? '#F0F0F0' : '#FFE4E6'};
-  border: 1px solid #8B6852;
-  border-radius: 1.5rem;
-  box-shadow: 0 0.25rem 0.25rem rgba(139,104,82,0.25);
+  position: relative;
+  width: 368px;
+  height: 187px;
+  margin: 0 auto 1rem auto;
+  background: ${({ type }) => {
+    switch (type) {
+      case '양수':
+        return `url(${ticketYellow}) no-repeat center/contain`;
+      case '양도':
+        return `url(${ticketGray}) no-repeat center/contain`;
+      case '직접예매':
+        return `url(${ticketPink}) no-repeat center/contain`;
+      default:
+        return '#FFF1C8';
+    }
+  }};
+  border: none;
+  box-shadow: none;
   display: flex;
   position: relative;
   overflow: visible;
-  width: 100%;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   @media (max-width: 360px) {
-    min-height: 10rem;
+    width: 90%;
+    height: 160px;
     margin-bottom: 1rem;
   }
 `;
 
 const TicketLeft = styled.div`
-  width: 6.25rem;
+  position: absolute;
+  width: 56px;
+  height: 42px;
+  left: 25px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 0;
-  border-right: 1.5px dashed #8B6852;
-  position: relative;
 
   @media (max-width: 360px) {
-    width: 5rem;
+    left: 20px;
+    width: 50px;
   }
 `;
 
 const TicketTypeBadge = styled.div<{ type: '양수' | '양도' | '직접예매' }>`
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 3.9375rem;
-  height: 1.5625rem;
+  width: 62px;
+  height: 25px;
+  right: 23px;
+  top: 10px;
   background: ${({ type }) =>
     type === '양수' ? '#FFB338' : type === '양도' ? '#8B8B8B' : '#FF87A7'};
   color: #fff;
-  border-radius: 0.9375rem;
-  font-size: 0.75rem;
+  border-radius: 15px;
+  font-family: 'Pretendard';
+  font-style: normal;
   font-weight: 700;
+  font-size: 12px;
+  line-height: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
 
   @media (max-width: 360px) {
-    width: 3.5rem;
-    height: 1.375rem;
-    font-size: 0.6875rem;
-    top: 0.75rem;
-    right: 0.75rem;
+    width: 55px;
+    height: 22px;
+    font-size: 11px;
+    top: 15px;
+    right: 15px;
   }
 `;
 
 const TicketLabel = styled.div`
-  font-size: 0.875rem;
+  font-family: 'Pretendard';
+  font-style: normal;
   font-weight: 700;
+  font-size: 14px;
+  line-height: 140%;
   color: #8B6852;
   margin-bottom: 0.125rem;
+  text-align: center;
 
   @media (max-width: 360px) {
-    font-size: 0.8125rem;
+    font-size: 12px;
   }
 `;
 
 const TicketTitle = styled.div`
-  font-size: 1rem;
+  font-family: 'Pretendard';
+  font-style: normal;
   font-weight: 900;
+  font-size: 16px;
+  line-height: 140%;
   color: #8B6852;
   margin-bottom: 0.125rem;
+  text-align: center;
 
   @media (max-width: 360px) {
-    font-size: 0.9375rem;
+    font-size: 14px;
   }
 `;
 
 const TicketRight = styled.div`
-  flex: 1;
+  position: absolute;
+  width: 172px;
+  height: 83px;
+  left: 112px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1.5rem 1rem;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.25rem;
 
   @media (max-width: 360px) {
-    padding: 1rem 0.75rem;
-    gap: 0.5rem;
+    left: 80px;
+    width: 150px;
   }
 `;
 
 const TicketInfo = styled.div`
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   color: #8B6852;
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 450;
+  font-size: 15px;
+  line-height: 100%;
+  .label {
+    font-weight: 650;
+  }
 
   @media (max-width: 360px) {
-    font-size: 0.9375rem;
+    font-size: 14px;
     gap: 0.125rem;
   }
 `;
 
 const TicketPoster = styled.img`
-  width: 3.9375rem;
-  height: 5.5625rem;
-  border-radius: 0.5rem;
+  position: absolute;
+  width: 63px;
+  height: 85px;
+  left: 169px;
+  top: 47%;
+  transform: translateY(-50%);
   object-fit: cover;
 
   @media (max-width: 360px) {
-    width: 3.5rem;
-    height: 5rem;
+    width: 50px;
+    height: 70px;
+    right: 15px;
   }
 `;
 
@@ -246,6 +319,7 @@ const SegmentedControl = styled.div`
   height: 34px;
   margin: 24px auto 16px auto;
 `;
+
 const SegBtn = styled.button<{ active?: boolean }>`
   background: ${props => props.active ? '#FEECAA' : 'transparent'};
   color: #000;
@@ -257,10 +331,13 @@ const SegBtn = styled.button<{ active?: boolean }>`
   margin: 2px 2px;
   box-shadow: ${props => props.active ? '0px 2px 20px rgba(0,0,0,0.06)' : 'none'};
   cursor: pointer;
+  min-height: 30px;
+  min-width: 50px;
 `;
-const UpcomingCard = styled.div`
+
+const UpcomingCard = styled.div<{ isClicked?: boolean }>`
   min-height: 82px;
-  background: #fff;
+  background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#fff'};
   border: 1px solid #8B6852;
   box-shadow: 0 4px 4px rgba(139,104,82,0.25);
   border-radius: 15px;
@@ -268,7 +345,18 @@ const UpcomingCard = styled.div`
   align-items: center;
   position: relative;
   padding: 0;
-  width: 100%;
+  width: 368px;
+  margin: 0 auto 1rem auto;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#FFF8E0'};
+  }
+
+  @media (max-width: 360px) {
+    width: 90%;
+  }
 `;
 const UpcomingInfo = styled.div`
   flex: 1;
@@ -292,16 +380,51 @@ const UpcomingDate = styled.div`
 const CatIcon = styled.div<{ active?: boolean }>`
   width: 36px;
   height: 54px;
-  background: url('https://cdn-icons-png.flaticon.com/512/616/616408.png') no-repeat center/cover;
+  background: url(${catGarbage}) no-repeat center/contain;
   position: absolute;
   right: 16px;
-  top: 14px;
-  opacity: ${props => props.active ? 1 : 0.3};
+  top: 25px;
+  opacity: 1;
+`;
+
+const RegisterTicketButton = styled.button`
+  width: 222px;
+  height: 66px;
+  background: url(${ticketButton}) no-repeat center/contain;
+  border: none;
+  cursor: pointer;
+  margin: 2rem auto 1rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 100%;
+  color: #8B6852;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 360px) {
+    width: 180px;
+    height: 54px;
+    font-size: 18px;
+  }
 `;
 
 const TicketPage = () => {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>('보유 티켓');
   const [sort, setSort] = useState<'날짜순' | '공연명순'>('날짜순');
+  const [clickedCard, setClickedCard] = useState<number | null>(null);
 
   // 날짜별 그룹핑
   const grouped = tickets.reduce((acc, t) => {
@@ -317,6 +440,26 @@ const TicketPage = () => {
     return a.name.localeCompare(b.name);
   });
 
+  // 카드 클릭 핸들러
+  const handleCardClick = (id: number, isUpcoming: boolean = false) => {
+    setClickedCard(id);
+    // 0.2초 후 페이지 이동
+    setTimeout(() => {
+      if (isUpcoming) {
+        // 예매 예정 탭에서는 공연 상세 페이지로 이동
+        navigate(`/performances/${id}`);
+      } else {
+        // 보유 티켓 탭에서는 티켓 상세 페이지로 이동
+        navigate(`/ticket-detail/${id}`);
+      }
+    }, 200);
+  };
+
+  // 티켓 등록 버튼 클릭 핸들러
+  const handleRegisterTicket = () => {
+    navigate('/register-ticket');
+  };
+
   return (
     <PageContainer>
       <TabRow>
@@ -327,17 +470,22 @@ const TicketPage = () => {
         <div key={date}>
           <DateTitle>{date}</DateTitle>
           {grouped[date].map(ticket => (
-            <TicketCard key={ticket.id} type={ticket.type}>
+            <TicketCard 
+              key={ticket.id} 
+              type={ticket.type}
+              onClick={() => handleCardClick(ticket.id)}
+              style={{ cursor: 'pointer' }}
+            >
               <TicketLeft>
                 <TicketLabel>{ticket.category}</TicketLabel>
                 <TicketTitle>{ticket.title}</TicketTitle>
               </TicketLeft>
               <TicketRight>
                 <TicketInfo>
-                  <div>좌석정보 : {ticket.seat}</div>
-                  <div>예매번호 : {ticket.number}</div>
-                  <div>예매자명 : {ticket.name}</div>
-                  <div>전화번호 뒷자리 : {ticket.phone}</div>
+                  <div><span className="label">좌석정보 :</span> {ticket.seat}</div>
+                  <div><span className="label">예매번호 :</span> {ticket.number}</div>
+                  <div><span className="label">예매자명 :</span> {ticket.name}</div>
+                  <div><span className="label">전화번호 뒷자리 :</span> {ticket.phone}</div>
                 </TicketInfo>
                 <TicketPoster src={ticket.poster} alt={ticket.title} />
               </TicketRight>
@@ -353,7 +501,11 @@ const TicketPage = () => {
             <SegBtn active={sort === '공연명순'} onClick={() => setSort('공연명순')}>공연명순</SegBtn>
           </SegmentedControl>
           {sortedUpcoming.map(item => (
-            <UpcomingCard key={item.id}>
+            <UpcomingCard 
+              key={item.id} 
+              isClicked={clickedCard === item.id}
+              onClick={() => handleCardClick(item.id, true)}
+            >
               <UpcomingInfo>
                 <UpcomingTitle>이름 : {item.name}</UpcomingTitle>
                 <UpcomingCast>캐스트 : {item.cast.join(', ')}</UpcomingCast>
@@ -362,6 +514,9 @@ const TicketPage = () => {
               <CatIcon active={item.isFavorite} />
             </UpcomingCard>
           ))}
+          <RegisterTicketButton onClick={handleRegisterTicket}>
+            티켓 등록
+          </RegisterTicketButton>
         </>
       )}
     </PageContainer>
