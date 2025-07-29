@@ -44,15 +44,6 @@ public class ApiResponse<T> {
                 .build();
     }
 
-    public static <T> ApiResponse<T> error(String code, String message) {
-        return ApiResponse.<T>builder()
-                .status("ERROR")
-                .code(code)
-                .message(message)
-                .result(null)
-                .build();
-    }
-
     // **새로 추가할 메서드: ErrorCode를 직접 인자로 받아 에러 응답을 생성**
     // GlobalExceptionHandler에서 모든 에러 응답의 result가 null이므로, T를 Void로 명시하거나 Object로 유연하게 처리
     public static ApiResponse<Object> error(ErrorCode errorCode) { // T result를 받지 않고, result는 null로 고정

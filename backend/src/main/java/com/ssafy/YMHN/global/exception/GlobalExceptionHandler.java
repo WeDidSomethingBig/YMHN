@@ -14,8 +14,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.nio.file.AccessDeniedException;
-
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -35,7 +33,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * @Valid 검증 실패 시 발생하는 예외 처리
+     * 검증 실패 시 발생하는 예외 처리
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     protected ResponseEntity<ApiResponse<Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
@@ -55,7 +53,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * @ModelAttribute 바인딩 실패 시 발생하는 예외 처리
+     *  바인딩 실패 시 발생하는 예외 처리
      */
     @ExceptionHandler(BindException.class)
     protected ResponseEntity<ApiResponse<Object>> handleBindException(BindException e) {
