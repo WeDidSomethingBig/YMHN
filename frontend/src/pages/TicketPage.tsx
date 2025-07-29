@@ -205,9 +205,6 @@ const TicketInfo = styled.div`
   font-weight: 450;
   font-size: 15px;
   line-height: 100%;
-  .label {
-    font-weight: 650;
-  }
 
   @media (max-width: 360px) {
     font-size: 14px;
@@ -385,6 +382,16 @@ const CatIcon = styled.div<{ active?: boolean }>`
   right: 16px;
   top: 25px;
   opacity: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
 `;
 
 const RegisterTicketButton = styled.button`
@@ -455,6 +462,16 @@ const TicketPage = () => {
     }, 200);
   };
 
+  // 고양이 아이콘 클릭 핸들러 (삭제 확인)
+  const handleCatIconClick = (e: React.MouseEvent, itemId: number) => {
+    e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
+    if (window.confirm('정말로 삭제하시겠습니까?')) {
+      console.log('삭제할 아이템 ID:', itemId);
+      // 여기에 실제 삭제 로직 구현
+      alert('삭제되었습니다.');
+    }
+  };
+
   // 티켓 등록 버튼 클릭 핸들러
   const handleRegisterTicket = () => {
     navigate('/register-ticket');
@@ -482,10 +499,10 @@ const TicketPage = () => {
               </TicketLeft>
               <TicketRight>
                 <TicketInfo>
-                  <div><span className="label">좌석정보 :</span> {ticket.seat}</div>
-                  <div><span className="label">예매번호 :</span> {ticket.number}</div>
-                  <div><span className="label">예매자명 :</span> {ticket.name}</div>
-                  <div><span className="label">전화번호 뒷자리 :</span> {ticket.phone}</div>
+                  <div>좌석정보 : {ticket.seat}</div>
+                  <div>예매번호 : {ticket.number}</div>
+                  <div>예매자명 : {ticket.name}</div>
+                  <div>전화번호 뒷자리 : {ticket.phone}</div>
                 </TicketInfo>
                 <TicketPoster src={ticket.poster} alt={ticket.title} />
               </TicketRight>
@@ -511,7 +528,10 @@ const TicketPage = () => {
                 <UpcomingCast>캐스트 : {item.cast.join(', ')}</UpcomingCast>
                 <UpcomingDate>날짜 : {item.date}</UpcomingDate>
               </UpcomingInfo>
-              <CatIcon active={item.isFavorite} />
+              <CatIcon 
+                active={item.isFavorite} 
+                onClick={(e) => handleCatIconClick(e, item.id)}
+              />
             </UpcomingCard>
           ))}
           <RegisterTicketButton onClick={handleRegisterTicket}>

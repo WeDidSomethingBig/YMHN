@@ -5,12 +5,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import detailTicketGray from '/detail_ticket_gray.svg';
 import detailTicketYellow from '/detail_ticket_yellow.svg';
 import detailTicketPink from '/detail_ticket_pink.svg';
+import ticketButton from '/ticket_button.svg';
+import ticketButtonGray from '/ticket_button_gray.svg';
 
 
 
 const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접예매' }>`
   width: 368px;
-  height: 600px;
+  height: 670px;
   margin: 2rem auto;
   background: ${({ type }) => {
     switch (type) {
@@ -24,7 +26,6 @@ const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접예매' 
         return `url(${detailTicketYellow}) no-repeat center/contain`;
     }
   }};
-  position: relative;
   display: flex;
   flex-direction: column;
   padding: 2rem;
@@ -38,7 +39,7 @@ const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접예매' 
 
 const TicketHeader = styled.div`
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 `;
 
 const EventTitle = styled.h2`
@@ -46,7 +47,7 @@ const EventTitle = styled.h2`
   font-weight: 700;
   font-size: 20px;
   color: #8B6852;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.2rem;
 `;
 
 const EventDate = styled.div`
@@ -54,7 +55,6 @@ const EventDate = styled.div`
   font-weight: 500;
   font-size: 16px;
   color: #8B6852;
-  margin-bottom: 0.5rem;
 `;
 
 const EventCast = styled.div`
@@ -65,23 +65,20 @@ const EventCast = styled.div`
 `;
 
 const TicketContent = styled.div`
-  flex: 1;
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
 `;
 
 const TicketLeft = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
 `;
 
 const TicketRight = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
 `;
 
 const InfoField = styled.div`
@@ -102,7 +99,7 @@ const Value = styled.div`
   font-weight: 400;
   font-size: 14px;
   color: #8B6852;
-  padding: 0.5rem;
+  padding: 0.35rem;
   background: rgba(255, 255, 255, 0.8);
   border-radius: 8px;
   border: 1px solid rgba(139, 104, 82, 0.2);
@@ -135,7 +132,6 @@ const TextArea = styled.textarea`
   border: 1px solid rgba(139, 104, 82, 0.2);
   outline: none;
   resize: vertical;
-  min-height: 60px;
 
   &:focus {
     border-color: #8B6852;
@@ -168,30 +164,25 @@ const ActionButtons = styled.div`
 `;
 
 const ActionButton = styled.button<{ variant: 'delete' | 'modify' | 'save' }>`
-  font-family: 'Pretendard';
-  font-weight: 600;
-  font-size: 16px;
-  padding: 0.75rem 2rem;
-  border: 2px dashed ${({ variant }) => 
-    variant === 'delete' ? '#BCA89B' : '#8B6852'
+  width: 128px;
+  height: 52px;
+  background: ${({ variant }) => 
+    variant === 'delete' 
+      ? `url(${ticketButtonGray}) no-repeat center/contain`
+      : `url(${ticketButton}) no-repeat center/contain`
   };
-  border-radius: 8px;
+  border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
-  background: ${({ variant }) => {
-    switch (variant) {
-      case 'delete':
-        return 'transparent';
-      case 'modify':
-      case 'save':
-        return '#FEECAA';
-      default:
-        return 'transparent';
-    }
-  }};
-  color: ${({ variant }) => 
-    variant === 'delete' ? '#BCA89B' : '#8B6852'
-  };
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+  color: #8B6852;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
 
   &:hover {
     transform: scale(1.02);
