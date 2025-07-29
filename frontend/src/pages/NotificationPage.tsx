@@ -215,9 +215,9 @@ const NotificationPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
-      onNotificationClick={() => console.log("알림 클릭")}
-      onInfoManagementClick={() => console.log("정보 관리 클릭")}
-      onFavoriteWorksClick={() => console.log("관심 작품 클릭")}
+      onNotificationClick={() => navigate("/notifications")}
+      onInfoManagementClick={() => navigate("/info-edit")}
+      onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
       <PageWrapper>
         <PageTitle>알림</PageTitle>

@@ -162,7 +162,7 @@ const InfoEditPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
-      onNotificationClick={() => console.log("알림 클릭")}
+      onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
