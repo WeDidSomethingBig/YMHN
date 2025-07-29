@@ -4,7 +4,15 @@ services:
   backend-service:
     build:
       context: ./backend
-    container_name: backend
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
     restart: always
+  
+  crawler-service:
+    build:
+      context: ./crawler
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      - backend-service
