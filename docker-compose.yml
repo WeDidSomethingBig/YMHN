@@ -1,18 +1,72 @@
 version: '3.8'
 
 services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USERNAME: ${DB_USERNAME}
+      MYSQL_USER_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+
+  redis:
+    image: redis:7.2
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Console UI
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    restart: always
+
   backend-service:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    container_name: backend-service
+    depends_on:
+      - mysql
+      - redis
+      - minio
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     restart: always
   
   crawler-service:
     build:
       context: ./crawler
       dockerfile: Dockerfile
+    container_name: crawler-service
     depends_on:
       - backend-service
+      - mysql
+      - minio
+    env_file:
+      - ./crawler/.env
     restart: always
+
+volumes:
+  mysql_data:
+  redis_data:
+  minio_data:
