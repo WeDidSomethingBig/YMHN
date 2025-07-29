@@ -145,6 +145,15 @@ const LoginButton = styled.button`
   }
 `;
 
+const ErrorMessage = styled.div`
+  font-family: ${theme.fonts.primary};
+  font-weight: ${theme.fontWeights.semibold};
+  font-size: ${theme.fontSizes.sm};
+  color: #DC3545;
+  text-align: center;
+  margin: 8px 0;
+`;
+
 const SignupLink = styled.button`
   font-family: ${theme.fonts.primary};
   font-weight: ${theme.fontWeights.semibold};
@@ -168,9 +177,21 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [emailCleared, setEmailCleared] = useState(false);
   const [passwordCleared, setPasswordCleared] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   const handleLogin = () => {
-    // 로그인 로직 구현
+    // 로그인 에러 초기화
+    setLoginError('');
+    
+    // 기본 유효성 검사
+    if (!email.trim() || !password.trim()) {
+      setLoginError('회원정보가 일치하지 않습니다.');
+      return;
+    }
+    
+    // 실제 로그인 로직 구현 (API 호출)
+    // 임시로 로그인 실패로 설정 (실제로는 API 응답에 따라 결정)
+    setLoginError('회원정보가 일치하지 않습니다.');
     console.log('Login attempt:', { email, password });
   };
 
@@ -189,6 +210,8 @@ const LoginPage = () => {
       setEmail('');
       setEmailCleared(true);
     }
+    // 에러 초기화
+    setLoginError('');
   };
 
   const handlePasswordFocus = () => {
@@ -196,6 +219,8 @@ const LoginPage = () => {
       setPassword('');
       setPasswordCleared(true);
     }
+    // 에러 초기화
+    setLoginError('');
   };
 
   return (
@@ -229,6 +254,8 @@ const LoginPage = () => {
             </EyeIcon>
           </InputWrapper>
         </InputGroup>
+
+        {loginError && <ErrorMessage>{loginError}</ErrorMessage>}
 
         <ForgotPassword onClick={handleForgotPassword}>
           비밀번호 잊어버렸냥?

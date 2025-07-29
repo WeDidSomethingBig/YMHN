@@ -199,14 +199,77 @@ const SignupPage = () => {
   });
 
   const handleSignup = () => {
-    // 회원가입 로직 구현
+    // 에러 초기화
+    const newErrors = {
+      name: '',
+      email: '',
+      phone: '',
+      password: '',
+      confirmPassword: ''
+    };
+
+    // 이름 검사
+    if (!name.trim()) {
+      newErrors.name = '반드시 입력해야 하는 필수 사항입니다.';
+    }
+
+    // 이메일 검사
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim()) {
+      newErrors.email = '반드시 입력해야 하는 필수 사항입니다.';
+    } else if (!emailRegex.test(email)) {
+      newErrors.email = '이메일 형식이 적합하지 않습니다.';
+    } else if (emailChecked && !emailAvailable) {
+      newErrors.email = '이미 존재하는 이메일입니다.';
+    }
+
+    // 휴대번호 검사
+    if (!phone.trim()) {
+      newErrors.phone = '반드시 입력해야 하는 필수 사항입니다.';
+    }
+
+    // 비밀번호 검사
+    if (!password.trim()) {
+      newErrors.password = '반드시 입력해야 하는 필수 사항입니다.';
+    } else if (password.length < 4) {
+      newErrors.password = '비밀번호는 최소 4자리 이상입니다.';
+    }
+
+    // 비밀번호 확인 검사
+    if (!confirmPassword.trim()) {
+      newErrors.confirmPassword = '반드시 입력해야 하는 필수 사항입니다.';
+    } else if (password !== confirmPassword) {
+      newErrors.confirmPassword = '비밀번호가 일치하지 않습니다.';
+    }
+
+    // 에러가 있으면 업데이트하고 리턴
+    if (Object.values(newErrors).some(error => error !== '')) {
+      setErrors(newErrors);
+      return;
+    }
+
+    // 모든 검사 통과 시 회원가입 로직 실행
     console.log('Signup attempt:', { name, email, phone, password, confirmPassword });
   };
 
   const handleEmailCheck = () => {
-    // 이메일 중복 검사 로직
+    // 이메일 형식 검사
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim()) {
+      setErrors(prev => ({ ...prev, email: '반드시 입력해야 하는 필수 사항입니다.' }));
+      return;
+    }
+    
+    if (!emailRegex.test(email)) {
+      setErrors(prev => ({ ...prev, email: '이메일 형식이 적합하지 않습니다.' }));
+      return;
+    }
+
+    // 이메일 중복 검사 로직 (실제로는 API 호출)
     setEmailChecked(true);
+    // 임시로 사용 가능한 이메일로 설정 (실제로는 API 응답에 따라 결정)
     setEmailAvailable(true);
+    setErrors(prev => ({ ...prev, email: '' }));
     console.log('Email check for:', email);
   };
 
@@ -215,6 +278,8 @@ const SignupPage = () => {
       setName('');
       setNameCleared(true);
     }
+    // 에러 초기화
+    setErrors(prev => ({ ...prev, name: '' }));
   };
 
   const handleEmailFocus = () => {
@@ -222,6 +287,8 @@ const SignupPage = () => {
       setEmail('');
       setEmailCleared(true);
     }
+    // 에러 초기화
+    setErrors(prev => ({ ...prev, email: '' }));
   };
 
   const handlePhoneFocus = () => {
@@ -229,6 +296,8 @@ const SignupPage = () => {
       setPhone('');
       setPhoneCleared(true);
     }
+    // 에러 초기화
+    setErrors(prev => ({ ...prev, phone: '' }));
   };
 
   const handlePasswordFocus = () => {
@@ -236,6 +305,8 @@ const SignupPage = () => {
       setPassword('');
       setPasswordCleared(true);
     }
+    // 에러 초기화
+    setErrors(prev => ({ ...prev, password: '' }));
   };
 
   const handleConfirmPasswordFocus = () => {
@@ -243,6 +314,8 @@ const SignupPage = () => {
       setConfirmPassword('');
       setConfirmPasswordCleared(true);
     }
+    // 에러 초기화
+    setErrors(prev => ({ ...prev, confirmPassword: '' }));
   };
 
   const scrollToInput = (ref: React.RefObject<HTMLInputElement | null>) => {
