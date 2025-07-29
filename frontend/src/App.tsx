@@ -8,6 +8,8 @@ import SearchResultPage from './pages/SearchResultPage';
 import PerformancePage from './pages/PerformancePage';
 import PerformanceDetailPage from './pages/PerformanceDetailPage';
 import TicketPage from './pages/TicketPage';
+import TicketDetailPage from './pages/TicketDetailPage';
+import RegisterTicketPage from './pages/RegisterTicketPage';
 import MyCalendarPage from './pages/MyCalendarPage';
 import TicketingDetailPage from './pages/TicketingDetailPage';
 const LoginPage = () => <div>로그인 페이지</div>;
@@ -31,6 +33,8 @@ function App() {
           <Route path="/performances" element={<PerformancePage />} />
           <Route path="/performances/:id" element={<PerformanceDetailPage />} />
           <Route path="/tickets" element={<TicketPage />} />
+          <Route path="/ticket-detail/:id" element={<TicketDetailPage />} />
+          <Route path="/register-ticket" element={<RegisterTicketPage />} />
           <Route path="/schedules" element={<MyCalendarPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/search" element={<SearchResultPage />} />
