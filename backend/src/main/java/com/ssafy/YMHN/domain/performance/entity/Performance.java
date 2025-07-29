@@ -30,22 +30,18 @@ public class Performance extends BaseEntity {
     private String place;
 
     @Column(nullable = false)
-    private String cast;
-
-    @Column(nullable = false)
-    private String runtime;
-
-    @Column(nullable = false)
-    private String enterprise;
-
-    @Column(nullable = false)
     private String price;
 
     @Column(nullable = false)
-    private String poster;
-
-    @Column(nullable = false)
     private String genre;
+
+    private String cast;
+
+    private String runtime;
+
+    private String enterprise;
+
+    private String poster;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
