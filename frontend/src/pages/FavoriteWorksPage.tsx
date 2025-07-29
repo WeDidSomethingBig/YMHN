@@ -29,16 +29,21 @@ const WorksList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 0 18px;
-  max-width: 100%;
+  padding: 0 32px;
+  box-sizing: border-box;
+
+  @media (max-width: 480px) {
+    padding: 0 16px;
+    gap: 16px;
+  }
 `;
 
-const WorkCard = styled.div<{ isHighlighted?: boolean }>`
+const WorkCard = styled.div`
   width: 100%;
   height: 88px;
-  background: ${(props) => (props.isHighlighted ? "#FFFAEC" : "#FFFFFF")};
   box-shadow: 0px 2px 6px 2px rgba(0, 0, 0, 0.15),
     0px 1px 2px rgba(0, 0, 0, 0.3);
+  background: #fffaec;
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -55,13 +60,15 @@ const WorkCard = styled.div<{ isHighlighted?: boolean }>`
   }
 
   @media (max-width: 480px) {
+    height: 76px;
     padding: 10px 12px;
     gap: 6px;
   }
 
-  @media (min-width: 768px) {
-    max-width: 600px;
-    margin: 0 auto;
+  @media (max-width: 360px) {
+    height: 70px;
+    padding: 8px 10px;
+    gap: 4px;
   }
 `;
 
@@ -85,6 +92,12 @@ const WorkImage = styled.div<{ imageUrl?: string }>`
     height: 60px;
     font-size: 20px;
   }
+
+  @media (max-width: 360px) {
+    width: 54px;
+    height: 54px;
+    font-size: 18px;
+  }
 `;
 
 const WorkInfo = styled.div`
@@ -99,6 +112,11 @@ const WorkInfo = styled.div`
   @media (max-width: 480px) {
     padding: 8px;
     gap: 2px;
+  }
+
+  @media (max-width: 360px) {
+    padding: 6px;
+    gap: 1px;
   }
 `;
 
@@ -179,6 +197,15 @@ const HeartIcon = styled.div`
       font-size: 14px;
     }
   }
+
+  @media (max-width: 360px) {
+    width: 20px;
+    height: 20px;
+
+    &::before {
+      font-size: 12px;
+    }
+  }
 `;
 
 const EmptyState = styled.div`
@@ -205,7 +232,6 @@ const FavoriteWorksPage = () => {
       date: "2025.07.11 - 2025.10.07",
       venue: "블랙스퀘어 신한카드홀",
       imageUrl: "/gatsby-poster.jpg",
-      isHighlighted: true,
     },
     {
       id: 2,
@@ -213,7 +239,6 @@ const FavoriteWorksPage = () => {
       date: "2025.07.11 - 2025.10.07",
       venue: "블랙스퀘어 신한카드홀",
       imageUrl: "/wicked-poster.jpg",
-      isHighlighted: false,
     },
   ]);
 
@@ -240,11 +265,7 @@ const FavoriteWorksPage = () => {
         <WorksList>
           {favoriteWorks.length > 0 ? (
             favoriteWorks.map((work) => (
-              <WorkCard
-                key={work.id}
-                isHighlighted={work.isHighlighted}
-                onClick={() => handleWorkClick(work.id)}
-              >
+              <WorkCard key={work.id} onClick={() => handleWorkClick(work.id)}>
                 <WorkImage imageUrl={work.imageUrl}>
                   {!work.imageUrl && "🎭"}
                 </WorkImage>

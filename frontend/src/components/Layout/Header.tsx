@@ -18,10 +18,10 @@ const HeaderContainer = styled.header`
 `;
 
 const NotificationIcon = styled.button`
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  min-height: 29px;
   background: none;
   border: none;
   display: flex;
