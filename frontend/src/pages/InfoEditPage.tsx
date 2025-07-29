@@ -31,21 +31,25 @@ const CatLogo = styled.div`
   justify-content: center;
   font-size: 120px;
   color: #8b6852;
-  background: linear-gradient(135deg, #ffe4b5, #ffdab9);
   border-radius: 50%;
-  box-shadow: 0 4px 8px rgba(139, 104, 82, 0.2);
 `;
 
 const PageTitle = styled.h1`
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   font-family: "Pretendard", sans-serif;
   font-style: normal;
   font-weight: 800;
   font-size: 32px;
   line-height: 36px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: center;
   color: #8b6852;
-  margin: 20px 0 40px 0;
+  z-index: 1;
+  white-space: nowrap;
 `;
 
 const FormContainer = styled.div`
@@ -162,10 +166,15 @@ const InfoEditPage = () => {
     >
       <PageWrapper>
         <LogoSection>
-          <CatLogo>🐱</CatLogo>
+          <CatLogo>
+            <img
+              src="/cat01.svg"
+              alt="고양이 로고"
+              style={{ width: "100%", height: "100%" }}
+            />
+            <PageTitle>정보 수정</PageTitle>
+          </CatLogo>
         </LogoSection>
-
-        <PageTitle>정보 수정</PageTitle>
 
         <FormContainer>
           <InputGroup>
