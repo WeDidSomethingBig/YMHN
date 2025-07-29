@@ -34,9 +34,6 @@ function App() {
           {/* 공개 라우트 */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
-<<<<<<< frontend/src/App.tsx
-
-=======
           {/* 데모용: 개인 일정 등록/수정 페이지 */}
           <Route path="/schedule-form" element={<ScheduleFormPage />} />
           <Route path="/schedule-form-edit" element={
@@ -50,7 +47,6 @@ function App() {
               }}
             />
           } />
->>>>>>> frontend/src/App.tsx
           {/* 보호된 라우트 */}
           <Route path="/" element={<TicketingPage />} />
           <Route path="/ticketing" element={<TicketingPage />} />
@@ -62,17 +58,13 @@ function App() {
           <Route path="/schedules" element={<MyCalendarPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/search" element={<SearchResultPage />} />
-<<<<<<< frontend/src/App.tsx
-          <Route
+          <Route 
             path="/ticketing/:ticketingId"
             element={<TicketingDetailPage />}
           />
           <Route path="/info-edit" element={<InfoEditPage />} />
           <Route path="/favorite-works" element={<FavoriteWorksPage />} />
-
-=======
           <Route path="/ticketing/:ticketingId" element={<TicketingDetailPage />} />
->>>>>>> frontend/src/App.tsx
           {/* 기본 리다이렉트 */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
