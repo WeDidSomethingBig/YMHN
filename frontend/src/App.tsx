@@ -19,6 +19,7 @@ import MyCalendarPage from "./pages/MyCalendarPage";
 import TicketingDetailPage from "./pages/TicketingDetailPage";
 import InfoEditPage from "./pages/InfoEditPage";
 import FavoriteWorksPage from "./pages/FavoriteWorksPage";
+import NotificationPage from "./pages/NotificationPage";
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 
@@ -34,6 +35,7 @@ function App() {
           {/* 공개 라우트 */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+
           {/* 데모용: 개인 일정 등록/수정 페이지 */}
           <Route path="/schedule-form" element={<ScheduleFormPage />} />
           <Route path="/schedule-form-edit" element={
@@ -64,6 +66,7 @@ function App() {
           />
           <Route path="/info-edit" element={<InfoEditPage />} />
           <Route path="/favorite-works" element={<FavoriteWorksPage />} />
+          <Route path="/notifications" element={<NotificationPage />} />
           <Route path="/ticketing/:ticketingId" element={<TicketingDetailPage />} />
           {/* 기본 리다이렉트 */}
           <Route path="*" element={<Navigate to="/" replace />} />

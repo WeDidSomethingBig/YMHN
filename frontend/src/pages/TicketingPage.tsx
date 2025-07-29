@@ -27,7 +27,7 @@ const TicketingPage = () => {
 
   const handleNotificationClick = () => {
     console.log("알림 클릭");
-    // 알림 페이지로 이동하는 로직 추가 예정
+    navigate("/notifications");
   };
 
   const handleInfoManagementClick = () => {

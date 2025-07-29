@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const MenuOverlay = styled.div`
   position: fixed;
@@ -95,8 +96,10 @@ const MenuItem = styled.div<{ isSelected?: boolean }>`
   position: relative;
   width: 212px;
   height: 63px;
-  background: ${(props) => (props.isSelected ? "#FEECAA" : "#FFFFFF")};
+  background: ${(props) => (props.isSelected ? "#FFF1CA" : "#FFFFFF")};
   border: 1px solid #8b6852;
+  border-top: none;
+  border-left: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -105,7 +108,7 @@ const MenuItem = styled.div<{ isSelected?: boolean }>`
   transition: background-color 0.2s ease;
 
   &:hover {
-    background: ${(props) => (props.isSelected ? "#FEECAA" : "#F5F5F5")};
+    background: ${(props) => (props.isSelected ? "#FFFDF7" : "#FFFDF7")};
   }
 `;
 
@@ -146,6 +149,22 @@ const UserMenuTab = ({
   onFavoriteWorksClick,
 }: UserMenuTabProps) => {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // 현재 경로에 따라 선택된 메뉴 설정
+  useEffect(() => {
+    if (isOpen) {
+      const pathname = location.pathname;
+      if (pathname === "/info-edit") {
+        setSelectedItem("info");
+      } else if (pathname === "/favorite-works") {
+        setSelectedItem("favorite");
+      } else {
+        setSelectedItem(null);
+      }
+    }
+  }, [isOpen, location.pathname]);
 
   if (!isOpen) return null;
 
@@ -153,20 +172,34 @@ const UserMenuTab = ({
     console.log("UserMenuTab: 정보 관리 클릭됨");
     setSelectedItem("info");
     onClose(); // 메뉴 먼저 닫기
-    // 약간의 지연 후 콜백 실행
-    setTimeout(() => {
-      onInfoManagementClick?.();
-    }, 100);
+
+    // 콜백이 있으면 실행, 없으면 직접 페이지 이동
+    if (onInfoManagementClick) {
+      setTimeout(() => {
+        onInfoManagementClick();
+      }, 100);
+    } else {
+      setTimeout(() => {
+        navigate("/info-edit");
+      }, 100);
+    }
   };
 
   const handleFavoriteWorksClick = () => {
     console.log("UserMenuTab: 관심 작품 클릭됨");
     setSelectedItem("favorite");
     onClose(); // 메뉴 먼저 닫기
-    // 약간의 지연 후 콜백 실행
-    setTimeout(() => {
-      onFavoriteWorksClick?.();
-    }, 100);
+
+    // 콜백이 있으면 실행, 없으면 직접 페이지 이동
+    if (onFavoriteWorksClick) {
+      setTimeout(() => {
+        onFavoriteWorksClick();
+      }, 100);
+    } else {
+      setTimeout(() => {
+        navigate("/favorite-works");
+      }, 100);
+    }
   };
 
   return (
