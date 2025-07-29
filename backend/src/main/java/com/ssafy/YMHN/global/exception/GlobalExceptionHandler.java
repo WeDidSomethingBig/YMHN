@@ -41,9 +41,13 @@ public class GlobalExceptionHandler {
     protected ResponseEntity<ApiResponse<Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         log.error("MethodArgumentNotValidException: {}", e.getMessage());
         
+        String errorMessage = e.getBindingResult().getFieldError() != null 
+            ? e.getBindingResult().getFieldError().getDefaultMessage() 
+            : "입력값 검증에 실패했습니다.";
+        
         ApiResponse<Object> response = ApiResponse.error(
             ErrorCode.INVALID_INPUT_VALUE.getCode(),
-            "입력값 검증에 실패했습니다: " + e.getBindingResult().getFieldError().getDefaultMessage()
+            ErrorCode.INVALID_INPUT_VALUE.getMessage() + ": " + errorMessage
         );
         
         return ResponseEntity.status(ErrorCode.INVALID_INPUT_VALUE.getHttpStatus()).body(response);
@@ -56,9 +60,13 @@ public class GlobalExceptionHandler {
     protected ResponseEntity<ApiResponse<Object>> handleBindException(BindException e) {
         log.error("BindException: {}", e.getMessage());
         
+        String errorMessage = e.getBindingResult().getFieldError() != null 
+            ? e.getBindingResult().getFieldError().getDefaultMessage() 
+            : "입력값 바인딩에 실패했습니다.";
+        
         ApiResponse<Object> response = ApiResponse.error(
             ErrorCode.INVALID_INPUT_VALUE.getCode(),
-            "입력값 바인딩에 실패했습니다: " + e.getBindingResult().getFieldError().getDefaultMessage()
+            ErrorCode.INVALID_INPUT_VALUE.getMessage() + ": " + errorMessage
         );
         
         return ResponseEntity.status(ErrorCode.INVALID_INPUT_VALUE.getHttpStatus()).body(response);
@@ -73,7 +81,7 @@ public class GlobalExceptionHandler {
         
         ApiResponse<Object> response = ApiResponse.error(
             ErrorCode.INVALID_TYPE_VALUE.getCode(),
-            "잘못된 타입의 값입니다: " + e.getName()
+            ErrorCode.INVALID_TYPE_VALUE.getMessage() + ": " + e.getName()
         );
         
         return ResponseEntity.status(ErrorCode.INVALID_TYPE_VALUE.getHttpStatus()).body(response);
@@ -88,7 +96,7 @@ public class GlobalExceptionHandler {
         
         ApiResponse<Object> response = ApiResponse.error(
             ErrorCode.METHOD_NOT_ALLOWED.getCode(),
-            ErrorCode.METHOD_NOT_ALLOWED.getMessage()
+            ErrorCode.METHOD_NOT_ALLOWED.getMessage() + ": " + e.getMethod()
         );
         
         return ResponseEntity.status(ErrorCode.METHOD_NOT_ALLOWED.getHttpStatus()).body(response);
