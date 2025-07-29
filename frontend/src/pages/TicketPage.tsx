@@ -119,14 +119,14 @@ const TicketLeft = styled.div`
   }
 `;
 
-const TicketTypeBadge = styled.div<{ type: '양수' | '양도' | '직접예매' }>`
+const TicketTypeBadge = styled.div<{ type: "양수" | "양도" | "직접예매" }>`
   position: absolute;
   width: 62px;
   height: 25px;
   right: 23px;
   top: 10px;
   background: ${({ type }) =>
-    type === '양수' ? '#FFB338' : type === '양도' ? '#8B8B8B' : '#FF87A7'};
+    type === "양수" ? "#FFB338" : type === "양도" ? "#8B8B8B" : "#FF87A7"};
   color: #fff;
   border-radius: 15px;
   font-family: 'Pretendard';
@@ -232,76 +232,79 @@ const TicketPoster = styled.img`
 const tickets = [
   {
     id: 1,
-    date: '2025년 7월 12일 (토)',
-    type: '양수' as const,
-    category: '뮤지컬',
-    title: '마하고니',
-    seat: 'R석 1층 B열 9번',
-    number: '1000000000',
-    name: '이유리',
-    phone: '1401',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
+    date: "2025년 7월 12일 (토)",
+    type: "양수" as const,
+    category: "뮤지컬",
+    title: "마하고니",
+    seat: "R석 1층 B열 9번",
+    number: "1000000000",
+    name: "이유리",
+    phone: "1401",
+    poster:
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
   },
   {
     id: 2,
-    date: '2025년 7월 12일 (토)',
-    type: '양도' as const,
-    category: '뮤지컬',
-    title: '마하고니',
-    seat: 'R석 1층 B열 9번',
-    number: '1000000000',
-    name: '이유리',
-    phone: '1401',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
+    date: "2025년 7월 12일 (토)",
+    type: "양도" as const,
+    category: "뮤지컬",
+    title: "마하고니",
+    seat: "R석 1층 B열 9번",
+    number: "1000000000",
+    name: "이유리",
+    phone: "1401",
+    poster:
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
   },
   {
     id: 3,
-    date: '2025년 7월 13일 (일)',
-    type: '직접예매' as const,
-    category: '뮤지컬',
-    title: '마하고니',
-    seat: 'R석 1층 B열 9번',
-    number: '1000000000',
-    name: '이유리',
-    phone: '1401',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
+    date: "2025년 7월 13일 (일)",
+    type: "직접예매" as const,
+    category: "뮤지컬",
+    title: "마하고니",
+    seat: "R석 1층 B열 9번",
+    number: "1000000000",
+    name: "이유리",
+    phone: "1401",
+    poster:
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
   },
 ];
 
 const upcoming = [
   {
     id: 1,
-    name: '마하고니',
-    cast: ['이아름솔', '홍나현', '김한결'],
-    date: '2025년 7월 22일 (화) 20:00',
+    name: "마하고니",
+    cast: ["이아름솔", "홍나현", "김한결"],
+    date: "2025년 7월 22일 (화) 20:00",
     isFavorite: true,
   },
   {
     id: 2,
-    name: '마하고니',
-    cast: ['이아름솔', '홍나현', '김한결'],
-    date: '2025년 7월 22일 (화) 20:00',
+    name: "마하고니",
+    cast: ["이아름솔", "홍나현", "김한결"],
+    date: "2025년 7월 22일 (화) 20:00",
     isFavorite: false,
   },
   {
     id: 3,
-    name: '마하고니',
-    cast: ['이아름솔', '홍나현', '김한결'],
-    date: '2025년 7월 22일 (화) 20:00',
+    name: "마하고니",
+    cast: ["이아름솔", "홍나현", "김한결"],
+    date: "2025년 7월 22일 (화) 20:00",
     isFavorite: false,
   },
   {
     id: 4,
-    name: '마하고니',
-    cast: ['이아름솔', '홍나현', '김한결'],
-    date: '2025년 7월 22일 (화) 20:00',
+    name: "마하고니",
+    cast: ["이아름솔", "홍나현", "김한결"],
+    date: "2025년 7월 22일 (화) 20:00",
     isFavorite: true,
   },
   {
     id: 5,
-    name: '마하고니',
-    cast: ['이아름솔', '홍나현', '김한결'],
-    date: '2025년 7월 22일 (화) 20:00',
+    name: "마하고니",
+    cast: ["이아름솔", "홍나현", "김한결"],
+    date: "2025년 7월 22일 (화) 20:00",
     isFavorite: false,
   },
 ];
@@ -318,15 +321,16 @@ const SegmentedControl = styled.div`
 `;
 
 const SegBtn = styled.button<{ active?: boolean }>`
-  background: ${props => props.active ? '#FEECAA' : 'transparent'};
+  background: ${(props) => (props.active ? "#FEECAA" : "transparent")};
   color: #000;
   border: none;
   border-radius: 20px;
   font-size: 11px;
-  font-weight: ${props => props.active ? 600 : 500};
+  font-weight: ${(props) => (props.active ? 600 : 500)};
   padding: 3px 10px;
   margin: 2px 2px;
-  box-shadow: ${props => props.active ? '0px 2px 20px rgba(0,0,0,0.06)' : 'none'};
+  box-shadow: ${(props) =>
+    props.active ? "0px 2px 20px rgba(0,0,0,0.06)" : "none"};
   cursor: pointer;
   min-height: 30px;
   min-width: 50px;
@@ -362,17 +366,17 @@ const UpcomingInfo = styled.div`
 const UpcomingTitle = styled.div`
   font-size: 16px;
   font-weight: 600;
-  color: #8B6852;
+  color: #8b6852;
   margin-bottom: 2px;
 `;
 const UpcomingCast = styled.div`
   font-size: 16px;
-  color: #8B6852;
+  color: #8b6852;
   margin-bottom: 2px;
 `;
 const UpcomingDate = styled.div`
   font-size: 16px;
-  color: #8B6852;
+  color: #8b6852;
 `;
 const CatIcon = styled.div<{ active?: boolean }>`
   width: 36px;
@@ -443,7 +447,7 @@ const TicketPage = () => {
 
   // 예매예정 정렬
   const sortedUpcoming = [...upcoming].sort((a, b) => {
-    if (sort === '날짜순') return a.date.localeCompare(b.date);
+    if (sort === "날짜순") return a.date.localeCompare(b.date);
     return a.name.localeCompare(b.name);
   });
 
@@ -478,10 +482,20 @@ const TicketPage = () => {
   };
 
   return (
-    <PageContainer>
+    <PageContainer
+      userName="OOO님"
+      hasNotification={false}
+      onNotificationClick={() => navigate("/notifications")}
+      onInfoManagementClick={() => navigate("/info-edit")}
+      onFavoriteWorksClick={() => navigate("/favorite-works")}
+    >
       <TabRow>
-        <Tab active={tab === '보유 티켓'} onClick={() => setTab('보유 티켓')}>보유 티켓</Tab>
-        <Tab active={tab === '예매 예정'} onClick={() => setTab('예매 예정')}>예매 예정</Tab>
+        <Tab active={tab === "보유 티켓"} onClick={() => setTab("보유 티켓")}>
+          보유 티켓
+        </Tab>
+        <Tab active={tab === "예매 예정"} onClick={() => setTab("예매 예정")}>
+          예매 예정
+        </Tab>
       </TabRow>
       {tab === '보유 티켓' && dateKeys.map(date => (
         <div key={date}>
@@ -514,8 +528,18 @@ const TicketPage = () => {
       {tab === '예매 예정' && (
         <>
           <SegmentedControl>
-            <SegBtn active={sort === '날짜순'} onClick={() => setSort('날짜순')}>날짜순</SegBtn>
-            <SegBtn active={sort === '공연명순'} onClick={() => setSort('공연명순')}>공연명순</SegBtn>
+            <SegBtn
+              active={sort === "날짜순"}
+              onClick={() => setSort("날짜순")}
+            >
+              날짜순
+            </SegBtn>
+            <SegBtn
+              active={sort === "공연명순"}
+              onClick={() => setSort("공연명순")}
+            >
+              공연명순
+            </SegBtn>
           </SegmentedControl>
           {sortedUpcoming.map(item => (
             <UpcomingCard 
@@ -525,7 +549,7 @@ const TicketPage = () => {
             >
               <UpcomingInfo>
                 <UpcomingTitle>이름 : {item.name}</UpcomingTitle>
-                <UpcomingCast>캐스트 : {item.cast.join(', ')}</UpcomingCast>
+                <UpcomingCast>캐스트 : {item.cast.join(", ")}</UpcomingCast>
                 <UpcomingDate>날짜 : {item.date}</UpcomingDate>
               </UpcomingInfo>
               <CatIcon 
@@ -543,4 +567,4 @@ const TicketPage = () => {
   );
 };
 
-export default TicketPage; 
+export default TicketPage;

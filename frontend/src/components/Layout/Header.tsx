@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import UserMenuTab from "./UserMenuTab";
 
 const HeaderContainer = styled.header`
@@ -17,10 +18,10 @@ const HeaderContainer = styled.header`
 `;
 
 const NotificationIcon = styled.button`
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  min-height: 29px;
   background: none;
   border: none;
   display: flex;
@@ -36,7 +37,7 @@ const NotificationIcon = styled.button`
   }
 `;
 
-const Logo = styled.div`
+const Logo = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,7 +48,18 @@ const Logo = styled.div`
   font-weight: 700;
   color: #8b6852;
   background: none;
+  border: none;
+  cursor: pointer;
   letter-spacing: -1px;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &:active {
+    opacity: 0.6;
+  }
 `;
 
 const MenuIcon = styled.button`
@@ -108,6 +120,7 @@ const Header = ({
   onFavoriteWorksClick,
 }: HeaderProps) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   const handleMenuClick = () => {
     setIsUserMenuOpen(!isUserMenuOpen);
@@ -116,6 +129,11 @@ const Header = ({
 
   const handleCloseMenu = () => {
     setIsUserMenuOpen(false);
+  };
+
+  const handleLogoClick = () => {
+    console.log("로고 클릭 - 홈페이지로 이동");
+    navigate("/");
   };
 
   return (
@@ -132,7 +150,7 @@ const Header = ({
             />
           </NotificationIcon>
         </Side>
-        <Logo>
+        <Logo onClick={handleLogoClick} aria-label="홈으로 이동">
           <img
             src="/Logo.svg"
             alt="예매했냥?"
