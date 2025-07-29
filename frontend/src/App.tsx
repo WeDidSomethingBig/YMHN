@@ -22,6 +22,7 @@ import FavoriteWorksPage from "./pages/FavoriteWorksPage";
 import NotificationPage from "./pages/NotificationPage";
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import ScheduleFormPage from './pages/ScheduleFormPage';
 
 const HomePage = () => <div>홈 페이지</div>;
 const ProfilePage = () => <div>프로필 페이지</div>;
