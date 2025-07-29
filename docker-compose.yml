@@ -9,6 +9,7 @@ services:
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_USERNAME: ${DB_USER}
       MYSQL_USER_PASSWORD: ${DB_PASSWORD}
+      MYSQL_HOST: %{DB_HOST}
     ports:
       - "3306:3306"
     volumes:
