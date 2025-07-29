@@ -1,8 +1,12 @@
-import styled from 'styled-components';
-import React from 'react';
-import Header from './Header';
-import BottomNavigation from './BottomNavigation';
-import { PAGE_WIDTH, PAGE_MIN_WIDTH, PAGE_MAX_WIDTH } from '../../styles/constants';
+import styled from "styled-components";
+import React from "react";
+import Header from "./Header";
+import BottomNavigation from "./BottomNavigation";
+import {
+  PAGE_WIDTH,
+  PAGE_MIN_WIDTH,
+  PAGE_MAX_WIDTH,
+} from "../../styles/constants";
 
 const PageBg = styled.div`
   min-height: 100vh;
@@ -25,16 +29,33 @@ const MainSection = styled.div`
 interface PageContainerProps {
   children: React.ReactNode;
   mainSectionStyle?: React.CSSProperties;
+  userName?: string;
+  hasNotification?: boolean;
+  onNotificationClick?: () => void;
+  onInfoManagementClick?: () => void;
+  onFavoriteWorksClick?: () => void;
 }
 
-const PageContainer = ({ children, mainSectionStyle }: PageContainerProps) => (
+const PageContainer = ({
+  children,
+  mainSectionStyle,
+  userName = "OOO님",
+  hasNotification = false,
+  onNotificationClick,
+  onInfoManagementClick,
+  onFavoriteWorksClick,
+}: PageContainerProps) => (
   <PageBg>
-    <Header />
-    <MainSection style={mainSectionStyle}>
-      {children}
-    </MainSection>
+    <Header
+      userName={userName}
+      hasNotification={hasNotification}
+      onNotificationClick={onNotificationClick}
+      onInfoManagementClick={onInfoManagementClick}
+      onFavoriteWorksClick={onFavoriteWorksClick}
+    />
+    <MainSection style={mainSectionStyle}>{children}</MainSection>
     <BottomNavigation />
   </PageBg>
 );
 
-export default PageContainer; 
+export default PageContainer;

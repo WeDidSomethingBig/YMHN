@@ -1,14 +1,14 @@
-import styled from 'styled-components';
-import { useState } from 'react';
-import PageContainer from '../components/Layout/PageContainer';
-import SearchBar from '../components/SearchBar';
-import Calendar from '../components/Calendar';
-import EventList from '../components/EventList';
-import { useNavigate } from 'react-router-dom';
+import styled from "styled-components";
+import { useState } from "react";
+import PageContainer from "../components/Layout/PageContainer";
+import SearchBar from "../components/SearchBar";
+import Calendar from "../components/Calendar";
+import EventList from "../components/EventList";
+import { useNavigate } from "react-router-dom";
 
 const TicketingPage = () => {
   const [selectedDate, setSelectedDate] = useState(new Date(2025, 6, 21)); // 7월 21일
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
   const handleDateSelect = (date: Date) => {
@@ -26,48 +26,57 @@ const TicketingPage = () => {
   };
 
   const handleNotificationClick = () => {
-    console.log('알림 클릭');
+    console.log("알림 클릭");
     // 알림 페이지로 이동하는 로직 추가 예정
   };
 
-  const handleMenuClick = () => {
-    console.log('메뉴 클릭');
-    // 메뉴 드로어를 여는 로직 추가 예정
+  const handleInfoManagementClick = () => {
+    console.log("정보 관리 클릭");
+    // 정보 관리 페이지로 이동하는 로직 추가 예정
+  };
+
+  const handleFavoriteWorksClick = () => {
+    console.log("관심 작품 클릭");
+    // 관심 작품 페이지로 이동하는 로직 추가 예정
   };
 
   // 샘플 이벤트 데이터
   const sampleEvents = [
     {
       id: 1,
-      time: '11:00',
-      title: '멤피스',
-      subtitle: '4차 - [뮤지컬] 멤피스',
+      time: "11:00",
+      title: "멤피스",
+      subtitle: "4차 - [뮤지컬] 멤피스",
       posterUrl: undefined, // 실제 이미지 URL로 교체 예정
-      type: 'musical' as const,
+      type: "musical" as const,
     },
     {
       id: 2,
-      time: '14:00',
-      title: '위키드',
-      subtitle: '2차 - [연극] 우리 노래방...',
+      time: "14:00",
+      title: "위키드",
+      subtitle: "2차 - [연극] 우리 노래방...",
       posterUrl: undefined,
-      type: 'play' as const,
+      type: "play" as const,
     },
   ];
   // 샘플 캘린더 이벤트 데이터
-  const sampleCalendarEvents = [
-    { date: '2025-07-21', count: 2 },
-  ];
+  const sampleCalendarEvents = [{ date: "2025-07-21", count: 2 }];
 
   return (
-    <PageContainer>
+    <PageContainer
+      userName="OOO님"
+      hasNotification={false}
+      onNotificationClick={handleNotificationClick}
+      onInfoManagementClick={handleInfoManagementClick}
+      onFavoriteWorksClick={handleFavoriteWorksClick}
+    >
       <SearchBar onSearch={handleSearch} />
-      <Calendar 
+      <Calendar
         selectedDate={selectedDate}
         onDateSelect={handleDateSelect}
         events={sampleCalendarEvents}
       />
-      <EventList 
+      <EventList
         date="2025-07-21"
         events={sampleEvents}
         onEventClick={handleEventClick}
@@ -76,4 +85,4 @@ const TicketingPage = () => {
   );
 };
 
-export default TicketingPage; 
+export default TicketingPage;

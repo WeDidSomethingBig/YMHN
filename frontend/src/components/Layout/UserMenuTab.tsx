@@ -1,0 +1,208 @@
+import styled from "styled-components";
+import { useState } from "react";
+
+const MenuOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+`;
+
+const MenuContainer = styled.div`
+  position: absolute;
+  width: 212px;
+  height: 917px;
+  right: 0px;
+  top: 0px;
+  background: #ffffff;
+  border: 1px solid #8b6852;
+  box-sizing: border-box;
+  z-index: 1001;
+`;
+
+const HeaderSection = styled.div`
+  position: relative;
+  padding: 23px 16px 16px 16px;
+  border-bottom: 1px solid #8b6852;
+`;
+
+const UserName = styled.div`
+  font-family: "Pretendard", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 24px;
+  display: flex;
+  align-items: center;
+  color: #8b6852;
+  margin-bottom: 5px;
+`;
+
+const UserGreeting = styled.div`
+  font-family: "Pretendard", sans-serif;
+  font-style: normal;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 19px;
+  display: flex;
+  align-items: center;
+  color: #8b6852;
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  right: 16px;
+  top: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const CloseIcon = styled.div`
+  position: relative;
+  width: 20px;
+  height: 20px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 4px;
+    background: #8b6852;
+    top: 50%;
+    left: 50%;
+  }
+
+  &::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  &::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+`;
+
+const MenuItem = styled.div<{ isSelected?: boolean }>`
+  position: relative;
+  width: 212px;
+  height: 63px;
+  background: ${(props) => (props.isSelected ? "#FEECAA" : "#FFFFFF")};
+  border: 1px solid #8b6852;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: ${(props) => (props.isSelected ? "#FEECAA" : "#F5F5F5")};
+  }
+`;
+
+const MenuIcon = styled.div<{ iconColor?: string }>`
+  width: 30px;
+  height: 30px;
+  margin-right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ${(props) => props.iconColor || "#8B6852"};
+`;
+
+const MenuText = styled.div<{ isSelected?: boolean }>`
+  font-family: "Pretendard", sans-serif;
+  font-style: normal;
+  font-weight: ${(props) => (props.isSelected ? "600" : "300")};
+  font-size: 20px;
+  line-height: 24px;
+  display: flex;
+  align-items: center;
+  color: #8b6852;
+`;
+
+interface UserMenuTabProps {
+  isOpen: boolean;
+  onClose: () => void;
+  userName?: string;
+  onInfoManagementClick?: () => void;
+  onFavoriteWorksClick?: () => void;
+}
+
+const UserMenuTab = ({
+  isOpen,
+  onClose,
+  userName = "OOO님",
+  onInfoManagementClick,
+  onFavoriteWorksClick,
+}: UserMenuTabProps) => {
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+
+  if (!isOpen) return null;
+
+  const handleInfoManagementClick = () => {
+    setSelectedItem("info");
+    onInfoManagementClick?.();
+  };
+
+  const handleFavoriteWorksClick = () => {
+    setSelectedItem("favorite");
+    onFavoriteWorksClick?.();
+  };
+
+  return (
+    <>
+      <MenuOverlay onClick={onClose} />
+      <MenuContainer>
+        <HeaderSection>
+          <UserName>{userName}</UserName>
+          <UserGreeting>오늘도 예매했냥?</UserGreeting>
+          <CloseButton onClick={onClose} aria-label="닫기">
+            <CloseIcon />
+          </CloseButton>
+        </HeaderSection>
+
+        <MenuItem
+          isSelected={selectedItem === "info"}
+          onClick={handleInfoManagementClick}
+        >
+          <MenuIcon>
+            <img
+              src="/settings.svg"
+              alt="설정"
+              style={{ width: 30, height: 30, objectFit: "contain" }}
+            />
+          </MenuIcon>
+          <MenuText isSelected={selectedItem === "info"}>정보 관리</MenuText>
+        </MenuItem>
+
+        <MenuItem
+          isSelected={selectedItem === "favorite"}
+          onClick={handleFavoriteWorksClick}
+        >
+          <MenuIcon iconColor="#EC5655">
+            <img
+              src="/heart-menu.svg"
+              alt="관심 작품"
+              style={{ width: 30, height: 30, objectFit: "contain" }}
+            />
+          </MenuIcon>
+          <MenuText isSelected={selectedItem === "favorite"}>
+            관심 작품
+          </MenuText>
+        </MenuItem>
+      </MenuContainer>
+    </>
+  );
+};
+
+export default UserMenuTab;
