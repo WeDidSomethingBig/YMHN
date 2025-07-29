@@ -21,6 +21,6 @@ public class Platform extends BaseEntity {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "round_id", nullable = false)
-    private Round round;
+    @JoinColumn(name = "performance_id", nullable = false)
+    private Performance performance;
 }

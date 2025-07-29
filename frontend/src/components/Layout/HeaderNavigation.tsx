@@ -1,0 +1,83 @@
+import styled from 'styled-components';
+import { useNavigate } from 'react-router-dom';
+
+interface HeaderNavigationProps {
+  onBack?: () => void;
+  onUserClick?: () => void;
+}
+
+const HeaderContainer = styled.header`
+  width: 100vw;
+  max-width: 100vw;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  position: relative;
+  z-index: 10;
+  border-bottom: 0;
+  padding: 0 18px;
+  box-sizing: border-box;
+`;
+const Side = styled.div`
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+const BackButton = styled.button`
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 2rem;
+  color: #B89675;
+`;
+const Logo = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+  height: 68px;
+`;
+const UserIcon = styled.button`
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+`;
+
+const HeaderNavigation = ({ onBack, onUserClick }: HeaderNavigationProps) => {
+  const navigate = useNavigate();
+  return (
+    <HeaderContainer>
+      <Side>
+        <BackButton onClick={onBack ? onBack : () => navigate(-1)} aria-label="뒤로가기">
+          &#8592;
+        </BackButton>
+      </Side>
+      <Logo>
+        <img src="/Logo.svg" alt="로고" style={{ height: '56px', objectFit: 'contain' }} />
+      </Logo>
+      <Side>
+        <UserIcon onClick={onUserClick} aria-label="유저">
+          <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+        </UserIcon>
+      </Side>
+    </HeaderContainer>
+  );
+};
+
+export default HeaderNavigation; 
