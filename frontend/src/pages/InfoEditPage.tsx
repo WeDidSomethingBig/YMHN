@@ -53,10 +53,12 @@ const PageTitle = styled.h1`
 `;
 
 const FormContainer = styled.div`
-  width: 343px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: 0 32px;
+  box-sizing: border-box;
 `;
 
 const InputGroup = styled.div`
@@ -77,7 +79,7 @@ const InputLabel = styled.label`
 `;
 
 const InputField = styled.input`
-  width: 343px;
+  width: 100%;
   height: 44px;
   background: #ffffff;
   border: 1px solid #8b6852;
@@ -102,7 +104,7 @@ const InputField = styled.input`
 `;
 
 const SubmitButton = styled.button`
-  width: 343px;
+  width: 100%;
   height: 50px;
   background: #8b6852;
   border: none;
