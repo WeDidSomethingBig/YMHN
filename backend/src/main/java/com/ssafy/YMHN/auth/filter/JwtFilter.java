@@ -5,6 +5,7 @@ import com.ssafy.YMHN.auth.service.CustomUserDetailsService; // 패키지 경로
 import com.ssafy.YMHN.auth.util.JwtUtil; // 패키지 경로 확인 (auth.util)
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,7 +33,7 @@ public class JwtFilter extends OncePerRequestFilter {
     private final CustomUserDetailsService customUserDetailsService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(@Nonnull HttpServletRequest request, @Nonnull HttpServletResponse response, @Nonnull FilterChain filterChain) throws ServletException, IOException {
 
         // 1. HTTP 요청 헤더에서 JWT 토큰 추출 (JwtUtil의 resolveToken 사용)
         String token = jwtUtil.resolveToken(request);
