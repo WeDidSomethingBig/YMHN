@@ -71,7 +71,13 @@ public enum ErrorCode {
     SCHEDULE_DELETE_FAILED(HttpStatus.BAD_REQUEST, "6004", "일정 삭제에 실패하였습니다."),
     
     // 서버 에러 (9000번대)
-    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다.");
+    INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "9000", "내부 서버 에러입니다."),
+    
+    // 기타 에러 (8000번대)
+    INVALID_TYPE_VALUE(HttpStatus.BAD_REQUEST, "8001", "잘못된 타입의 값입니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "8002", "지원하지 않는 HTTP 메서드입니다."),
+    HANDLE_ACCESS_DENIED(HttpStatus.FORBIDDEN, "8003", "접근이 거부되었습니다."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "8004", "인증이 필요합니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
