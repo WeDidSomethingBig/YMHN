@@ -1,19 +1,27 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider } from 'styled-components';
-import { GlobalStyles, theme } from './styles/GlobalStyles';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { ThemeProvider } from "styled-components";
+import { GlobalStyles, theme } from "./styles/GlobalStyles";
 
 // 페이지 컴포넌트들
-import TicketingPage from './pages/TicketingPage';
-import SearchResultPage from './pages/SearchResultPage';
-import PerformancePage from './pages/PerformancePage';
-import PerformanceDetailPage from './pages/PerformanceDetailPage';
-import TicketPage from './pages/TicketPage';
+import TicketingPage from "./pages/TicketingPage";
+import SearchResultPage from "./pages/SearchResultPage";
+import PerformancePage from "./pages/PerformancePage";
+import PerformanceDetailPage from "./pages/PerformanceDetailPage";
+import TicketPage from "./pages/TicketPage";
 import TicketDetailPage from './pages/TicketDetailPage';
 import RegisterTicketPage from './pages/RegisterTicketPage';
-import MyCalendarPage from './pages/MyCalendarPage';
-import TicketingDetailPage from './pages/TicketingDetailPage';
+import MyCalendarPage from "./pages/MyCalendarPage";
+import TicketingDetailPage from "./pages/TicketingDetailPage";
+import InfoEditPage from "./pages/InfoEditPage";
+import FavoriteWorksPage from "./pages/FavoriteWorksPage";
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+
 const HomePage = () => <div>홈 페이지</div>;
 const ProfilePage = () => <div>프로필 페이지</div>;
 
@@ -50,6 +58,12 @@ function App() {
           <Route path="/schedules" element={<MyCalendarPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/search" element={<SearchResultPage />} />
+          <Route 
+            path="/ticketing/:ticketingId"
+            element={<TicketingDetailPage />}
+          />
+          <Route path="/info-edit" element={<InfoEditPage />} />
+          <Route path="/favorite-works" element={<FavoriteWorksPage />} />
           <Route path="/ticketing/:ticketingId" element={<TicketingDetailPage />} />
           {/* 기본 리다이렉트 */}
           <Route path="*" element={<Navigate to="/" replace />} />

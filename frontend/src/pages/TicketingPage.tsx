@@ -31,13 +31,18 @@ const TicketingPage = () => {
   };
 
   const handleInfoManagementClick = () => {
-    console.log("정보 관리 클릭");
-    // 정보 관리 페이지로 이동하는 로직 추가 예정
+    console.log("정보 관리 클릭 - 페이지 이동 시작");
+    try {
+      navigate("/info-edit");
+      console.log("정보 관리 클릭 - 페이지 이동 완료");
+    } catch (error) {
+      console.error("페이지 이동 중 오류:", error);
+    }
   };
 
   const handleFavoriteWorksClick = () => {
     console.log("관심 작품 클릭");
-    // 관심 작품 페이지로 이동하는 로직 추가 예정
+    navigate("/favorite-works");
   };
 
   // 샘플 이벤트 데이터

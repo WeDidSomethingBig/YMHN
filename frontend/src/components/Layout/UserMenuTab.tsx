@@ -150,13 +150,23 @@ const UserMenuTab = ({
   if (!isOpen) return null;
 
   const handleInfoManagementClick = () => {
+    console.log("UserMenuTab: 정보 관리 클릭됨");
     setSelectedItem("info");
-    onInfoManagementClick?.();
+    onClose(); // 메뉴 먼저 닫기
+    // 약간의 지연 후 콜백 실행
+    setTimeout(() => {
+      onInfoManagementClick?.();
+    }, 100);
   };
 
   const handleFavoriteWorksClick = () => {
+    console.log("UserMenuTab: 관심 작품 클릭됨");
     setSelectedItem("favorite");
-    onFavoriteWorksClick?.();
+    onClose(); // 메뉴 먼저 닫기
+    // 약간의 지연 후 콜백 실행
+    setTimeout(() => {
+      onFavoriteWorksClick?.();
+    }, 100);
   };
 
   return (
