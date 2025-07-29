@@ -35,7 +35,6 @@ function App() {
           {/* 공개 라우트 */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
-
           {/* 데모용: 개인 일정 등록/수정 페이지 */}
           <Route path="/schedule-form" element={<ScheduleFormPage />} />
           <Route path="/schedule-form-edit" element={
@@ -60,7 +59,7 @@ function App() {
           <Route path="/schedules" element={<MyCalendarPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/search" element={<SearchResultPage />} />
-          <Route 
+          <Route
             path="/ticketing/:ticketingId"
             element={<TicketingDetailPage />}
           />
