@@ -1,13 +1,17 @@
 package com.ssafy.YMHN.auth.filter; // 현재 사용하시는 패키지 경로
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.YMHN.auth.service.CustomUserDetailsService; // 패키지 경로 확인 (auth.service)
 import com.ssafy.YMHN.auth.util.JwtUtil; // 패키지 경로 확인 (auth.util)
+import com.ssafy.YMHN.global.common.ApiResponse;
+import com.ssafy.YMHN.global.exception.ErrorCode;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,6 +28,7 @@ import java.io.IOException;
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final ObjectMapper objectMapper; // ObjectMapper 주입
     private final CustomUserDetailsService customUserDetailsService;
 
     @Override
@@ -37,10 +42,18 @@ public class JwtFilter extends OncePerRequestFilter {
             // 3. 토큰 유효성 검증 (만료, 서명, 형식 등 모든 유효성 검사)
             if (!jwtUtil.validateToken(token)) {
                 log.error("Invalid JWT Token: 유효하지 않거나 만료된 JWT 토큰입니다.");
-                // 토큰이 유효하지 않으면 401 Unauthorized 응답 반환
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.getWriter().write("Invalid or Expired JWT Token");
-                return; // 필터 체인 진행 중단
+                // 2-1. 공통 응답 시스템을 사용하여 에러 응답 구성
+                ErrorCode errorCode = ErrorCode.UNAUTHORIZED; // 401 Unauthorized
+                ApiResponse<Object> errorResponse = ApiResponse.error(errorCode);
+
+                // 2-2. HttpServletResponse에 직접 응답 작성
+                response.setStatus(errorCode.getHttpStatus().value()); // HTTP 상태 코드 설정 (401)
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE); // Content-Type을 JSON으로 설정
+                response.setCharacterEncoding("UTF-8"); // 응답 인코딩 설정
+
+                // 2-3. ApiResponse 객체를 JSON 문자열로 변환하여 응답 바디에 쓰기
+                response.getWriter().write(objectMapper.writeValueAsString(errorResponse));
+                return;
             }
 
             // 4. 토큰에서 사용자 이메일(Subject) 추출
