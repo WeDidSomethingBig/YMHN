@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface PerformanceRepository extends JpaRepository<Performance, Long> {
     
-    @Query("SELECT p FROM Performance p WHERE p.isDeleted = false " +
+    @Query("SELECT p FROM Performance p WHERE p.isDeleted != true " +
            "AND (:genre IS NULL OR p.genre = :genre) " +
            "AND (:states IS NULL OR p.state IN :states)")
     Page<Performance> findPerformancesByConditions(
@@ -23,7 +23,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
             @Param("states") List<PerformanceState> states,
             Pageable pageable);
     
-    @Query("SELECT p FROM Performance p WHERE p.isDeleted = false " +
+    @Query("SELECT p FROM Performance p WHERE p.isDeleted != true " +
            "AND p.name LIKE %:name% " +
            "AND (:states IS NULL OR p.state IN :states) " +
            "ORDER BY p.performanceRank ASC")
@@ -31,6 +31,6 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
             @Param("name") String name,
             @Param("states") List<PerformanceState> states);
     
-    @Query("SELECT p FROM Performance p WHERE p.id = :id AND p.isDeleted = false")
+    @Query("SELECT p FROM Performance p WHERE p.id = :id AND p.isDeleted != true")
     Optional<Performance> findByIdAndNotDeleted(@Param("id") Long id);
 } 
