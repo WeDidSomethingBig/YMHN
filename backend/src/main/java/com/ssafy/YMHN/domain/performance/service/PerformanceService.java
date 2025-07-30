@@ -204,4 +204,19 @@ public class PerformanceService {
                         .build())
                 .collect(Collectors.toList());
     }
+    
+    public PerformanceRecommendationResponse getRecommendedPerformances() {
+        // 관리자가 선정한 추천 공연 5개 (ID: 1,2,3,4,5)
+        List<Long> recommendedIds = Arrays.asList(1L, 2L, 3L, 4L, 5L);
+        
+        List<Performance> recommendedPerformances = performanceRepository.findAllById(recommendedIds);
+        
+        List<PerformanceResponse> recommendationList = recommendedPerformances.stream()
+                .map(PerformanceResponse::from)
+                .collect(Collectors.toList());
+        
+        return PerformanceRecommendationResponse.builder()
+                .recommendationList(recommendationList)
+                .build();
+    }
 } 

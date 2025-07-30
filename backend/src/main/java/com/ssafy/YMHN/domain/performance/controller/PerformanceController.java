@@ -4,6 +4,7 @@ import com.ssafy.YMHN.domain.performance.dto.PerformanceListResponse;
 import com.ssafy.YMHN.domain.performance.dto.PerformanceSearchRequest;
 import com.ssafy.YMHN.domain.performance.dto.PerformanceDetailRequest;
 import com.ssafy.YMHN.domain.performance.dto.PerformanceDetailListResponse;
+import com.ssafy.YMHN.domain.performance.dto.PerformanceRecommendationResponse;
 import com.ssafy.YMHN.domain.performance.service.PerformanceService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -59,5 +60,11 @@ public class PerformanceController {
         
         PerformanceDetailListResponse response = performanceService.getPerformanceDetail(performanceId, request);
         return ApiResponse.success("조회 성공", response);
+    }
+    
+    @GetMapping("/recommendation")
+    public ApiResponse<PerformanceRecommendationResponse> getRecommendedPerformances() {
+        PerformanceRecommendationResponse response = performanceService.getRecommendedPerformances();
+        return ApiResponse.success("추천 공연 조회 성공", response);
     }
 } 
