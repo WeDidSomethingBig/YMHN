@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.performance.dto;
 
+import com.ssafy.YMHN.domain.performance.entity.Performance;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -19,7 +20,7 @@ public class PerformanceDetailResponse {
     private Long preferenceId;
     private String[] infoImg;
 
-    public static PerformanceDetailResponse from(com.ssafy.YMHN.domain.performance.entity.Performance performance) {
+    public static PerformanceDetailResponse from(Performance performance) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E)");
         
         return PerformanceDetailResponse.builder()
