@@ -10,8 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PreferredSessionRequestDto {
-    private boolean name;
-    private boolean date;
+    private String sort;
     private int page = 0;
-    private int size = 0;
+    private int size = 5;
 }
