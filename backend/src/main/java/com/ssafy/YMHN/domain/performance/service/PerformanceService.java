@@ -8,8 +8,8 @@ import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
 import com.ssafy.YMHN.domain.performance.repository.CastRepository;
-import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.PerformanceException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -119,7 +119,7 @@ public class PerformanceService {
     public PerformanceDetailListResponse getPerformanceDetail(Long performanceId, PerformanceDetailRequest request) {
         // 공연 정보 조회
         Performance performance = performanceRepository.findByIdAndNotDeleted(performanceId)
-                .orElseThrow(() -> new BaseException(ErrorCode.PERFORMANCE_NOT_FOUND));
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
         
         // 회차 정보 조회
         List<Round> rounds = roundRepository.findByPerformanceId(performanceId);
