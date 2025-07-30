@@ -1,0 +1,13 @@
+from fastapi import FastAPI
+from api import receipt_ocr
+from fastapi.responses import JSONResponse
+
+app = FastAPI(title="OCR Server", version="1.0.0")
+
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    return JSONResponse(status_code=200, content={"status": "Server ok"})
+
+
+app.include_router(receipt_ocr.router, prefix="/ocr/receipt", tags=["Receipt OCR"])
