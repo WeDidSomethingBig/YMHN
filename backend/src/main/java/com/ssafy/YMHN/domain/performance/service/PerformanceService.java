@@ -1,18 +1,21 @@
 package com.ssafy.YMHN.domain.performance.service;
 
-import com.ssafy.YMHN.domain.performance.dto.PerformanceListResponse;
-import com.ssafy.YMHN.domain.performance.dto.PerformanceResponse;
-import com.ssafy.YMHN.domain.performance.dto.PerformanceSearchRequest;
+import com.ssafy.YMHN.domain.performance.dto.*;
 import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.PerformanceState;
+import com.ssafy.YMHN.domain.performance.entity.Round;
+import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
+import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
+import com.ssafy.YMHN.domain.performance.repository.CastRepository;
+import com.ssafy.YMHN.global.exception.BaseException;
+import com.ssafy.YMHN.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,6 +23,8 @@ import java.util.stream.Collectors;
 public class PerformanceService {
     
     private final PerformanceRepository performanceRepository;
+    private final RoundRepository roundRepository;
+    private final CastRepository castRepository;
     
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
         if ("name".equals(request.getType())) {
@@ -109,5 +114,94 @@ public class PerformanceService {
     
     private List<PerformanceState> getInactiveStates() {
         return Arrays.asList(PerformanceState.ENDED);
+    }
+    
+    public PerformanceDetailListResponse getPerformanceDetail(Long performanceId, PerformanceDetailRequest request) {
+        // 공연 정보 조회
+        Performance performance = performanceRepository.findByIdAndNotDeleted(performanceId)
+                .orElseThrow(() -> new BaseException(ErrorCode.PERFORMANCE_NOT_FOUND));
+        
+        // 회차 정보 조회
+        List<Round> rounds = roundRepository.findByPerformanceId(performanceId);
+        
+        // 배우 정보 조회 (필터링 조건에 따라)
+        List<Cast> casts = getCastsByFilter(performanceId, request);
+        
+        // 회차별 배우 정보 매핑
+        List<RoundResponse> roundResponses = createRoundResponses(rounds, casts);
+        
+        // 배역별 배우 정보 매핑
+        List<RoleResponse> roleResponses = createRoleResponses(casts);
+        
+        return PerformanceDetailListResponse.builder()
+                .performance(PerformanceDetailResponse.from(performance))
+                .roundList(roundResponses)
+                .roleList(roleResponses)
+                .build();
+    }
+    
+
+    
+    private List<Cast> getCastsByFilter(Long performanceId, PerformanceDetailRequest request) {
+        if (request == null || request.getType() == null) {
+            return castRepository.findByPerformanceId(performanceId);
+        }
+        
+        switch (request.getType()) {
+            case "cast":
+                // 배역과 배우 모두 지정된 경우: 해당 배역의 특정 배우만 필터링
+                if (request.getCharacter() != null && !request.getCharacter().isEmpty() && 
+                    request.getActor() != null && !request.getActor().isEmpty()) {
+                    return castRepository.findByPerformanceIdAndCharactersAndActors(performanceId, request.getCharacter(), request.getActor());
+                }
+                // 배우만 지정된 경우
+                else if (request.getActor() != null && !request.getActor().isEmpty()) {
+                    return castRepository.findByPerformanceIdAndActors(performanceId, request.getActor());
+                } 
+                // 배역만 지정된 경우
+                else if (request.getCharacter() != null && !request.getCharacter().isEmpty()) {
+                    return castRepository.findByPerformanceIdAndCharacters(performanceId, request.getCharacter());
+                } 
+                // 둘 다 지정되지 않은 경우
+                else {
+                    return castRepository.findByPerformanceId(performanceId);
+                }
+            case "date":
+                // 날짜별 조회는 회차 정보를 통해 처리
+                break;
+        }
+        
+        return castRepository.findByPerformanceId(performanceId);
+    }
+    
+    private List<RoundResponse> createRoundResponses(List<Round> rounds, List<Cast> casts) {
+        return rounds.stream()
+                .map(round -> {
+                    // 해당 회차의 배우들 찾기
+                    List<String> actorList = casts.stream()
+                            .filter(cast -> cast.getSession().getRound().getId().equals(round.getId()))
+                            .map(Cast::getActor)
+                            .distinct()
+                            .collect(Collectors.toList());
+                    
+                    return RoundResponse.from(round, actorList);
+                })
+                .filter(roundResponse -> !roundResponse.getActorList().isEmpty()) // 빈 배우 리스트는 제외
+                .collect(Collectors.toList());
+    }
+    
+    private List<RoleResponse> createRoleResponses(List<Cast> casts) {
+        Map<String, List<String>> roleActorMap = casts.stream()
+                .collect(Collectors.groupingBy(
+                        Cast::getRoleName,
+                        Collectors.mapping(Cast::getActor, Collectors.toList())
+                ));
+        
+        return roleActorMap.entrySet().stream()
+                .map(entry -> RoleResponse.builder()
+                        .roleName(entry.getKey())
+                        .actorList(entry.getValue())
+                        .build())
+                .collect(Collectors.toList());
     }
 } 

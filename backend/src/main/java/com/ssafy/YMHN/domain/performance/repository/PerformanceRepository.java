@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PerformanceRepository extends JpaRepository<Performance, Long> {
@@ -29,4 +30,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findPerformancesByName(
             @Param("name") String name,
             @Param("states") List<PerformanceState> states);
+    
+    @Query("SELECT p FROM Performance p WHERE p.id = :id AND p.isDeleted = false")
+    Optional<Performance> findByIdAndNotDeleted(@Param("id") Long id);
 } 
