@@ -1,0 +1,47 @@
+package com.ssafy.YMHN.domain.ticketing.controller;
+
+import com.ssafy.YMHN.domain.ticketing.dto.TicketingSearchResponseDto;
+import com.ssafy.YMHN.domain.ticketing.service.TicketingService;
+import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.TicketingException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/ticketing")
+@RequiredArgsConstructor
+public class TicketingController {
+    
+    private final TicketingService ticketingService;
+    
+    @GetMapping
+    public ResponseEntity<TicketingSearchResponseDto> searchTicketing(
+            @RequestParam String type,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer day,
+            @RequestParam(required = false) String name) {
+        
+        TicketingSearchResponseDto response;
+        
+        if ("date".equals(type)) {
+            if (year == null || month == null || day == null) {
+                throw new TicketingException(ErrorCode.MISSING_REQUIRED_FIELD, "날짜 검색 시 year, month, day는 필수입니다.");
+            }
+            response = ticketingService.findByDate(year, month, day);
+        } else if ("name".equals(type)) {
+            if (name == null || name.trim().isEmpty()) {
+                throw new TicketingException(ErrorCode.MISSING_REQUIRED_FIELD, "제목 검색 시 name은 필수입니다.");
+            }
+            response = ticketingService.findByName(name);
+        } else {
+            throw new TicketingException(ErrorCode.INVALID_TYPE_VALUE, "type은 'date' 또는 'name'이어야 합니다.");
+        }
+        
+        return ResponseEntity.ok(response);
+    }
+} 
