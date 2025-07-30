@@ -1,14 +1,14 @@
 package com.ssafy.YMHN.domain.performance.dto;
 
+import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
+@Builder
 public class PerformanceSearchRequest {
     private String order; // latest, rank, null
-    private Integer page = 0;
-    private Integer size = 10;
+    private Integer page;
+    private Integer size;
     private String genre; // musical, play, all
     private String type; // page, name
     private String name; // 이름 검색용

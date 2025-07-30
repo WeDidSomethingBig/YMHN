@@ -33,14 +33,15 @@ public class PerformanceController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String state) {
         
-        PerformanceSearchRequest request = new PerformanceSearchRequest();
-        request.setOrder(order);
-        request.setPage(page);
-        request.setSize(size);
-        request.setGenre(genre);
-        request.setType(type);
-        request.setName(name);
-        request.setState(state);
+        PerformanceSearchRequest request = PerformanceSearchRequest.builder()
+                .order(order)
+                .page(page)
+                .size(size)
+                .genre(genre)
+                .type(type)
+                .name(name)
+                .state(state)
+                .build();
         
         PerformanceListResponse response = performanceService.searchPerformances(request);
         return ApiResponse.success(response);
@@ -53,10 +54,11 @@ public class PerformanceController {
             @RequestParam(required = false) List<String> actor,
             @RequestParam(required = false) List<String> character) {
         
-        PerformanceDetailRequest request = new PerformanceDetailRequest();
-        request.setType(type);
-        request.setActor(actor);
-        request.setCharacter(character);
+        PerformanceDetailRequest request = PerformanceDetailRequest.builder()
+                .type(type)
+                .actor(actor)
+                .character(character)
+                .build();
         
         PerformanceDetailListResponse response = performanceService.getPerformanceDetail(performanceId, request);
         return ApiResponse.success("조회 성공", response);
