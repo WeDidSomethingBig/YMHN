@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.ticketing.controller;
 
+import com.ssafy.YMHN.domain.ticketing.dto.RoundDetailResponseDto;
 import com.ssafy.YMHN.domain.ticketing.dto.TicketingSearchResponseDto;
 import com.ssafy.YMHN.domain.ticketing.service.TicketingService;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -7,6 +8,7 @@ import com.ssafy.YMHN.global.exception.TicketingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +44,12 @@ public class TicketingController {
             throw new TicketingException(ErrorCode.INVALID_TYPE_VALUE, "type은 'date' 또는 'name'이어야 합니다.");
         }
         
+        return ResponseEntity.ok(response);
+    }
+    
+    @GetMapping("/{roundId}")
+    public ResponseEntity<RoundDetailResponseDto> getRoundDetail(@PathVariable Long roundId) {
+        RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId);
         return ResponseEntity.ok(response);
     }
 } 

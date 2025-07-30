@@ -23,4 +23,11 @@ public interface TicketingRepository extends JpaRepository<Round, Long> {
            "AND r.roundNum = (SELECT MAX(r2.roundNum) FROM Round r2 " +
            "WHERE r2.performance.id = p.id AND r2.isDeleted = false)")
     List<Round> findByPerformanceNameContaining(@Param("name") String name);
+    
+    // Round 상세 조회: Round와 연관된 Performance, Sessions 조회
+    @Query("SELECT r FROM Round r " +
+           "LEFT JOIN FETCH r.performance p " +
+           "LEFT JOIN FETCH p.infoImg " +
+           "WHERE r.id = :roundId AND r.isDeleted = false")
+    Round findByIdWithPerformanceAndInfoImages(@Param("roundId") Long roundId);
 } 

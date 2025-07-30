@@ -2,9 +2,12 @@ package com.ssafy.YMHN.domain.ticketing.service;
 
 import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.Round;
-import com.ssafy.YMHN.domain.ticketing.dto.PerformanceRoundDto;
-import com.ssafy.YMHN.domain.ticketing.dto.TicketingSearchResponseDto;
+import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.ticketing.dto.*;
+import com.ssafy.YMHN.domain.ticketing.repository.SessionRepository;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
+import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.TicketingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +21,7 @@ import java.util.stream.Collectors;
 public class TicketingService {
     
     private final TicketingRepository ticketingRepository;
+    private final SessionRepository sessionRepository;
     
     public TicketingSearchResponseDto findByDate(int year, int month, int day) {
         LocalDate searchDate = LocalDate.of(year, month, day);
@@ -60,6 +64,68 @@ public class TicketingService {
                 .place(performance.getPlace())
                 .startDatetime(performance.getStartDatetime())
                 .endDatetime(performance.getEndDatetime())
+                .build();
+    }
+    
+    public RoundDetailResponseDto findRoundDetail(Long roundId) {
+        // Round와 Performance 정보 조회
+        Round round = ticketingRepository.findByIdWithPerformanceAndInfoImages(roundId);
+        if (round == null) {
+            throw new TicketingException(ErrorCode.ROUND_NOT_FOUND);
+        }
+        
+        // 해당 Round의 Session들 조회
+        List<Session> sessions = sessionRepository.findByRoundId(roundId);
+        
+        // DTO 변환
+        RoundDetailDto roundDetail = convertToRoundDetailDto(round);
+        PerformanceDetailDto performanceDetail = convertToPerformanceDetailDto(round.getPerformance());
+        List<SessionDto> sessionDtos = sessions.stream()
+                .map(this::convertToSessionDto)
+                .collect(Collectors.toList());
+        
+        return RoundDetailResponseDto.builder()
+                .roundInfo(roundDetail)
+                .performanceInfo(performanceDetail)
+                .sessions(sessionDtos)
+                .build();
+    }
+    
+    private RoundDetailDto convertToRoundDetailDto(Round round) {
+        return RoundDetailDto.builder()
+                .roundId(round.getId())
+                .roundNum(round.getRoundNum())
+                .ticketingDatetime(round.getTicketingDatetime())
+                .openStart(round.getOpenStart())
+                .openEnd(round.getOpenEnd())
+                .build();
+    }
+    
+    private PerformanceDetailDto convertToPerformanceDetailDto(Performance performance) {
+        return PerformanceDetailDto.builder()
+                .performanceId(performance.getId())
+                .name(performance.getName())
+                .kopisId(performance.getKopisId())
+                .poster(performance.getPoster())
+                .place(performance.getPlace())
+                .startDatetime(performance.getStartDatetime())
+                .endDatetime(performance.getEndDatetime())
+                .genre(performance.getGenre())
+                .cast(performance.getCast())
+                .runtime(performance.getRuntime())
+                .enterprise(performance.getEnterprise())
+                .price(performance.getPrice())
+                .state(performance.getState())
+                .performanceRank(performance.getPerformanceRank())
+                .infoImages(performance.getInfoImg())
+                .build();
+    }
+    
+    private SessionDto convertToSessionDto(Session session) {
+        return SessionDto.builder()
+                .sessionId(session.getId())
+                .datetime(session.getDatetime())
+                .performanceId(session.getPerformance().getId())
                 .build();
     }
 } 
