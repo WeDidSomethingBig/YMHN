@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from api import receipt_ocr
+from api import receipt_ocr, casting_ocr
 from fastapi.responses import JSONResponse
 
 app = FastAPI(title="OCR Server", version="1.0.0")
@@ -11,3 +11,4 @@ def health_check():
 
 
 app.include_router(receipt_ocr.router, prefix="/ocr/receipt", tags=["Receipt OCR"])
+app.include_router(casting_ocr.router, prefix="/ocr/casting", tags=["Casting OCR"])
