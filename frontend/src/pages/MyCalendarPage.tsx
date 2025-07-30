@@ -423,7 +423,13 @@ const MyCalendarPage = () => {
   };
 
   const handleScheduleItemClick = (schedule: any) => {
-    // TODO 페이지 연결
+    if (schedule.action === "티켓팅") {
+      navigate("/ticketing/1");
+    } else if (schedule.action === "양도") {
+      navigate("/viewing/1");
+    } else if (schedule.action === "관람") {
+      navigate("/viewing/1");
+    }
   };
 
   return (
