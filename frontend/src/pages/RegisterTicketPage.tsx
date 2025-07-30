@@ -211,12 +211,40 @@ const FieldTextArea = styled.textarea`
   color: #8B6852;
   background: #FFFFFF;
   box-sizing: border-box;
+  height: auto;
   min-height: 80px;
   resize: vertical;
+  overflow-y: auto;
 
   &:focus {
     outline: none;
     border-color: #FFB338;
+  }
+`;
+
+const FieldSelect = styled.select`
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #8B6852;
+  border-radius: 8px;
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 140%;
+  color: #8B6852;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    border-color: #FFB338;
+  }
+
+  option {
+    background: #FFFFFF;
+    color: #8B6852;
   }
 `;
 
@@ -252,7 +280,6 @@ const SaveButton = styled.button`
   line-height: 29px;
   color: #8B6852;
   display: flex;
-  align-items: center;
   justify-content: center;
   transition: transform 0.2s ease;
   margin-top: auto;
@@ -284,6 +311,12 @@ interface TicketFormData {
 const RegisterTicketPage = () => {
   const navigate = useNavigate();
   const [ticketForms, setTicketForms] = useState<TicketFormData[]>([]);
+
+  // 텍스트 영역 자동 높이 조정 함수
+  const autoResize = (element: HTMLTextAreaElement) => {
+    element.style.height = 'auto';
+    element.style.height = element.scrollHeight + 'px';
+  };
 
   const handleFileUpload = () => {
     const input = document.createElement('input');
@@ -321,6 +354,12 @@ const RegisterTicketPage = () => {
     setTicketForms(prev => prev.map(form => 
       form.id === formId ? { ...form, [field]: value } : form
     ));
+  };
+
+  // 비고란 변경 핸들러
+  const handleNotesChange = (formId: string, value: string, element: HTMLTextAreaElement) => {
+    handleFormChange(formId, 'notes', value);
+    autoResize(element);
   };
 
   // 고양이 아이콘 클릭 핸들러 (삭제 확인)
@@ -427,12 +466,15 @@ const RegisterTicketPage = () => {
                   
                   <FormField>
                     <FieldLabel>티켓 유형</FieldLabel>
-                    <FieldInput
-                      type="text"
+                    <FieldSelect
                       value={form.ticketType}
                       onChange={(e) => handleFormChange(form.id, 'ticketType', e.target.value)}
-                      placeholder="티켓 유형을 입력하세요"
-                    />
+                    >
+                      <option value="">티켓 유형을 선택하세요</option>
+                      <option value="직접예매">직접예매</option>
+                      <option value="양수">양수</option>
+                      <option value="양도">양도</option>
+                    </FieldSelect>
                   </FormField>
                   
                   <FormField>
@@ -446,7 +488,7 @@ const RegisterTicketPage = () => {
                     <FieldLabel>비고</FieldLabel>
                     <FieldTextArea
                       value={form.notes}
-                      onChange={(e) => handleFormChange(form.id, 'notes', e.target.value)}
+                      onChange={(e) => handleNotesChange(form.id, e.target.value, e.target)}
                       placeholder="추가 메모를 입력하세요"
                     />
                   </FormField>

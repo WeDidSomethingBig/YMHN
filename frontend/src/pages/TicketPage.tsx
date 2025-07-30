@@ -6,7 +6,7 @@ import ticketYellow from '/ticket_yellow.svg';
 import ticketGray from '/ticket_gray.svg';
 import ticketPink from '/ticket_pink.svg';
 import catGarbage from '/cat_garbage.svg';
-import ticketButton from '/ticket_button.svg';
+import CommonButton from '../components/CommonButton';
 
 const TabRow = styled.div`
   display: flex;
@@ -398,38 +398,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
   }
 `;
 
-const RegisterTicketButton = styled.button`
-  width: 222px;
-  height: 66px;
-  background: url(${ticketButton}) no-repeat center/contain;
-  border: none;
-  cursor: pointer;
-  margin: 2rem auto 1rem auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Pretendard';
-  font-style: normal;
-  font-weight: 600;
-  font-size: 20px;
-  line-height: 100%;
-  color: #8B6852;
-  transition: transform 0.2s ease;
 
-  &:hover {
-    transform: scale(1.02);
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  @media (max-width: 360px) {
-    width: 180px;
-    height: 54px;
-    font-size: 18px;
-  }
-`;
 
 const TicketPage = () => {
   const navigate = useNavigate();
@@ -558,9 +527,9 @@ const TicketPage = () => {
               />
             </UpcomingCard>
           ))}
-          <RegisterTicketButton onClick={handleRegisterTicket}>
+          <CommonButton size="large" variant="secondary" onClick={handleRegisterTicket}>
             티켓 등록
-          </RegisterTicketButton>
+          </CommonButton>
         </>
       )}
     </PageContainer>
