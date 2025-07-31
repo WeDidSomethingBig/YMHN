@@ -36,6 +36,7 @@ public enum ErrorCode {
     SCHEDULE_ADD_SUCCESS(HttpStatus.CREATED, "1000", "일정 추가에 성공하였습니다."),
     SCHEDULE_DELETE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "일정 삭제에 성공하였습니다."),
     SCHEDULE_UPDATE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "일정 수정에 성공하였습니다."),
+    SCHEDULE_READ_SUCCESS(HttpStatus.OK, "1000", "일정 조회에 성공하였습니다."),
     
     // 티켓팅 기능 에러 (2000번대)
     ROUND_NOT_FOUND(HttpStatus.NOT_FOUND, "2001", "존재하지 않는 회차입니다."),
