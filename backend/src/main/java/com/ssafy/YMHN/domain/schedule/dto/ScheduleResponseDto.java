@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.format.DateTimeFormatter;
+import java.util.stream.Collectors;
 
 @Getter
 @Builder
@@ -37,9 +38,12 @@ public class ScheduleResponseDto {
         if (schedule.getSession() != null) {
             builder.sessionId(schedule.getSession().getId().toString());
             
-            // 관람 타입인 경우 캐스팅 정보 추가 (실제로는 Session에서 Cast 정보를 가져와야 함)
+            // 관람 타입인 경우 캐스팅 정보 추가
             if (schedule.getType() == ScheduleType.PERFORMANCE) {
-                builder.casts("주민진, 김리현, 박준형"); // 임시 데이터
+                String casts = schedule.getSession().getCasts().stream()
+                        .map(cast -> cast.getActor())
+                        .collect(Collectors.joining(", "));
+                builder.casts(casts);
             }
         }
 
