@@ -64,6 +64,8 @@ public enum ErrorCode {
     TICKET_IMAGE_NOT_FOUND(HttpStatus.BAD_REQUEST, "5004", "티켓 이미지가 존재하지 않습니다."),
     TICKET_NOT_FOUND(HttpStatus.NOT_FOUND, "5005", "존재하지 않는 티켓입니다."),
     INVALID_TICKET_INPUT(HttpStatus.BAD_REQUEST, "5006", "입력값이 유효하지 않습니다."),
+    INVALID_CONTENT_TYPE(HttpStatus.BAD_REQUEST, "5007", "유효하지 않은 파일입니다."),
+    FILE_TOO_LARGE(HttpStatus.BAD_REQUEST, "5008", "10MB 이상의 사진입니다."),
     
     // 일정 에러 (6000번대)
     MISSING_REQUIRED_FIELD(HttpStatus.BAD_REQUEST, "6001", "필수 필드가 누락되었습니다."),
