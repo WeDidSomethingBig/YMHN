@@ -39,20 +39,8 @@ function App() {
           <Route path="/signup" element={<SignupPage />} />
           {/* 데모용: 개인 일정 등록/수정 페이지 */}
           <Route path="/schedule-form" element={<ScheduleFormPage />} />
-          <Route
-            path="/schedule-form-edit"
-            element={
-              <ScheduleFormPage
-                mode="edit"
-                initialData={{
-                  date: "2025-07-24",
-                  time: "21:30",
-                  todo: "저녁 운동",
-                  memo: "좋은 습관\n안 가면 이번주 운동 3회 못채운다... 정신차려! 운동해! 체력 관리해!",
-                }}
-              />
-            }
-          />
+          <Route path="/schedule-form/:id" element={<ScheduleFormPage />} />
+
           {/* 보호된 라우트 */}
           <Route path="/" element={<TicketingPage />} />
           <Route path="/ticketing" element={<TicketingPage />} />
