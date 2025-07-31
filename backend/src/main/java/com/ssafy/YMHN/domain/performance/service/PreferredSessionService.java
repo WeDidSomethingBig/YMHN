@@ -9,7 +9,7 @@ import com.ssafy.YMHN.domain.performance.entity.PreferredSession;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
-import com.ssafy.YMHN.domain.ticketing.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.domain.member.entity.Member;
