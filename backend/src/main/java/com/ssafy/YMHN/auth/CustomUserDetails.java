@@ -32,6 +32,10 @@ public class CustomUserDetails implements UserDetails {
         // 로그인 시 ID로 사용할 값 (우리는 이메일 사용)
         return member.getEmail();
     }
+    /* (추가) member id 추출 */
+     public Long getId() {
+        return member.getId();
+     }
 
     // 아래 4개 메서드는 계정의 상태를 나타냄. (지금은 모두 true로 설정)
     @Override
