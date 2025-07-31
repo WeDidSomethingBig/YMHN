@@ -14,7 +14,7 @@ import type {
 } from '../types';
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://i13a308.p.ssafy.io:8000';
 
 class ApiClient {
   private client: AxiosInstance;
@@ -201,6 +201,172 @@ class ApiClient {
     return response.data.data;
   }
 }
+
+// 검색 관련 타입 정의
+export interface SearchPerformance {
+  id: number;
+  name: string;
+  poster: string;
+  place: string;
+  startDateTime: string;
+  endDateTime: string;
+  genre: string;
+}
+
+export interface SearchResult {
+  nextPage: number;
+  size: number;
+  performanceList: SearchPerformance[];
+}
+
+export interface SearchApiResponse {
+  status: number;
+  code: number;
+  message: string;
+  result?: SearchResult;
+}
+
+export interface SearchQuery {
+  order?: 'latest' | 'rank';
+  page?: number;
+  size?: number;
+  genre?: 'musical' | 'play' | 'all';
+  type?: 'page' | 'name';
+  state?: 'active' | 'inactive';
+  query?: string;
+}
+
+// 서버 연결 테스트 함수
+export const testServerConnection = async (): Promise<boolean> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/health`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+      },
+      mode: 'cors',
+    });
+    console.log('🔍 Server connection test:', {
+      status: response.status,
+      ok: response.ok,
+      url: response.url
+    });
+    return response.ok;
+  } catch (error) {
+    console.error('💥 Server connection failed:', error);
+    return false;
+  }
+};
+
+// 검색 API 호출 함수
+export const searchPerformances = async (query: SearchQuery): Promise<SearchApiResponse> => {
+  try {
+    const queryParams = new URLSearchParams();
+    
+    if (query.order) queryParams.append('order', query.order);
+    if (query.page !== undefined) queryParams.append('page', query.page.toString());
+    if (query.size !== undefined) queryParams.append('size', query.size.toString());
+    if (query.genre) queryParams.append('genre', query.genre);
+    if (query.state) queryParams.append('state', query.state);
+    if (query.query) queryParams.append('query', query.query);
+    
+    queryParams.append('type', query.type || 'name');
+
+    const url = `${API_BASE_URL}/performance?${queryParams.toString()}`;
+    
+    // 요청 디버깅
+    console.log('🔍 Search API Request:', {
+      url,
+      method: 'GET',
+      query: Object.fromEntries(queryParams.entries()),
+      fullQuery: query
+    });
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      mode: 'cors',
+    });
+
+    // 응답 상태 디버깅
+    console.log('📡 Search API Response Status:', {
+      status: response.status,
+      statusText: response.statusText,
+      ok: response.ok,
+      url: response.url
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ Search API Error Response:', {
+        status: response.status,
+        statusText: response.statusText,
+        errorText,
+        url: response.url
+      });
+      throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+    }
+
+    const data: SearchApiResponse = await response.json();
+    
+    // 성공 응답 디버깅
+    console.log('✅ Search API Success Response:', {
+      status: data.status,
+      code: data.code,
+      message: data.message,
+      resultCount: data.result?.performanceList?.length || 0,
+      nextPage: data.result?.nextPage,
+      fullResponse: data
+    });
+
+    return data;
+  } catch (error) {
+    console.error('💥 Search API Exception:', {
+      error,
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    
+    // 개발용: 서버 연결 실패 시 모의 데이터 반환
+    if (error instanceof Error && error.message.includes('Failed to fetch')) {
+      console.log('🔄 Returning mock data for development');
+      return {
+        status: 200,
+        code: 1000,
+        message: "조회 성공 (모의 데이터)",
+        result: {
+          nextPage: 1,
+          size: 10,
+          performanceList: [
+            {
+              id: 1,
+              name: "위대한 개츠비",
+              poster: "https://via.placeholder.com/80x80",
+              place: "블랙스퀘어 신한카드홀",
+              startDateTime: "2025.7.11(월)",
+              endDateTime: "2025.10.7(수)",
+              genre: "뮤지컬"
+            },
+            {
+              id: 2,
+              name: "위키드",
+              poster: "https://via.placeholder.com/80x80",
+              place: "예술의전당",
+              startDateTime: "2025.8.1(금)",
+              endDateTime: "2025.11.30(일)",
+              genre: "뮤지컬"
+            }
+          ]
+        }
+      };
+    }
+    
+    throw error;
+  }
+};
 
 export const apiClient = new ApiClient();
 export default apiClient; 
