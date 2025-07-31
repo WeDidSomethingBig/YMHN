@@ -2,6 +2,7 @@ package com.ssafy.YMHN.domain.ticket.entity;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,6 +34,7 @@ public class Ticket extends BaseEntity {
 
     private String discountType;
     private String note;
+    @Column(columnDefinition = "TEXT")
     private String img;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -42,4 +44,19 @@ public class Ticket extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "session_id", nullable = false)
     private Session session;
+
+    public static Ticket of(TicketOCRResponseDto responseDto, String presignedUrl, Member member, Session session) {
+        return Ticket.builder()
+                .seat(responseDto.getSeat())
+                .code(responseDto.getCode())
+                .name(responseDto.getName())
+                .phoneTail(responseDto.getPhoneTail())
+                .ticketType(TicketType.PURCHASE)
+                .discountType(responseDto.getDiscountType())
+                .note("")
+                .img(presignedUrl)
+                .member(member)
+                .session(session)
+                .build();
+    }
 }
