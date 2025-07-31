@@ -1,10 +1,29 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import catImage from '/catimage.svg';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import catImage from '/CAT.svg';
 import catGarbage from '/cat_garbage.svg';
 import ticketButton from '/ticket_button.svg';
+
+const PageContainer = styled.div`
+  min-height: 100vh;
+  background:rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+`;
+
+const ContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 368px;
+  margin: 0 auto;
+  padding: 1rem 1rem;
+  min-height: calc(100vh - 68px);
+  justify-content: space-between;
+`;
 
 const HeaderRow = styled.div`
   display: flex;
@@ -41,18 +60,11 @@ const UploadButton = styled.button`
   &:hover {
     background: #FFF8E0;
   }
-`;
 
-const ContentContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 368px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  min-height: 85vh;
-  justify-content: space-between;
+  &:focus {
+    outline: none;
+    border-color: #FFB338;
+  }
 `;
 
 const TicketFormContainer = styled.div`
@@ -140,10 +152,10 @@ const CatIcon = styled.div`
 `;
 
 const CatIllustration = styled.div`
-  width: 154px;
-  height: 231px;
+  width: 100px;
+  height: 135px;
   background: url(${catImage}) no-repeat center/contain;
-  margin: 2rem 0;
+  margin: 5rem 0 0 0;
 `;
 
 const InstructionText = styled.div`
@@ -211,12 +223,40 @@ const FieldTextArea = styled.textarea`
   color: #8B6852;
   background: #FFFFFF;
   box-sizing: border-box;
+  height: auto;
   min-height: 80px;
   resize: vertical;
+  overflow-y: auto;
 
   &:focus {
     outline: none;
     border-color: #FFB338;
+  }
+`;
+
+const FieldSelect = styled.select`
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #8B6852;
+  border-radius: 8px;
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 140%;
+  color: #8B6852;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    border-color: #FFB338;
+  }
+
+  option {
+    background: #FFFFFF;
+    color: #8B6852;
   }
 `;
 
@@ -252,7 +292,6 @@ const SaveButton = styled.button`
   line-height: 29px;
   color: #8B6852;
   display: flex;
-  align-items: center;
   justify-content: center;
   transition: transform 0.2s ease;
   margin-top: auto;
@@ -284,6 +323,12 @@ interface TicketFormData {
 const RegisterTicketPage = () => {
   const navigate = useNavigate();
   const [ticketForms, setTicketForms] = useState<TicketFormData[]>([]);
+
+  // 텍스트 영역 자동 높이 조정 함수
+  const autoResize = (element: HTMLTextAreaElement) => {
+    element.style.height = 'auto';
+    element.style.height = element.scrollHeight + 'px';
+  };
 
   const handleFileUpload = () => {
     const input = document.createElement('input');
@@ -323,6 +368,12 @@ const RegisterTicketPage = () => {
     ));
   };
 
+  // 비고란 변경 핸들러
+  const handleNotesChange = (formId: string, value: string, element: HTMLTextAreaElement) => {
+    handleFormChange(formId, 'notes', value);
+    autoResize(element);
+  };
+
   // 고양이 아이콘 클릭 핸들러 (삭제 확인)
   const handleCatIconClick = (e: React.MouseEvent, formId: string) => {
     e.stopPropagation(); // 이벤트 전파 방지
@@ -343,8 +394,13 @@ const RegisterTicketPage = () => {
     navigate('/tickets');
   };
 
+  const handleUserClick = () => {
+    navigate('/profile');
+  };
+
   return (
     <PageContainer>
+      <HeaderNavigation onUserClick={handleUserClick} />
       <ContentContainer>
         <HeaderRow>
           <PageTitle>티켓 등록</PageTitle>
@@ -427,12 +483,15 @@ const RegisterTicketPage = () => {
                   
                   <FormField>
                     <FieldLabel>티켓 유형</FieldLabel>
-                    <FieldInput
-                      type="text"
+                    <FieldSelect
                       value={form.ticketType}
                       onChange={(e) => handleFormChange(form.id, 'ticketType', e.target.value)}
-                      placeholder="티켓 유형을 입력하세요"
-                    />
+                    >
+                      <option value="">티켓 유형을 선택하세요</option>
+                      <option value="직접예매">직접예매</option>
+                      <option value="양수">양수</option>
+                      <option value="양도">양도</option>
+                    </FieldSelect>
                   </FormField>
                   
                   <FormField>
@@ -446,7 +505,7 @@ const RegisterTicketPage = () => {
                     <FieldLabel>비고</FieldLabel>
                     <FieldTextArea
                       value={form.notes}
-                      onChange={(e) => handleFormChange(form.id, 'notes', e.target.value)}
+                      onChange={(e) => handleNotesChange(form.id, e.target.value, e.target)}
                       placeholder="추가 메모를 입력하세요"
                     />
                   </FormField>
