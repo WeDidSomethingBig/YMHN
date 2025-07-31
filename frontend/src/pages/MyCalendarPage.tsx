@@ -4,381 +4,435 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
 
+// Month Navigation
 const MonthNav = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 19px;
-  margin-top: 32px;
-  width: 100%;
-  box-sizing: border-box;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #ffffff;
 `;
-const NavBtn = styled.button`
-  background: none;
-  border: none;
-  font-size: 24px;
-  color: #8b6852;
-  cursor: pointer;
-`;
+
 const MonthTitle = styled.div`
   font-size: 24px;
   font-weight: 500;
   color: #8b6852;
 `;
-const CalendarIcon = styled.div`
+
+const CalendarIcon = styled.img`
   width: 28px;
   height: 28px;
-  background: #8b6852;
-  border-radius: 5px;
-`;
-const AddBtn = styled.button`
-  width: 30px;
-  height: 30px;
-  background: rgba(166, 124, 82, 0.8);
-  border: none;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 24px;
-  margin-left: 8px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 `;
+
+const IconButton = styled.img`
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+`;
+
+// Week View
+const WeekContainer = styled.div`
+  background: #ffffff;
+`;
+
 const WeekDays = styled.div`
   display: flex;
   justify-content: space-between;
-  margin-top: 24px;
+
   width: 100%;
-  box-sizing: border-box;
+  border-bottom: 1px solid #8b6852;
 `;
+
 const WeekDay = styled.div<{ color?: string }>`
-  width: 56px;
+  width: 100%;
   text-align: center;
-  font-family: "Poppins", "Pretendard", sans-serif;
-  font-weight: 700;
   font-size: 16px;
-  color: ${(props) => props.color || "#8B6852"};
+  font-weight: bold;
+  color: ${(props) => props.color || "#8b6852"};
 `;
+
 const WeekRow = styled.div`
   display: flex;
   justify-content: space-between;
-  margin: 0;
-  width: 100%;
-  box-sizing: border-box;
 `;
-const DayCell = styled.div<{
-  hasPersonal?: boolean;
-  hasTicketing?: boolean;
-  hasView?: boolean;
-  selected?: boolean;
-}>`
-  width: 56px;
-  height: 60px;
+
+const DayCellText = styled.div`
+  width: 100%;
+  height: 49px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: "Poppins", "Pretendard", sans-serif;
-  font-weight: 500;
-  font-size: 20px;
-  color: #8b6852;
-  background: ${(props) => (props.selected ? "#FFFDF7" : "#fff")};
-  border-radius: 12px;
-  border: ${(props) => (props.selected ? "3px solid #FFBD52" : "none")};
-  position: relative;
-  margin-bottom: 4px;
 `;
-const DotRow = styled.div`
-  display: flex;
-  gap: 2px;
-  margin-top: 4px;
-`;
-const Dot = styled.div<{ color: string }>`
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: ${(props) => props.color};
-`;
-const ScheduleList = styled.div`
-  margin-top: 24px;
-  width: 100%;
-`;
-const ScheduleCard = styled.div<{
-  type: "PERSONAL" | "TICKETING" | "PERFORMANCE";
+
+const DayCell = styled.div<{
+  selected?: boolean;
+  hasEvents?: boolean;
+  isOtherMonth?: boolean;
+  isLastInRow?: boolean;
+  isToday?: boolean;
 }>`
   width: 100%;
-  background: ${(props) =>
-    props.type === "PERSONAL"
-      ? "#FFF9E1"
-      : props.type === "TICKETING"
-      ? "#FFE4E6"
-      : "#E7CAFF"};
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 16px;
-  color: #8b6852;
-  font-size: 16px;
-  font-weight: 600;
+  height: 60px;
+  font-size: 20px;
+  font-weight: 500;
+  color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
+  position: relative;
+  background: ${(props) => {
+    if (props.isToday) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px`;
+    }
+    if (props.selected) {
+      return `url("/selectedDay.svg") no-repeat center 0px`;
+    }
+    return "transparent";
+  }};
+  background-size: ${(props) => {
+    if (props.isToday) {
+      return "40px";
+    }
+    if (props.selected) {
+      return "52px";
+    }
+    return "auto";
+  }};
+  border-right: ${(props) =>
+    props.isLastInRow ? "none" : "1px solid #8b6852"};
+`;
+
+// Month View
+const MonthContainer = styled.div`
+  background: #ffffff;
+`;
+
+const MonthGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+`;
+
+const MonthDayCell = styled.div<{
+  selected?: boolean;
+  hasEvents?: boolean;
+  isOtherMonth?: boolean;
+  isLastRow?: boolean;
+  isLastInRow?: boolean;
+  isToday?: boolean;
+}>`
+  width: 100%;
+  height: 60px;
+
+  font-size: 20px;
+  font-weight: 500;
+  color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
+  position: relative;
+  background: ${(props) => {
+    if (props.isToday) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px`;
+    }
+    if (props.selected) {
+      return `url("/selectedDay.svg") no-repeat center 0px`;
+    }
+    return "transparent";
+  }};
+  background-size: ${(props) => {
+    if (props.isToday) {
+      return "40px";
+    }
+    if (props.selected) {
+      return "52px";
+    }
+    return "auto";
+  }};
+  border-bottom: ${(props) => (props.isLastRow ? "none" : "1px solid #8b6852")};
+  border-right: ${(props) =>
+    props.isLastInRow ? "none" : "1px solid #8b6852"};
+`;
+
+const EventWrap = styled.div`
+  display: flex;
+  flex-flow: row wrap;
+  flex-direction: row;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 1px;
+`;
+
+const MonthEventIndicator = styled.div<{ color: string }>`
+  height: 10px;
+  background: ${(props) => props.color};
+  border-radius: 1px;
+`;
+
+// Schedule Section
+const ScheduleSection = styled.div`
+  background: #fffdf7;
+  flex: 1;
+`;
+
+const ScheduleHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-`;
-const ScheduleType = styled.div<{
-  type: "PERSONAL" | "TICKETING" | "PERFORMANCE";
-}>`
-  font-size: 15px;
-  font-weight: 700;
-  color: #fff;
-  background: ${(props) =>
-    props.type === "PERSONAL"
-      ? "#FFBD52"
-      : props.type === "TICKETING"
-      ? "#FD6F6E"
-      : "#A259FF"};
-  border-radius: 8px;
-  padding: 4px 16px;
+  padding: 0 20px;
+  height: 40px;
+  border-top: 1px solid #8b6852;
+  border-bottom: 1px solid #8b6852;
 `;
 
-// 모달 스타일
-const ModalBg = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
-const ModalBox = styled.div`
-  background: #fff;
-  border-radius: 16px;
-  padding: 32px 24px 24px 24px;
-  min-width: 320px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-`;
-const ModalTitle = styled.div`
+const ScheduleTitle = styled.div`
   font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 16px;
+  font-weight: 600;
   color: #8b6852;
 `;
-const ModalInput = styled.input`
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #e0c9b2;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  font-size: 16px;
-`;
-const ModalSelect = styled.select`
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #e0c9b2;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  font-size: 16px;
-`;
-const ModalBtnRow = styled.div`
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-`;
-const ModalBtn = styled.button`
-  padding: 8px 18px;
-  border-radius: 8px;
-  border: none;
-  font-size: 16px;
-  font-weight: 600;
-  background: #ff969e;
-  color: #fff;
+
+const AddButton = styled.img`
+  width: 22px;
+  height: 22px;
   cursor: pointer;
 `;
 
-function getWeeksOfMonth(year: number, month: number, schedules: any[]) {
-  // month: 0-indexed
-  const first = new Date(year, month, 1);
-  const last = new Date(year, month + 1, 0);
-  const firstDay = first.getDay();
-  const daysInMonth = last.getDate();
-  const weeks: any[][] = [];
-  let week: any[] = [];
-  let dayNum = 1 - firstDay;
-  for (let i = 0; i < 6; i++) {
-    week = [];
-    for (let j = 0; j < 7; j++) {
-      const d = new Date(year, month, dayNum);
-      const isThisMonth = d.getMonth() === month;
-      const daySchedules = isThisMonth
-        ? schedules.filter((s) => {
-            const [y, m, dd] = s.date.split("-").map(Number);
-            return y === year && m === month + 1 && dd === d.getDate();
-          })
-        : [];
-      week.push({
-        day: d.getDate(),
-        isThisMonth,
-        hasPersonal: !!daySchedules.find((s) => s.type === "PERSONAL"),
-        hasTicketing: !!daySchedules.find((s) => s.type === "TICKETING"),
-        hasView: !!daySchedules.find((s) => s.type === "PERFORMANCE"),
-        dateStr: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
-          2,
-          "0"
-        )}-${String(d.getDate()).padStart(2, "0")}`,
-      });
-      dayNum++;
-    }
-    weeks.push(week);
-  }
-  return weeks;
-}
+const ScheduleList = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
 
-const initialSchedules = [
+const ScheduleItem = styled.div`
+  display: flex;
+  align-items: flex-start;
+  background: #fffaec;
+  height: 78px;
+  border-bottom: 1px solid #8b6852;
+  cursor: pointer;
+`;
+
+const TimeColumn = styled.div`
+  display: flex;
+  align-items: center;
+  width: 25%;
+  height: 100%;
+  text-align: center;
+  font-weight: 700;
+  justify-content: center;
+  font-size: 25px;
+  color: #8b6852;
+  position: relative;
+
+  }
+`;
+
+const EventDetails = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  width: 60%;
+  gap: 4px;
+  padding: 0 10px 0 20px;
+  border-left: 1px dashed #8b6852;
+`;
+
+const EventTitle = styled.div`
+  font-size: 15px;
+  font-weight: 600;
+  color: #8b6852;
+  line-height: 1.4;
+`;
+
+const EventSubtitle = styled.div`
+  font-size: 12px;
+  font-weight: 500;
+  color: #8b6852;
+  line-height: 1.3;
+`;
+
+const ActionButtonWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15%;
+  padding-right: 10px;
+`;
+
+const ActionButton = styled.img`
+  width: 62px;
+  height: 40px;
+  cursor: pointer;
+`;
+
+// Sample data based on the image
+const sampleSchedules = [
   {
     id: 1,
-    type: "TICKETING" as const,
-    content: "뮤지컬 마하고니 티켓팅",
-    date: "2025-07-22",
+    time: "11:00",
+    title: "[뮤지컬] 멤피스 - 4차",
+    subtitle: "",
+    action: "티켓팅",
+    actionColor: "#FF6B6B",
   },
   {
     id: 2,
-    type: "PERSONAL" as const,
-    content: "친구랑 약속",
-    date: "2025-07-22",
+    time: "18:30",
+    title: "큰일레슨 저녁 식사",
+    subtitle: "장소: 프레퍼스 혜화",
+    action: "",
+    actionColor: "",
   },
   {
     id: 3,
-    type: "PERFORMANCE" as const,
-    content: "뮤지컬 마하고니 관람",
-    date: "2025-07-24",
+    time: "19:30",
+    title: "[뮤지컬] 위키드 내한 공...",
+    subtitle: "코트니 몬스마, 세리든 아담스, ...",
+    action: "양도",
+    actionColor: "#8B8B8B",
   },
+  {
+    id: 4,
+    time: "20:00",
+    title: "[뮤지컬] 와일드 그레이",
+    subtitle: "주민진, 김리헌, 박준형",
+    action: "관람",
+    actionColor: "#A259FF",
+  },
+];
+
+// Month data with events
+const monthData = [
+  // Week 1 (June 28 - July 4)
+  { date: 28, isOtherMonth: true, events: [] },
+  { date: 29, isOtherMonth: true, events: [] },
+  { date: 30, isOtherMonth: true, events: [] },
+  { date: 1, events: [{ color: "#FFCA08" }, { color: "#FF6B6B" }] },
+  { date: 2, events: [] },
+  { date: 3, events: [] },
+  { date: 4, events: [{ color: "#FFCA08" }] },
+  // Week 2 (July 5 - July 11)
+  { date: 5, events: [] },
+  { date: 6, events: [{ color: "#A259FF" }] },
+  { date: 7, events: [] },
+  { date: 8, events: [] },
+  { date: 9, events: [] },
+  { date: 10, events: [] },
+  { date: 11, events: [] },
+  // Week 3 (July 12 - July 18)
+  { date: 12, events: [] },
+  { date: 13, events: [] },
+  { date: 14, events: [] },
+  { date: 15, events: [] },
+  { date: 16, events: [] },
+  { date: 17, events: [] },
+  { date: 18, events: [] },
+  // Week 4 (July 19 - July 25)
+  { date: 19, events: [{ color: "#A259FF" }, { color: "#FF6B6B" }] },
+  { date: 20, events: [] },
+  { date: 21, events: [], selected: true },
+  { date: 22, events: [{ color: "#FF6B6B" }] },
+  {
+    date: 23,
+    events: [{ color: "#FF6B6B" }, { color: "#FFCA08" }, { color: "#A259FF" }],
+  },
+  { date: 24, events: [] },
+  { date: 25, events: [] },
+  // Week 5 (July 26 - August 1)
+  { date: 26, events: [] },
+  { date: 27, events: [] },
+  { date: 28, events: [{ color: "#A259FF" }, { color: "#FFCA08" }] },
+  { date: 29, events: [] },
+  { date: 30, events: [] },
+  { date: 31, events: [] },
+  { date: 1, isOtherMonth: true, events: [] },
+  // Week 6 (August 2 - August 8)
+  { date: 2, isOtherMonth: true, events: [] },
+  { date: 3, isOtherMonth: true, events: [] },
+  { date: 4, isOtherMonth: true, events: [] },
+  { date: 5, isOtherMonth: true, events: [] },
+  { date: 6, isOtherMonth: true, events: [] },
+  { date: 7, isOtherMonth: true, events: [] },
+  { date: 8, isOtherMonth: true, events: [] },
 ];
 
 const MyCalendarPage = () => {
   const navigate = useNavigate();
-  // 날짜 상태
+  const [selectedDay, setSelectedDay] = useState(23);
+  const [currentMonth, setCurrentMonth] = useState(7);
+  const [currentYear, setCurrentYear] = useState(2025);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  // 오늘 날짜 계산
   const today = new Date();
-  const [year, setYear] = useState(2025);
-  const [month, setMonth] = useState(6); // 0-indexed (7월)
-  const [showAll, setShowAll] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(22);
-  const [schedules, setSchedules] = useState(initialSchedules);
-  // 일정 추가 모달
-  const [showModal, setShowModal] = useState(false);
-  const [modalType, setModalType] = useState<
-    "PERSONAL" | "TICKETING" | "PERFORMANCE"
-  >("PERSONAL");
-  const [modalContent, setModalContent] = useState("");
-  const [modalDate, setModalDate] = useState(
-    `${year}-${String(month + 1).padStart(2, "0")}-${String(
-      selectedDay
-    ).padStart(2, "0")}`
-  );
+  const todayDate = today.getDate();
+  const todayMonth = today.getMonth() + 1; // getMonth()는 0부터 시작
+  const todayYear = today.getFullYear();
 
-  // 주간 데이터
-  const week = getWeeksOfMonth(year, month, schedules)[
-    Math.floor((selectedDay - 1) / 7)
+  const weekDays = [
+    { day: "일", color: "#FF2E3F" },
+    { day: "월", color: "#8b6852" },
+    { day: "화", color: "#8b6852" },
+    { day: "수", color: "#8b6852" },
+    { day: "목", color: "#8b6852" },
+    { day: "금", color: "#8b6852" },
+    { day: "토", color: "#FFCA08" },
   ];
-  // 월간 데이터
-  const monthWeeks = getWeeksOfMonth(year, month, schedules);
 
-  // 현재 주차 인덱스 계산
-  const weekIndex = Math.floor((selectedDay - 1) / 7);
+  // const weekDates = [20, 21, 22, 23, 24, 25, 26];
 
-  // 주차 이동 함수
-  const moveWeek = (diff: number) => {
-    let newWeek = weekIndex + diff;
-    let newMonth = month;
-    let newYear = year;
-    if (newWeek < 0) {
-      // 이전 달 마지막 주로 이동
-      newMonth = month - 1;
-      if (newMonth < 0) {
-        newMonth = 11;
-        newYear--;
-      }
-      const prevMonthWeeks = getWeeksOfMonth(newYear, newMonth, schedules);
-      newWeek = prevMonthWeeks.length - 1;
-      setYear(newYear);
-      setMonth(newMonth);
-      setSelectedDay(
-        prevMonthWeeks[newWeek].find((d) => d.isThisMonth)?.day || 1
-      );
-      return;
-    }
-    if (newWeek >= monthWeeks.length) {
-      // 다음 달로 넘어갈 때, 현재 요일(week에서의 index)을 유지
-      newMonth = month + 1;
-      if (newMonth > 11) {
-        newMonth = 0;
-        newYear++;
-      }
-      const nextMonthWeeks = getWeeksOfMonth(newYear, newMonth, schedules);
-      // 현재 요일 인덱스
-      const currentDayIndex = week.findIndex(
-        (d) => d.day === selectedDay && d.isThisMonth
-      );
-      // 다음 달의 첫 번째 isThisMonth가 true인 주
-      const firstValidWeek =
-        nextMonthWeeks.find((week) => week.some((d) => d.isThisMonth)) ||
-        nextMonthWeeks[0];
-      // 해당 주에서 현재 요일 인덱스의 날짜(없으면 첫 번째 isThisMonth true인 날짜)
-      let targetDay = firstValidWeek[currentDayIndex];
-      if (!targetDay || !targetDay.isThisMonth) {
-        targetDay =
-          firstValidWeek.find((d) => d.isThisMonth) || firstValidWeek[0];
-      }
-      setYear(newYear);
-      setMonth(newMonth);
-      setSelectedDay(targetDay.day);
-      return;
-    }
-    // 같은 달 내에서 주차 이동
-    setSelectedDay(monthWeeks[newWeek].find((d) => d.isThisMonth)?.day || 1);
+  const weekDates = [
+    { date: 20, events: [] },
+    { date: 21, events: [], selected: true },
+    { date: 22, events: [{ color: "#FF6B6B" }] },
+    {
+      date: 23,
+      events: [
+        { color: "#FF6B6B" },
+        { color: "#FFCA08" },
+        { color: "#A259FF" },
+      ],
+    },
+    { date: 24, events: [] },
+    { date: 25, events: [] },
+    { date: 26, events: [] },
+  ];
+
+  const handleCalendarIconClick = () => {
+    setIsExpanded(!isExpanded);
   };
 
-  const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => moveWeek(1),
-    onSwipedRight: () => moveWeek(-1),
-    trackMouse: true,
-    trackTouch: true,
-    preventScrollOnSwipe: true,
-  });
-
-  // 월 이동
-  const moveMonth = (diff: number) => {
-    let newMonth = month + diff;
-    let newYear = year;
-    if (newMonth < 0) {
-      newMonth = 11;
-      newYear--;
-    }
-    if (newMonth > 11) {
-      newMonth = 0;
-      newYear++;
-    }
-    setYear(newYear);
-    setMonth(newMonth);
-    setSelectedDay(1);
+  const handleDayClick = (date: number) => {
+    setSelectedDay(date);
   };
 
-  // 일정 추가
-  const handleAddSchedule = () => {
-    if (!modalContent.trim()) return;
-    setSchedules((prev) => [
-      ...prev,
-      {
-        id: prev.length + 1,
-        type: modalType,
-        content: modalContent,
-        date: modalDate,
-      },
-    ]);
-    setShowModal(false);
-    setModalContent("");
+  const handlePreviousMonth = () => {
+    // TODO 캘린더 날짜도 변경되도록 수정
+    if (currentMonth === 1) {
+      setCurrentMonth(12);
+      setCurrentYear(currentYear - 1);
+    } else {
+      setCurrentMonth(currentMonth - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (currentMonth === 12) {
+      setCurrentMonth(1);
+      setCurrentYear(currentYear + 1);
+    } else {
+      setCurrentMonth(currentMonth + 1);
+    }
+  };
+
+  const handleScheduleItemClick = (schedule: any) => {
+    if (schedule.action === "티켓팅") {
+      navigate("/ticketing/" + schedule.id);
+    } else if (schedule.action === "양도") {
+      navigate("/viewing/" + schedule.id);
+    } else if (schedule.action === "관람") {
+      navigate("/viewing/" + schedule.id);
+    } else {
+      // 개인일정조회
+      navigate("/schedule-form/" + schedule.id);
+    }
   };
 
   return (
@@ -389,149 +443,154 @@ const MyCalendarPage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
+      {/* Month Navigation */}
       <MonthNav>
-        <NavBtn onClick={() => moveMonth(-1)}>{"<"}</NavBtn>
+        <IconButton
+          src="/Vector 3.svg"
+          alt="Previous"
+          onClick={handlePreviousMonth}
+        />
         <MonthTitle>
-          {year}년 {month + 1}월
+          {currentYear}년 {currentMonth}월
         </MonthTitle>
-        <NavBtn onClick={() => moveMonth(1)}>{">"}</NavBtn>
-        <CalendarIcon />
-        <AddBtn onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "-" : "+"}
-        </AddBtn>
-        <AddBtn
-          style={{ background: "#FFCA08", marginLeft: 4 }}
-          onClick={() => {
-            setShowModal(true);
-            setModalDate(
-              `${year}-${String(month + 1).padStart(2, "0")}-${String(
-                selectedDay
-              ).padStart(2, "0")}`
-            );
-          }}
-        >
-          일정
-        </AddBtn>
+        <IconButton src="/Vector 2.svg" alt="Next" onClick={handleNextMonth} />
+        <CalendarIcon
+          src="/calendar_icon.svg"
+          alt="Calendar"
+          onClick={handleCalendarIconClick}
+        />
       </MonthNav>
-      <WeekDays>
-        <WeekDay color="#FF2E3F">일</WeekDay>
-        <WeekDay color="#7F604C">월</WeekDay>
-        <WeekDay>화</WeekDay>
-        <WeekDay>수</WeekDay>
-        <WeekDay>목</WeekDay>
-        <WeekDay>금</WeekDay>
-        <WeekDay color="#FFCA08">토</WeekDay>
-      </WeekDays>
-      {showAll ? (
-        // 월간 달력
-        <>
-          {monthWeeks.map((w, wi) => (
-            <WeekRow key={wi}>
-              {w.map((d, i) => (
-                <DayCell
-                  key={d.dateStr}
-                  hasPersonal={d.hasPersonal}
-                  hasTicketing={d.hasTicketing}
-                  hasView={d.hasView}
-                  selected={d.isThisMonth && d.day === selectedDay}
-                  style={{
-                    opacity: d.isThisMonth ? 1 : 0.3,
-                    cursor: d.isThisMonth ? "pointer" : "default",
-                  }}
-                  onClick={() => d.isThisMonth && setSelectedDay(d.day)}
-                >
-                  {d.day}
-                  <DotRow>
-                    {d.hasPersonal && <Dot color="#FFBD52" />}
-                    {d.hasTicketing && <Dot color="#FD6F6E" />}
-                    {d.hasView && <Dot color="#A259FF" />}
-                  </DotRow>
-                </DayCell>
-              ))}
-            </WeekRow>
-          ))}
-        </>
-      ) : (
-        // 주간 달력
-        <div {...swipeHandlers}>
+
+      {/* Calendar View */}
+      {!isExpanded ? (
+        // Week View
+        <WeekContainer>
+          <WeekDays>
+            {weekDays.map((day, index) => (
+              <WeekDay key={index} color={day.color}>
+                {day.day}
+              </WeekDay>
+            ))}
+          </WeekDays>
           <WeekRow>
-            {week.map((d, i) => (
+            {weekDates.map((dayData, index) => (
               <DayCell
-                key={d.dateStr}
-                hasPersonal={d.hasPersonal}
-                hasTicketing={d.hasTicketing}
-                hasView={d.hasView}
-                selected={d.isThisMonth && d.day === selectedDay}
-                style={{
-                  opacity: d.isThisMonth ? 1 : 0.3,
-                  cursor: d.isThisMonth ? "pointer" : "default",
-                }}
-                onClick={() => d.isThisMonth && setSelectedDay(d.day)}
+                key={index}
+                selected={dayData.date === selectedDay}
+                isToday={
+                  dayData.date === todayDate &&
+                  currentMonth === todayMonth &&
+                  currentYear === todayYear
+                }
+                isLastInRow={index === 6} // 7번째 셀 (마지막)
+                onClick={() => handleDayClick(dayData.date)}
               >
-                {d.day}
-                <DotRow>
-                  {d.hasPersonal && <Dot color="#FFBD52" />}
-                  {d.hasTicketing && <Dot color="#FD6F6E" />}
-                  {d.hasView && <Dot color="#A259FF" />}
-                </DotRow>
+                <DayCellText>{dayData.date}</DayCellText>
+                <EventWrap>
+                  {dayData.events.map((event, eventIndex) => (
+                    <MonthEventIndicator
+                      key={eventIndex}
+                      color={event.color}
+                      style={{
+                        width: `${100 / dayData.events.length}%`,
+                      }}
+                    />
+                  ))}
+                </EventWrap>
               </DayCell>
             ))}
           </WeekRow>
-        </div>
-      )}
-      <ScheduleList>
-        {schedules
-          .filter((s) => {
-            const [y, m, d] = s.date.split("-").map(Number);
-            return y === year && m === month + 1 && d === selectedDay;
-          })
-          .map((s) => (
-            <ScheduleCard key={s.id} type={s.type}>
-              <div>{s.content}</div>
-              <ScheduleType type={s.type}>
-                {s.type === "PERSONAL"
-                  ? "개인"
-                  : s.type === "TICKETING"
-                  ? "티켓팅"
-                  : "관람"}
-              </ScheduleType>
-            </ScheduleCard>
-          ))}
-      </ScheduleList>
-      {showModal && (
-        <ModalBg>
-          <ModalBox>
-            <ModalTitle>일정 추가</ModalTitle>
-            <ModalInput
-              placeholder="일정 내용을 입력하세요"
-              value={modalContent}
-              onChange={(e) => setModalContent(e.target.value)}
-            />
-            <ModalSelect
-              value={modalType}
-              onChange={(e) => setModalType(e.target.value as any)}
-            >
-              <option value="PERSONAL">개인</option>
-              <option value="TICKETING">티켓팅</option>
-              <option value="PERFORMANCE">관람</option>
-            </ModalSelect>
-            <ModalInput
-              type="date"
-              value={modalDate}
-              onChange={(e) => setModalDate(e.target.value)}
-            />
-            <ModalBtnRow>
-              <ModalBtn
-                style={{ background: "#E0C9B2", color: "#8B6852" }}
-                onClick={() => setShowModal(false)}
+        </WeekContainer>
+      ) : (
+        // Month View
+        <MonthContainer>
+          <WeekDays>
+            {weekDays.map((day, index) => (
+              <WeekDay key={index} color={day.color}>
+                {day.day}
+              </WeekDay>
+            ))}
+          </WeekDays>
+          <MonthGrid>
+            {monthData.map((dayData, index) => (
+              <MonthDayCell
+                key={index}
+                selected={!dayData.isOtherMonth && dayData.date === selectedDay}
+                isOtherMonth={dayData.isOtherMonth}
+                isToday={
+                  !dayData.isOtherMonth &&
+                  dayData.date === todayDate &&
+                  currentMonth === todayMonth &&
+                  currentYear === todayYear
+                }
+                isLastRow={index >= 35} // 마지막 줄 (6번째 주)의 셀들
+                isLastInRow={(index + 1) % 7 === 0} // 7의 배수 번째 셀 (각 줄의 마지막)
+                onClick={() =>
+                  !dayData.isOtherMonth && handleDayClick(dayData.date)
+                }
               >
-                취소
-              </ModalBtn>
-              <ModalBtn onClick={handleAddSchedule}>추가</ModalBtn>
-            </ModalBtnRow>
-          </ModalBox>
-        </ModalBg>
+                <DayCellText>{dayData.date}</DayCellText>
+                <EventWrap>
+                  {dayData.events.map((event, eventIndex) => (
+                    <MonthEventIndicator
+                      key={eventIndex}
+                      color={event.color}
+                      style={{
+                        width: `${100 / dayData.events.length}%`,
+                      }}
+                    />
+                  ))}
+                </EventWrap>
+              </MonthDayCell>
+            ))}
+          </MonthGrid>
+        </MonthContainer>
       )}
+
+      {/* Schedule Section */}
+      <ScheduleSection>
+        <ScheduleHeader>
+          <ScheduleTitle>
+            {currentMonth}/{selectedDay}(수)
+          </ScheduleTitle>
+          <AddButton
+            src="/plus_icon.svg"
+            alt="Add"
+            onClick={() => navigate("/schedule-form")}
+          />
+        </ScheduleHeader>
+
+        <ScheduleList>
+          {sampleSchedules.map((schedule) => (
+            <ScheduleItem
+              key={schedule.id}
+              onClick={() => handleScheduleItemClick(schedule)}
+            >
+              <TimeColumn>{schedule.time}</TimeColumn>
+              <EventDetails>
+                <EventTitle>{schedule.title}</EventTitle>
+                {schedule.subtitle && (
+                  <EventSubtitle>{schedule.subtitle}</EventSubtitle>
+                )}
+              </EventDetails>
+              {schedule.action && (
+                <ActionButtonWrapper>
+                  <ActionButton
+                    src={
+                      schedule.action === "티켓팅"
+                        ? "/MyCal_Tag1.svg"
+                        : schedule.action === "관람"
+                        ? "/MyCal_Tag2.svg"
+                        : "/MyCal_Tag3.svg"
+                    }
+                    alt={schedule.action}
+                  />
+                </ActionButtonWrapper>
+              )}
+            </ScheduleItem>
+          ))}
+        </ScheduleList>
+      </ScheduleSection>
     </PageContainer>
   );
 };
