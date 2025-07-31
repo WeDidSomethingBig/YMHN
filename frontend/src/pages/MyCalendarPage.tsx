@@ -424,11 +424,13 @@ const MyCalendarPage = () => {
 
   const handleScheduleItemClick = (schedule: any) => {
     if (schedule.action === "티켓팅") {
-      navigate("/ticketing/1");
+      navigate("/ticketing/" + schedule.id);
     } else if (schedule.action === "양도") {
-      navigate("/viewing/1");
+      navigate("/viewing/" + schedule.id);
     } else if (schedule.action === "관람") {
-      navigate("/viewing/1");
+      navigate("/viewing/" + schedule.id);
+    } else {
+      // 개인일정조회
     }
   };
 
