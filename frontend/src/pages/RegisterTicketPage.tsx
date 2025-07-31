@@ -1,10 +1,29 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import catImage from '/catimage.svg';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import catImage from '/CAT.svg';
 import catGarbage from '/cat_garbage.svg';
 import ticketButton from '/ticket_button.svg';
+
+const PageContainer = styled.div`
+  min-height: 100vh;
+  background:rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+`;
+
+const ContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 368px;
+  margin: 0 auto;
+  padding: 1rem 1rem;
+  min-height: calc(100vh - 68px);
+  justify-content: space-between;
+`;
 
 const HeaderRow = styled.div`
   display: flex;
@@ -41,18 +60,11 @@ const UploadButton = styled.button`
   &:hover {
     background: #FFF8E0;
   }
-`;
 
-const ContentContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 368px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  min-height: 85vh;
-  justify-content: space-between;
+  &:focus {
+    outline: none;
+    border-color: #FFB338;
+  }
 `;
 
 const TicketFormContainer = styled.div`
@@ -140,10 +152,10 @@ const CatIcon = styled.div`
 `;
 
 const CatIllustration = styled.div`
-  width: 154px;
-  height: 231px;
+  width: 100px;
+  height: 135px;
   background: url(${catImage}) no-repeat center/contain;
-  margin: 2rem 0;
+  margin: 5rem 0 0 0;
 `;
 
 const InstructionText = styled.div`
@@ -382,8 +394,13 @@ const RegisterTicketPage = () => {
     navigate('/tickets');
   };
 
+  const handleUserClick = () => {
+    navigate('/profile');
+  };
+
   return (
     <PageContainer>
+      <HeaderNavigation onUserClick={handleUserClick} />
       <ContentContainer>
         <HeaderRow>
           <PageTitle>티켓 등록</PageTitle>

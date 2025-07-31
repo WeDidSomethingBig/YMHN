@@ -6,6 +6,7 @@ import ticketYellow from '/ticket_yellow.svg';
 import ticketGray from '/ticket_gray.svg';
 import ticketPink from '/ticket_pink.svg';
 import catGarbage from '/cat_garbage.svg';
+import chevronDown from '/Chevron_down.svg';
 import CommonButton from '../components/CommonButton';
 
 const TabRow = styled.div`
@@ -228,6 +229,31 @@ const TicketPoster = styled.img`
   }
 `;
 
+const ChevronButton = styled.button`
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem auto;
+  padding: 0.5rem;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  img {
+    width: 42px;
+    height: 42px;
+  }
+`;
+
 // 샘플 데이터
 const tickets = [
   {
@@ -271,7 +297,8 @@ const tickets = [
   },
 ];
 
-const upcoming = [
+// 확장된 예매 예정 데이터
+const allUpcoming = [
   {
     id: 1,
     name: "마하고니",
@@ -306,6 +333,111 @@ const upcoming = [
     cast: ["이아름솔", "홍나현", "김한결"],
     date: "2025년 7월 22일 (화) 20:00",
     isFavorite: false,
+  },
+  {
+    id: 6,
+    name: "와일드 그레이",
+    cast: ["주민진", "홍기범", "신수빈"],
+    date: "2025년 7월 25일 (금) 19:30",
+    isFavorite: true,
+  },
+  {
+    id: 7,
+    name: "와일드 그레이",
+    cast: ["주민진", "홍기범", "신수빈"],
+    date: "2025년 7월 25일 (금) 19:30",
+    isFavorite: false,
+  },
+  {
+    id: 8,
+    name: "와일드 그레이",
+    cast: ["주민진", "홍기범", "신수빈"],
+    date: "2025년 7월 25일 (금) 19:30",
+    isFavorite: true,
+  },
+  {
+    id: 9,
+    name: "와일드 그레이",
+    cast: ["주민진", "홍기범", "신수빈"],
+    date: "2025년 7월 25일 (금) 19:30",
+    isFavorite: false,
+  },
+  {
+    id: 10,
+    name: "와일드 그레이",
+    cast: ["주민진", "홍기범", "신수빈"],
+    date: "2025년 7월 25일 (금) 19:30",
+    isFavorite: true,
+  },
+  {
+    id: 11,
+    name: "햄릿",
+    cast: ["김철수", "이영희", "박민수"],
+    date: "2025년 8월 1일 (금) 20:00",
+    isFavorite: false,
+  },
+  {
+    id: 12,
+    name: "햄릿",
+    cast: ["김철수", "이영희", "박민수"],
+    date: "2025년 8월 1일 (금) 20:00",
+    isFavorite: true,
+  },
+  {
+    id: 13,
+    name: "햄릿",
+    cast: ["김철수", "이영희", "박민수"],
+    date: "2025년 8월 1일 (금) 20:00",
+    isFavorite: false,
+  },
+  {
+    id: 14,
+    name: "햄릿",
+    cast: ["김철수", "이영희", "박민수"],
+    date: "2025년 8월 1일 (금) 20:00",
+    isFavorite: true,
+  },
+  {
+    id: 15,
+    name: "햄릿",
+    cast: ["김철수", "이영희", "박민수"],
+    date: "2025년 8월 1일 (금) 20:00",
+    isFavorite: false,
+  },
+  {
+    id: 16,
+    name: "오페라의 유령",
+    cast: ["정다은", "최준호", "윤서연"],
+    date: "2025년 8월 8일 (금) 19:00",
+    isFavorite: true,
+  },
+  {
+    id: 17,
+    name: "오페라의 유령",
+    cast: ["정다은", "최준호", "윤서연"],
+    date: "2025년 8월 8일 (금) 19:00",
+    isFavorite: false,
+  },
+  {
+    id: 18,
+    name: "오페라의 유령",
+    cast: ["정다은", "최준호", "윤서연"],
+    date: "2025년 8월 8일 (금) 19:00",
+    isFavorite: true,
+  },
+  {
+    id: 19,
+    name: "오페라의 유령",
+    cast: ["정다은", "최준호", "윤서연"],
+    date: "2025년 8월 8일 (금) 19:00",
+    isFavorite: false,
+  },
+  {
+    id: 20,
+    name: "오페라의 유령",
+    cast: ["정다은", "최준호", "윤서연"],
+    date: "2025년 8월 8일 (금) 19:00",
+    isFavorite: true,
   },
 ];
 
@@ -405,6 +537,8 @@ const TicketPage = () => {
   const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>('보유 티켓');
   const [sort, setSort] = useState<'날짜순' | '공연명순'>('날짜순');
   const [clickedCard, setClickedCard] = useState<number | null>(null);
+  const [upcomingPage, setUpcomingPage] = useState(1);
+  const itemsPerPage = 5;
 
   // 날짜별 그룹핑
   const grouped = tickets.reduce((acc, t) => {
@@ -414,11 +548,14 @@ const TicketPage = () => {
   }, {} as Record<string, typeof tickets>);
   const dateKeys = Object.keys(grouped);
 
-  // 예매예정 정렬
-  const sortedUpcoming = [...upcoming].sort((a, b) => {
+  // 예매예정 정렬 및 페이지네이션
+  const sortedUpcoming = [...allUpcoming].sort((a, b) => {
     if (sort === "날짜순") return a.date.localeCompare(b.date);
     return a.name.localeCompare(b.name);
   });
+
+  const displayedUpcoming = sortedUpcoming.slice(0, upcomingPage * itemsPerPage);
+  const hasMoreUpcoming = displayedUpcoming.length < sortedUpcoming.length;
 
   // 카드 클릭 핸들러
   const handleCardClick = (id: number, isUpcoming: boolean = false) => {
@@ -448,6 +585,11 @@ const TicketPage = () => {
   // 티켓 등록 버튼 클릭 핸들러
   const handleRegisterTicket = () => {
     navigate('/register-ticket');
+  };
+
+  // 더보기 버튼 클릭 핸들러
+  const handleLoadMore = () => {
+    setUpcomingPage(prev => prev + 1);
   };
 
   return (
@@ -510,7 +652,7 @@ const TicketPage = () => {
               공연명순
             </SegBtn>
           </SegmentedControl>
-          {sortedUpcoming.map(item => (
+          {displayedUpcoming.map(item => (
             <UpcomingCard 
               key={item.id} 
               isClicked={clickedCard === item.id}
@@ -527,6 +669,11 @@ const TicketPage = () => {
               />
             </UpcomingCard>
           ))}
+          {hasMoreUpcoming && (
+            <ChevronButton onClick={handleLoadMore}>
+              <img src={chevronDown} alt="더보기" />
+            </ChevronButton>
+          )}
           <CommonButton size="large" variant="secondary" onClick={handleRegisterTicket}>
             티켓 등록
           </CommonButton>
