@@ -3,6 +3,7 @@ package com.ssafy.YMHN.domain.performance.controller;
 import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.performance.dto.PreferredSessionRequestDto;
 import com.ssafy.YMHN.domain.performance.dto.TicketWishlistResponseDto;
+import com.ssafy.YMHN.domain.performance.dto.WishlistRequestDto;
 import com.ssafy.YMHN.domain.performance.service.PreferredSessionService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -34,4 +35,33 @@ public class PreferredSessionController {
                 .body(ApiResponse.success(ErrorCode.SUCCESS, responseDto));
     }
 
+    @PostMapping
+    public ResponseEntity<ApiResponse<Object>> addToWishlist(
+            @RequestBody WishlistRequestDto requestDto,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        log.info("위시리스트 등록 요청 시작. sessionId: {}", requestDto.getSessionId());
+
+        Long memberId = userDetails.getId();
+        preferredSessionService.addToWishlist(memberId, requestDto);
+        
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(ErrorCode.WISHLIST_REGISTER_SUCCESS, null));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<ApiResponse<Object>> removeFromWishlist(
+            @RequestBody WishlistRequestDto requestDto,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        log.info("위시리스트 삭제 요청 시작. sessionId: {}", requestDto.getSessionId());
+
+        Long memberId = userDetails.getId();
+        preferredSessionService.removeFromWishlist(memberId, requestDto);
+        
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.WISHLIST_DELETE_SUCCESS, null));
+    }
 }
