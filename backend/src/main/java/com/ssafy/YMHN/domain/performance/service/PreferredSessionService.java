@@ -3,16 +3,24 @@ package com.ssafy.YMHN.domain.performance.service;
 import com.ssafy.YMHN.domain.performance.dto.PreferredSessionRequestDto;
 import com.ssafy.YMHN.domain.performance.dto.TicketWishlistItemDto;
 import com.ssafy.YMHN.domain.performance.dto.TicketWishlistResponseDto;
+import com.ssafy.YMHN.domain.performance.dto.WishlistRequestDto;
 import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.entity.PreferredSession;
+import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
+import com.ssafy.YMHN.domain.ticketing.repository.SessionRepository;
+import com.ssafy.YMHN.global.exception.BaseException;
+import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -25,6 +33,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PreferredSessionService {
     private final PreferredSessionRepository preferredSessionRepository;
+    private final SessionRepository sessionRepository;
+    private final MemberRepository memberRepository;
 
     public TicketWishlistResponseDto getPreferredSession(Long memberId, PreferredSessionRequestDto requestDto) {
         Pageable pageable = PageRequest.of(requestDto.getPage(), requestDto.getSize());
@@ -80,5 +90,43 @@ public class PreferredSessionService {
                 .size(requestDto.getSize())
                 .ticketWishlist(ticketWishlist)
                 .build();
+    }
+
+    @Transactional
+    public void addToWishlist(Long memberId, WishlistRequestDto requestDto) {
+        // 1. Session 존재 여부 확인
+        Session session = sessionRepository.findById(requestDto.getSessionId())
+                .orElseThrow(() -> new BaseException(ErrorCode.PERFORMANCE_NOT_FOUND_FOR_WISHLIST));
+
+        // 2. Member 존재 여부 확인
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BaseException(ErrorCode.INVALID_INPUT_VALUE));
+
+        // 3. 이미 위시리스트에 등록되어 있는지 확인
+        preferredSessionRepository.findByMemberIdAndSessionIdAndTicketingState(
+                memberId, requestDto.getSessionId(), TicketingState.WISH)
+                .ifPresent(existing -> {
+                    throw new BaseException(ErrorCode.WISHLIST_ALREADY_EXISTS);
+                });
+
+        // 4. 위시리스트에 등록
+        PreferredSession preferredSession = PreferredSession.builder()
+                .member(member)
+                .session(session)
+                .ticketingState(TicketingState.WISH)
+                .build();
+
+        preferredSessionRepository.save(preferredSession);
+    }
+
+    @Transactional
+    public void removeFromWishlist(Long memberId, WishlistRequestDto requestDto) {
+        // 1. 위시리스트에서 해당 항목 찾기
+        PreferredSession preferredSession = preferredSessionRepository
+                .findByMemberIdAndSessionIdAndTicketingState(memberId, requestDto.getSessionId(), TicketingState.WISH)
+                .orElseThrow(() -> new BaseException(ErrorCode.WISHLIST_NOT_FOUND));
+
+        // 2. 실제 DB에서 삭제
+        preferredSessionRepository.delete(preferredSession);
     }
 }

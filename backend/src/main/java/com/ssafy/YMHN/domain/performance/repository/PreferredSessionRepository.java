@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface PreferredSessionRepository extends JpaRepository<PreferredSession,Long> {
 
     /**
@@ -35,4 +37,9 @@ public interface PreferredSessionRepository extends JpaRepository<PreferredSessi
             Pageable pageable
     );
 
+    /**
+     * 특정 회원과 세션에 대한 위시리스트 항목 조회 (중복 체크용)
+     */
+    Optional<PreferredSession> findByMemberIdAndSessionIdAndTicketingState(
+            Long memberId, Long sessionId, TicketingState ticketingState);
 }

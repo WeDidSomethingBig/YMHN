@@ -30,7 +30,7 @@ public enum ErrorCode {
     TICKET_UPDATE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "티켓 수정에 성공하였습니다."),
     TICKET_DELETE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "티켓 삭제에 성공하였습니다."),
     WISHLIST_REGISTER_SUCCESS(HttpStatus.CREATED, "1000", "예매 예정 등록에 성공했습니다."),
-    WISHLIST_DELETE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "예매 예정 삭제에 성패했습니다."),
+    WISHLIST_DELETE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "예매 예정 삭제에 성공했습니다."),
     
     // 일정 관련 성공 응답
     SCHEDULE_ADD_SUCCESS(HttpStatus.CREATED, "1000", "일정 추가에 성공하였습니다."),
