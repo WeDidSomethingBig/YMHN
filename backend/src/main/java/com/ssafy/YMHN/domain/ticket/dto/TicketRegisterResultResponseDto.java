@@ -10,8 +10,8 @@ import java.util.List;
 public class TicketRegisterResultResponseDto {
     private int successCount;
     private int failureCount;
-    private List<TicketRegisterSuccessResponseDto> successTicketList;
-    private List<TicketRegisterFailureResponseDto> failureTicketList;
+    private final List<TicketRegisterSuccessResponseDto> successTicketList;
+    private final List<TicketRegisterFailureResponseDto> failureTicketList;
 
     public TicketRegisterResultResponseDto() {
         successCount = 0;
