@@ -21,7 +21,7 @@ const PageBg = styled.div`
 const MainSection = styled.div`
   width: 100%;
   margin: 0;
-  padding-bottom: 80px;
+  padding-bottom: 30px;
   box-sizing: border-box;
   overflow-x: hidden;
 `;

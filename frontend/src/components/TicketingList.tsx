@@ -1,41 +1,44 @@
 import styled from 'styled-components';
 
-const EventListContainer = styled.div`
+const TicketingListContainer = styled.div`
   width: 100%;
-  background: #FEECAA;
-  border-radius: 0.625rem;
-  margin: 1.5rem 0 0 0;
-  padding-bottom: 1rem;
+  background: #FFFCF5;
+  margin: 0 0 0 0;
+  padding-bottom: 0;
   box-sizing: border-box;
+  min-height: calc(100vh - 66px - 64px - 148px - 66px);
+  display: flex;
+  flex-direction: column;
 `;
 
-const EventHeader = styled.div`
-  background: #FFF4CE;
-  border-bottom: 1px solid #8B6852;
+const TicketingHeader = styled.div`
+  background: #FFFCF5;
+  border-top: 1px solid #77513A;
+  border-bottom: 1px solid #77513A;
   padding: 0.75rem 1.5rem 0.5rem 1.5rem;
-  border-radius: 0.625rem 0.625rem 0 0;
 `;
 
-const EventDate = styled.h3`
+const TicketingDate = styled.h3`
   font-size: 1.25rem;
   font-family: 'Pretendard', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   color: #77513A;
   margin: 0;
+  line-height: 1.5;
 
   @media (max-width: 360px) {
     font-size: 1.125rem;
   }
 `;
 
-const EventItems = styled.div`
+const TicketingItems = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   padding: 0;
+  flex: 1;
 `;
 
-const EventItem = styled.div`
+const TicketingItem = styled.div`
   display: flex;
   align-items: center;
   background: #FFF4CE;
@@ -43,11 +46,10 @@ const EventItem = styled.div`
   border-radius: 0;
   padding: 0.5rem 0;
   box-shadow: none;
-  margin: 0 1rem;
   min-height: 4.875rem;
 `;
 
-const EventPoster = styled.div<{ imageUrl?: string }>`
+const TicketingPoster = styled.div<{ imageUrl?: string }>`
   width: 2.75rem;
   height: 3.6875rem;
   border-radius: 0.25rem;
@@ -69,7 +71,7 @@ const EventPoster = styled.div<{ imageUrl?: string }>`
   }
 `;
 
-const EventInfo = styled.div`
+const TicketingInfo = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -77,7 +79,7 @@ const EventInfo = styled.div`
   min-width: 0;
 `;
 
-const EventTitle = styled.h4`
+const TicketingTitle = styled.h4`
   font-size: 1.5625rem;
   font-family: 'Pretendard', sans-serif;
   font-weight: 600;
@@ -90,7 +92,7 @@ const EventTitle = styled.h4`
   }
 `;
 
-const EventSubtitle = styled.div`
+const TicketingSubtitle = styled.div`
   font-size: 1rem;
   color: #8B6852;
   font-family: 'Pretendard', sans-serif;
@@ -102,7 +104,7 @@ const EventSubtitle = styled.div`
   }
 `;
 
-const EventTime = styled.div`
+const TicketingTime = styled.div`
   font-size: 1rem;
   font-family: 'Pretendard', sans-serif;
   font-weight: 600;
@@ -117,7 +119,7 @@ const EventTime = styled.div`
   }
 `;
 
-interface Event {
+interface TicketingEvent {
   id: number;
   time: string;
   title: string;
@@ -126,13 +128,26 @@ interface Event {
   type: 'musical' | 'play' | 'concert';
 }
 
-interface EventListProps {
+interface TicketingListProps {
   date: string;
-  events: Event[];
-  onEventClick?: (event: Event) => void;
+  events: TicketingEvent[];
+  onEventClick?: (event: TicketingEvent) => void;
 }
 
-const EventList = ({ date, events, onEventClick }: EventListProps) => {
+const TicketingEmptyMessage = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8B6852;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.5;
+  flex: 1;
+`;
+
+const TicketingList = ({ date, events, onEventClick }: TicketingListProps) => {
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
     const month = date.getMonth() + 1;
@@ -143,24 +158,30 @@ const EventList = ({ date, events, onEventClick }: EventListProps) => {
   };
 
   return (
-    <EventListContainer>
-      <EventHeader>
-        <EventDate>{formatDate(date)}</EventDate>
-      </EventHeader>
-      <EventItems>
-        {events.map((event) => (
-          <EventItem key={event.id} onClick={() => onEventClick?.(event)}>
-            <EventPoster imageUrl={event.posterUrl} />
-            <EventTime>{event.time}</EventTime>
-            <EventInfo>
-              <EventTitle>{event.title}</EventTitle>
-              <EventSubtitle>{event.subtitle}</EventSubtitle>
-            </EventInfo>
-          </EventItem>
-        ))}
-      </EventItems>
-    </EventListContainer>
+    <TicketingListContainer>
+      <TicketingHeader>
+        <TicketingDate>{formatDate(date)}</TicketingDate>
+      </TicketingHeader>
+      {events && events.length > 0 ? (
+        <TicketingItems>
+          {events.map((event) => (
+            <TicketingItem key={event.id} onClick={() => onEventClick?.(event)}>
+              <TicketingPoster imageUrl={event.posterUrl} />
+              <TicketingTime>{event.time}</TicketingTime>
+              <TicketingInfo>
+                <TicketingTitle>{event.title}</TicketingTitle>
+                <TicketingSubtitle>{event.subtitle}</TicketingSubtitle>
+              </TicketingInfo>
+            </TicketingItem>
+          ))}
+        </TicketingItems>
+      ) : (
+        <TicketingEmptyMessage>
+          예정된 티켓팅이 존재하지 않습니다!
+        </TicketingEmptyMessage>
+      )}
+    </TicketingListContainer>
   );
 };
 
-export default EventList; 
+export default TicketingList; 
