@@ -1,8 +1,6 @@
 package com.ssafy.YMHN.config; // 프로젝트의 실제 패키지 경로에 맞게 확인해주세요.
 
 import com.ssafy.YMHN.auth.filter.JwtFilter; // 사용자님의 JwtFilter 경로로 임포트
-import com.ssafy.YMHN.auth.service.CustomUserDetailsService; // CustomUserDetailsService 임포트
-import com.ssafy.YMHN.auth.util.JwtUtil; // JwtUtil 임포트
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
