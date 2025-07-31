@@ -1,6 +1,6 @@
 import styled from "styled-components";
-// import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 import PageContainer from "../components/Layout/PageContainer";
 
 const ViewingTitle = styled.div`
@@ -163,8 +163,8 @@ const TicketInfoValue = styled.span`
   font-weight: 600;
 `;
 
-// Sample ticket data
-const ticketData = [
+// 초기 티켓 데이터(샘플데이터)
+const initialTicketData = [
   {
     id: 1,
     type: "직접 예매",
@@ -193,6 +193,46 @@ const ticketData = [
 
 const ViewingDetailPage = () => {
   const navigate = useNavigate();
+  const { viewingId } = useParams();
+
+  const [ticketData, setTicketData] = useState(initialTicketData);
+  const [eventData, setEventData] = useState({
+    title: "와일드 그레이",
+    dateTime: "2025.07.23 (수) 20:00",
+    performers: "주민진, 김리현, 박준형",
+    poster: "/image 22.jpg",
+  });
+
+  // 페이지 로드 시 데이터 가져오기
+  useEffect(() => {
+    fetchViewingData();
+  }, [viewingId]);
+
+  const fetchViewingData = async () => {
+    // TODO: 데이터 가져오기
+    try {
+      const response = await fetch(`URL?id=${viewingId}`);
+
+      if (response.ok) {
+        const data = await response.json();
+        setTicketData(data.tickets || initialTicketData);
+        setEventData(
+          data.event || {
+            title: "와일드 그레이",
+            dateTime: "2025.07.23 (수) 20:00",
+            performers: "주민진, 김리현, 박준형",
+            poster: "/image 22.jpg",
+          }
+        );
+      } else {
+        console.error("데이터 가져오기 실패");
+        // 실패 시 기본 데이터 사용
+      }
+    } catch (error) {
+      console.error("API 요청 오류:", error);
+      // 오류 시 기본 데이터 사용
+    }
+  };
 
   const handleTicketClick = (ticket: any) => {
     // 티켓 상세 페이지로 이동
@@ -213,11 +253,14 @@ const ViewingDetailPage = () => {
         {/* Event Information */}
         <EventSection>
           <EventHeader>
-            <EventPoster src="/image 22.jpg" alt="와일드 그레이 포스터" />
+            <EventPoster
+              src={eventData.poster}
+              alt={`${eventData.title} 포스터`}
+            />
             <EventInfo>
-              <EventTitle>와일드 그레이</EventTitle>
-              <EventDateTime>2025.07.23 (수) 20:00</EventDateTime>
-              <EventPerformers>주민진, 김리현, 박준형</EventPerformers>
+              <EventTitle>{eventData.title}</EventTitle>
+              <EventDateTime>{eventData.dateTime}</EventDateTime>
+              <EventPerformers>{eventData.performers}</EventPerformers>
             </EventInfo>
           </EventHeader>
         </EventSection>
