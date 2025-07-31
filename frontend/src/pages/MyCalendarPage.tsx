@@ -431,6 +431,7 @@ const MyCalendarPage = () => {
       navigate("/viewing/" + schedule.id);
     } else {
       // 개인일정조회
+      navigate("/schedule-form/" + schedule.id);
     }
   };
 
@@ -552,7 +553,11 @@ const MyCalendarPage = () => {
           <ScheduleTitle>
             {currentMonth}/{selectedDay}(수)
           </ScheduleTitle>
-          <AddButton src="/plus_icon.svg" alt="Add" />
+          <AddButton
+            src="/plus_icon.svg"
+            alt="Add"
+            onClick={() => navigate("/schedule-form")}
+          />
         </ScheduleHeader>
 
         <ScheduleList>

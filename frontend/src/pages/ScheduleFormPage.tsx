@@ -1,270 +1,358 @@
-import { useState } from 'react';
-import styled from 'styled-components';
-import { theme } from '../styles/GlobalStyles';
-import { useNavigate } from 'react-router-dom';
+import styled from "styled-components";
+import { useNavigate, useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
+import PageContainer from "../components/Layout/PageContainer";
 
-// 헤더 스타일
-const Header = styled.header`
-  width: 100vw;
-  max-width: 100vw;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #fff;
-  position: relative;
-  z-index: 10;
-  border-bottom: 0;
-  padding: 0 18px;
-  box-sizing: border-box;
-`;
-const HeaderSide = styled.div`
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-const BackButton = styled.button`
-  width: 44px;
-  height: 44px;
-  background: none;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 2rem;
-  color: #B89675;
-`;
-const LogoImg = styled.img`
-  height: 56px;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto;
-`;
-const UserIcon = styled.img`
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-`;
-
-// 기존 스타일 및 컴포넌트...
-const Container = styled.div`
-  width: 100vw;
-  min-height: 100vh;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: 'Pretendard', sans-serif;
-`;
-
-const Title = styled.h2`
-  color: #8B6852;
-  font-size: 1.5rem;
+const ScheduleFormTitle = styled.div`
+  font-size: 24px;
   font-weight: 600;
-  margin: 32px 0 16px 0;
+  color: #77513a;
   text-align: center;
+  flex-shrink: 0;
 `;
 
-const FormBox = styled.div`
-  width: 94%;
-  max-width: 400px;
-  background: #FFFDF7;
-  border: 1.5px solid #8B6852;
-  border-radius: 15px;
-  padding: 24px 16px 16px 16px;
-  margin-bottom: 32px;
-  box-sizing: border-box;
+const FormContainer = styled.div`
+  background: #fffdf7;
+  border: 1px solid #8b6852;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 12px 20px 20px 20px;
 `;
 
-const Row = styled.div`
+const FormFieldRow = styled.div`
   display: flex;
-  gap: 4%;
-  margin-bottom: 18px;
+  flex-direction: row;
+  gap: 10px;
 `;
 
-const Label = styled.label`
-  color: #8B6852;
-  font-size: 1rem;
+const FormField = styled.div`
+  margin-bottom: 20px;
+  width: 100%;
+`;
+
+const FormLabel = styled.label`
+  display: block;
+  font-size: 15px;
   font-weight: 600;
-  margin-bottom: 4px;
+  color: #77513a;
+  margin: 0 0 8px 5px;
 `;
 
-const Input = styled.input`
+const FormInput = styled.input`
   width: 100%;
-  height: 2.3rem;
-  border: 1px solid #8B6852;
-  border-radius: 7px;
-  background: #FFFFFD;
-  font-size: 1rem;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 500;
-  color: #000;
-  padding: 0 12px;
-  box-sizing: border-box;
+  height: 37px;
+  padding: 12px 16px;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 15px;
+  color: #77513a;
+
+  &:focus {
+    outline: none;
+    border-color: #77513a;
+  }
 `;
 
-const Textarea = styled.textarea`
+const DateInput = styled.input`
   width: 100%;
+  height: 37px;
+  padding: 12px 16px;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 15px;
+  color: #77513a;
+
+  &:focus {
+    outline: none;
+    border-color: #77513a;
+  }
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
+  }
+`;
+
+const TimeInput = styled.input`
+  width: 100%;
+  height: 37px;
+  padding: 12px 16px;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 15px;
+  color: #77513a;
+
+  &:focus {
+    outline: none;
+    border-color: #77513a;
+  }
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
+  }
+`;
+
+const FormTextarea = styled.textarea`
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #77513a;
   min-height: 120px;
-  border: 1px solid #8B6852;
-  border-radius: 7px;
-  background: #FFFFFD;
-  font-size: 1rem;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 500;
-  color: #000;
-  padding: 10px 12px;
-  box-sizing: border-box;
   resize: vertical;
-`;
+  font-family: inherit;
 
-const ButtonRow = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  margin-top: 32px;
+  &:focus {
+    outline: none;
+    border-color: #77513a;
+  }
 `;
 
 const SaveButton = styled.button`
-  min-width: 120px;
   height: 44px;
-  background: #FEECAA;
-  border: 1.5px solid #8B6852;
+  background: transparent;
+  background-image: url("/btn_save.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
   border-radius: 12px;
-  color: #8B6852;
-  font-size: 1.3rem;
-  font-weight: 700;
-  font-family: 'Pretendard', sans-serif;
-  box-shadow: 0px 4px 4px rgba(139, 104, 82, 0.25);
+  font-size: 18px;
+  font-weight: 600;
+  color: #77513a;
   cursor: pointer;
+  position: relative;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 `;
 
 const DeleteButton = styled.button`
-  min-width: 120px;
   height: 44px;
-  background: #E0E0E0;
-  border: 1.5px solid #8B6852;
+  background: transparent;
+  background-image: url("/btn_cancel.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
   border-radius: 12px;
-  color: #8B6852;
-  font-size: 1.3rem;
-  font-weight: 700;
-  font-family: 'Pretendard', sans-serif;
-  box-shadow: 0px 4px 4px rgba(139, 104, 82, 0.15);
+  font-size: 18px;
+  font-weight: 600;
+  color: #77513a;
   cursor: pointer;
+  position: relative;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 `;
 
-interface ScheduleFormPageProps {
-  mode?: 'create' | 'edit';
-  initialData?: {
-    date: string;
-    time: string;
-    todo: string;
-    memo: string;
-  };
-  onSave?: (data: { date: string; time: string; todo: string; memo: string }) => void;
-  onDelete?: () => void;
-}
+const ButtonContainer = styled.div`
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  justify-content: center;
+`;
 
-const ScheduleFormPage = ({
-  mode = 'create',
-  initialData = { date: '', time: '', todo: '', memo: '' },
-  onSave,
-  onDelete,
-}: ScheduleFormPageProps) => {
-  const [date, setDate] = useState(initialData.date);
-  const [time, setTime] = useState(initialData.time);
-  const [todo, setTodo] = useState(initialData.todo);
-  const [memo, setMemo] = useState(initialData.memo);
+const ScheduleFormPage = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
 
-  // 날짜 요일 표시
-  const getDayOfWeek = (dateStr: string) => {
-    if (!dateStr) return '';
-    const days = ['일', '월', '화', '수', '목', '금', '토'];
-    const d = new Date(dateStr);
-    return `(${days[d.getDay()]})`;
+  const [formData, setFormData] = useState({
+    date: "2025-07-23",
+    time: "12:00",
+    todo: "",
+    memo: "",
+  });
+
+  // id가 있으면 데이터를 가져오는 useEffect
+  useEffect(() => {
+    if (id) {
+      fetchScheduleData();
+    } else {
+      // 새 일정 등록 시 오늘 날짜와 현재 시간으로 초기화
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      const hours = String(today.getHours()).padStart(2, "0");
+      const minutes = String(today.getMinutes()).padStart(2, "0");
+      setFormData((prev) => ({
+        ...prev,
+        date: `${year}-${month}-${day}`,
+        time: `${hours}:${minutes}`,
+      }));
+    }
+  }, [id]);
+
+  const fetchScheduleData = async () => {
+    // TODO: 데이터 가져오기 로직 구현
+
+    try {
+      const response = await fetch(`URL?id=${id}`);
+
+      if (response.ok) {
+        // const data = await response.json();
+        // setFormData(data);
+
+        // 샘플데이터
+        const sampleData = {
+          date: "2025-07-23",
+          time: "11:45",
+          todo: "큰일레슨 점심 약속",
+          memo: "멀티캠퍼스 역삼점 20층\n주희 A코스, 재혁 B코스 받아서 서로 쉐어 (콘\n치즈)",
+        };
+        setFormData(sampleData);
+      } else {
+        console.error("데이터 가져오기 실패");
+        alert("일정 데이터를 가져오는데 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("API 요청 오류:", error);
+      alert("일정 데이터를 가져오는 중 오류가 발생했습니다.");
+    }
+  };
+
+  const handleSave = async () => {
+    // TODO: 일정 저장 로직 구현
+    const url = id ? "/api/update url" : "/api/regist url";
+    try {
+      // API 요청
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        console.log("일정 저장 성공");
+        // 이전 페이지로 돌아가기
+        navigate(-1);
+      } else {
+        console.error("일정 저장 실패");
+        alert("일정 저장에 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("API 요청 오류:", error);
+      alert("일정 저장 중 오류가 발생했습니다.");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!id) return;
+
+    if (window.confirm("정말로 이 일정을 삭제하시겠습니까?")) {
+      try {
+        // API 요청
+        const response = await fetch(`/api/delete?id=${id}`, {
+          method: "DELETE",
+        });
+
+        if (response.ok) {
+          console.log("일정 삭제 성공");
+          // 이전 페이지로 돌아가기
+          navigate(-1);
+        } else {
+          console.error("일정 삭제 실패");
+          alert("일정 삭제에 실패했습니다.");
+        }
+      } catch (error) {
+        console.error("API 요청 오류:", error);
+        alert("일정 삭제 중 오류가 발생했습니다.");
+      }
+    }
   };
 
   return (
-    <Container>
-      <Header>
-        <HeaderSide>
-          <BackButton onClick={() => navigate(-1)} aria-label="뒤로가기">
-            &#8592;
-          </BackButton>
-        </HeaderSide>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-          <LogoImg src="/Logo.svg" alt="로고" />
-        </div>
-        <HeaderSide>
-          <UserIcon src="/User.svg" alt="유저" />
-        </HeaderSide>
-      </Header>
-      <Title>{mode === 'edit' ? '개인 일정 수정' : '개인 일정 등록'}</Title>
-      <FormBox>
-        <Row style={{ gap: '4%' }}>
-          <div style={{ flex: 1 }}>
-            <Label htmlFor="date">날짜</Label>
-            <Input
-              id="date"
+    <PageContainer
+      userName="OOO님"
+      hasNotification={false}
+      onNotificationClick={() => navigate("/notifications")}
+      onInfoManagementClick={() => navigate("/info-edit")}
+      onFavoriteWorksClick={() => navigate("/favorite-works")}
+    >
+      {" "}
+      <ScheduleFormTitle>
+        {id ? "개인 일정 수정" : "개인 일정 등록"}
+      </ScheduleFormTitle>
+      <FormContainer>
+        <FormFieldRow>
+          <FormField>
+            <FormLabel>날짜</FormLabel>
+            <DateInput
               type="date"
-              value={date}
-              onChange={e => setDate(e.target.value)}
-              style={{ marginBottom: 4 }}
+              value={formData.date}
+              onChange={(e) =>
+                setFormData({ ...formData, date: e.target.value })
+              }
             />
-            <div style={{ color: '#000', fontWeight: 500, fontSize: '0.95rem', marginTop: 2 }}>
-              {date ? `${date} ${getDayOfWeek(date)}` : ''}
-            </div>
-          </div>
-          <div style={{ flex: 1 }}>
-            <Label htmlFor="time">시간</Label>
-            <Input
-              id="time"
+          </FormField>
+
+          <FormField>
+            <FormLabel>시간</FormLabel>
+            <TimeInput
               type="time"
-              value={time}
-              onChange={e => setTime(e.target.value)}
+              value={formData.time}
+              onChange={(e) =>
+                setFormData({ ...formData, time: e.target.value })
+              }
             />
-          </div>
-        </Row>
-        <div style={{ marginBottom: 18 }}>
-          <Label htmlFor="todo">할 일</Label>
-          <Input
-            id="todo"
-            type="text"
-            value={todo}
-            onChange={e => setTodo(e.target.value)}
-            placeholder="할 일을 입력하세요"
-          />
-        </div>
-        <div>
-          <Label htmlFor="memo">메모</Label>
-          <Textarea
-            id="memo"
-            value={memo}
-            onChange={e => setMemo(e.target.value)}
-            placeholder="메모를 입력하세요"
-            rows={6}
-          />
-        </div>
-      </FormBox>
-      <ButtonRow>
-        {mode === 'edit' && (
-          <DeleteButton type="button" onClick={onDelete}>
-            삭제
-          </DeleteButton>
+          </FormField>
+        </FormFieldRow>
+
+        <FormFieldRow>
+          <FormField>
+            <FormLabel>할 일</FormLabel>
+            <FormInput
+              type="text"
+              value={formData.todo}
+              onChange={(e) =>
+                setFormData({ ...formData, todo: e.target.value })
+              }
+            />
+          </FormField>
+        </FormFieldRow>
+        <FormFieldRow>
+          <FormField>
+            <FormLabel>메모</FormLabel>
+            <FormTextarea
+              value={formData.memo}
+              onChange={(e) =>
+                setFormData({ ...formData, memo: e.target.value })
+              }
+            />
+          </FormField>
+        </FormFieldRow>
+        {id ? (
+          <ButtonContainer>
+            <DeleteButton onClick={handleDelete}>삭제</DeleteButton>
+            <SaveButton onClick={handleSave}>수정</SaveButton>
+          </ButtonContainer>
+        ) : (
+          <ButtonContainer>
+            <SaveButton onClick={handleSave}>저장</SaveButton>
+          </ButtonContainer>
         )}
-        <SaveButton
-          type="button"
-          onClick={() => onSave && onSave({ date, time, todo, memo })}
-        >
-          저장
-        </SaveButton>
-      </ButtonRow>
-    </Container>
+      </FormContainer>
+    </PageContainer>
   );
 };
 
-export default ScheduleFormPage; 
+export default ScheduleFormPage;
