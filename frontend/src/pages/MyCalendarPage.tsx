@@ -553,6 +553,7 @@ const MyCalendarPage = () => {
           <ScheduleTitle>
             {currentMonth}/{selectedDay}(수)
           </ScheduleTitle>
+          <AddButton src="/plus_icon.svg" alt="Add" />
           <AddButton
             src="/plus_icon.svg"
             alt="Add"
