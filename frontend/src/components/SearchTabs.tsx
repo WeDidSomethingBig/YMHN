@@ -10,14 +10,14 @@ const Tabs = styled.div`
 
 
 
-const Tab = styled.button<{ active?: boolean }>`
+const Tab = styled.button<{ $active?: boolean }>`
   background: transparent;
   border: none;
   outline: none;
   font-family: 'Pretendard', sans-serif;
   font-size: 20px;
-  font-weight: ${(props) => (props.active ? "700" : "400")};
-  color: ${(props) => (props.active ? "#8B6B4A" : "#BCA89B")};
+  font-weight: ${(props) => (props.$active ? "700" : "400")};
+  color: ${(props) => (props.$active ? "#8B6B4A" : "#BCA89B")};
   padding: 0 0px 0 0px;
   cursor: pointer;
   box-shadow: none;
@@ -52,12 +52,12 @@ interface SearchTabsProps {
 const SearchTabs = ({ activeTab, onTabChange }: SearchTabsProps) => {
   return (
     <Tabs>
-      <Tab active={activeTab === "공연"} onClick={() => onTabChange("공연")}>
+      <Tab $active={activeTab === "공연"} onClick={() => onTabChange("공연")}>
         공연
       </Tab>
       <span style={{ color: "#BCA89B", fontSize: "20px" }}>|</span>
       <Tab
-        active={activeTab === "공연 종료"}
+        $active={activeTab === "공연 종료"}
         onClick={() => onTabChange("공연 종료")}
       >
         공연 종료

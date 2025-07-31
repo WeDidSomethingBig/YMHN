@@ -1,6 +1,6 @@
 import styled from 'styled-components';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import SearchInput from './SearchInput';
 import SearchIcon from './SearchIcon';
 
@@ -41,10 +41,21 @@ const SearchBar = ({
 }: SearchBarProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // URL state에서 검색어 가져오기
+  useEffect(() => {
+    const state = location.state as { query?: string };
+    if (state?.query) {
+      setSearchQuery(state.query);
+    }
+  }, [location.state]);
 
   const handleSearch = () => {
-    onSearch?.(searchQuery);
-    navigate('/search', { state: { query: searchQuery } });
+    if (searchQuery.trim()) {
+      onSearch?.(searchQuery);
+      navigate('/search', { state: { query: searchQuery } });
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -54,7 +65,10 @@ const SearchBar = ({
   };
 
   const handleInputClick = () => {
-    navigate('/search', { state: { query: searchQuery } });
+    // 검색 결과 페이지에서는 클릭 시 아무것도 하지 않음
+    if (location.pathname !== '/search') {
+      navigate('/search', { state: { query: searchQuery } });
+    }
   };
 
   return (
