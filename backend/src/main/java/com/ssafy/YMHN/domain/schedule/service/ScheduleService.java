@@ -5,6 +5,8 @@ import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.ScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.repository.ScheduleRepository;
+import com.ssafy.YMHN.global.exception.BaseException;
+import com.ssafy.YMHN.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +31,7 @@ public class ScheduleService {
         try {
             yearMonth = YearMonth.parse(dateParam, DateTimeFormatter.ofPattern("yyyyMM"));
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("날짜 형식이 올바르지 않습니다. YYYYMM 형식으로 입력해주세요.");
+            throw new BaseException(ErrorCode.INVALID_INPUT_VALUE);
         }
         
         // 해당 월의 시작과 끝 날짜 계산

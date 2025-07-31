@@ -4,6 +4,8 @@ import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
 import com.ssafy.YMHN.global.common.ApiResponse;
+import com.ssafy.YMHN.global.exception.BaseException;
+import com.ssafy.YMHN.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,11 +26,11 @@ public class ScheduleController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         
         if (userDetails == null) {
-            throw new IllegalArgumentException("인증되지 않은 사용자입니다.");
+            throw new BaseException(ErrorCode.UNAUTHORIZED);
         }
         
         Long memberId = userDetails.getId();
         MonthlyScheduleResponseDto response = scheduleService.getMonthlySchedules(memberId, date);
-        return ApiResponse.success(response);
+        return ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response);
     }
 } 
