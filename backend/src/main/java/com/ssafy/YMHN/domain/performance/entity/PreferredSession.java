@@ -20,7 +20,7 @@ public class PreferredSession extends BaseEntity {
     private Member member;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "performance_id", nullable = false)
+    @JoinColumn(name = "session_id", nullable = false)
     private Session session;
 
     @Column(nullable = false)
