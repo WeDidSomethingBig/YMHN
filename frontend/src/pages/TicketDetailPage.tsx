@@ -240,11 +240,6 @@ const CloseButton = styled.button`
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: rgba(139, 104, 82, 0.1);
-
-  &:hover {
-    background-color: rgba(139, 104, 82, 0.2);
-  }
 `;
 
 const ModalTitle = styled.h3`
