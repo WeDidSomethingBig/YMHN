@@ -40,7 +40,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(authorize -> authorize
                         // 로그인 엔드포인트는 인증 없이 접근 허용
-                        .requestMatchers("/health", "/auth/login", "/performance/**").permitAll()
+                        .requestMatchers("/health", "/auth/login","/performance/**","/ticketing/**").permitAll()
                         // (선택) 회원가입 엔드포인트도 인증 없이 접근 허용 (만약 나중에 구현한다면)
                         // .requestMatchers("/api/auth/register").permitAll()
                         // 나머지 모든 요청은 인증 필요
