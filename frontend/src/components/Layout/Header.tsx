@@ -7,12 +7,11 @@ const HeaderContainer = styled.header`
   position: relative;
   width: 100%;
   height: 66px;
-  background: #fffaec;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
-  border-bottom: 1px solid #8b6852;
   box-sizing: border-box;
   z-index: 10;
 `;
@@ -63,10 +62,10 @@ const Logo = styled.button`
 `;
 
 const MenuIcon = styled.button`
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
   background: none;
   border: none;
   display: flex;
@@ -75,12 +74,10 @@ const MenuIcon = styled.button`
   cursor: pointer;
   padding: 0;
 
-  & > div {
-    width: 24px;
-    height: 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  & > img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
   }
 `;
 
@@ -146,7 +143,7 @@ const Header = ({
                 hasNotification ? "/bell_notification.svg" : "/bell_default.svg"
               }
               alt="알림"
-              style={{ width: 44, height: 44, objectFit: "contain" }}
+              style={{ width: 29, height: 29, objectFit: "contain" }}
             />
           </NotificationIcon>
         </Side>

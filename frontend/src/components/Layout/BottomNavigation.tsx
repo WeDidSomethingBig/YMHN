@@ -1,10 +1,6 @@
 import styled from 'styled-components';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PAGE_WIDTH, PAGE_MIN_WIDTH, PAGE_MAX_WIDTH } from '../../styles/constants';
-import { TbClock } from 'react-icons/tb'; // tabler:clock
-import { MdOutlineMovie } from 'react-icons/md'; // mingcute:movie-line 대체
-import { PiTicketLight } from 'react-icons/pi'; // 티켓
-import { AiOutlineCalendar } from 'react-icons/ai'; // 대체: outline calendar
 
 const NavigationContainer = styled.nav`
   position: fixed;
@@ -12,8 +8,8 @@ const NavigationContainer = styled.nav`
   right: 0;
   bottom: 0;
   width: 100%;
-  height: 80px;
-  background: #FFFFFF;
+  height: 60px;
+  background: #FFFAEC;
   border-top: 1px solid #E9ECEF;
   display: flex;
   align-items: center;
@@ -23,7 +19,7 @@ const NavigationContainer = styled.nav`
   box-sizing: border-box;
 `;
 
-const NavItem = styled.div<{ isActive?: boolean }>`
+const NavItem = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -34,40 +30,53 @@ const NavItem = styled.div<{ isActive?: boolean }>`
   transition: all 0.2s ease;
   min-width: 44px;
   min-height: 44px;
-  color: ${props => props.isActive ? '#FF6B9D' : '#6C757D'};
+  color: #74512D;
   &:hover {
-    background: ${props => props.isActive ? '#FFF0F5' : '#F8F9FA'};
+    background: #F8F9FA;
   }
 `;
 
-const NavIcon = styled.div<{ isActive?: boolean }>`
+const NavIcon = styled.div`
   width: 24px;
   height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  ${props => props.isActive && `
-    transform: scale(1.1);
-  `}
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  
+  /* ticketingTapButton과 ticketTapButton 이미지에 대해 더 두껍게 표시 */
+  img[src*="ticketingTapButton"],
+  img[src*="ticketTapButton"] {
+    filter: drop-shadow(0 0 0.5px currentColor);
+    transform: scale(1.05);
+  }
 `;
 
-const NavLabel = styled.span<{ isActive?: boolean }>`
+const NavLabel = styled.span`
+  font-family: 'Roboto', sans-serif;
   font-size: 12px;
-  font-weight: ${props => props.isActive ? '600' : '400'};
+  font-weight: 700;
+  line-height: 100%;
+  letter-spacing: 0%;
+  color: #74512D;
 `;
 
 interface NavItemData {
   path: string;
   label: string;
-  icon: React.ReactNode; // Changed from string to React.ReactNode
+  icon: string;
 }
 
 const navItems: NavItemData[] = [
-  { path: '/ticketing', label: '티켓팅', icon: <TbClock size={27} /> },
-  { path: '/performances', label: '공연', icon: <MdOutlineMovie size={29} /> },
-  { path: '/tickets', label: '티켓', icon: <PiTicketLight size={21} /> },
-  { path: '/schedules', label: '마이캘린더', icon: <AiOutlineCalendar size={24} /> },
+  { path: '/ticketing', label: '티켓팅', icon: '/ticketingTapButton.svg' },
+  { path: '/performances', label: '공연', icon: '/performTapButton.svg' },
+  { path: '/tickets', label: '티켓', icon: '/ticketTapButton.svg' },
+  { path: '/schedules', label: '마이캘린더', icon: '/myTapButton.svg' },
 ];
 
 const BottomNavigation = () => {
@@ -81,15 +90,15 @@ const BottomNavigation = () => {
   return (
     <NavigationContainer>
       {navItems.map((item) => {
-        const isActive = location.pathname === item.path;
         return (
           <NavItem
             key={item.path}
-            isActive={isActive}
             onClick={() => handleNavClick(item.path)}
           >
-            <NavIcon isActive={isActive}>{item.icon}</NavIcon>
-            <NavLabel isActive={isActive}>{item.label}</NavLabel>
+            <NavIcon>
+              <img src={item.icon} alt={item.label} />
+            </NavIcon>
+            <NavLabel>{item.label}</NavLabel>
           </NavItem>
         );
       })}
@@ -97,4 +106,4 @@ const BottomNavigation = () => {
   );
 };
 
-export default BottomNavigation; 
+export default BottomNavigation;
