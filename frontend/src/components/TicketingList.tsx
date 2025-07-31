@@ -56,6 +56,7 @@ const TicketingPoster = styled.div<{ imageUrl?: string }>`
   background: ${props => props.imageUrl ? `url(${props.imageUrl})` : '#E9ECEF'};
   background-size: cover;
   background-position: center;
+  margin-left: 23px;
   margin-right: 1rem;
   display: flex;
   align-items: center;
@@ -67,6 +68,7 @@ const TicketingPoster = styled.div<{ imageUrl?: string }>`
   @media (max-width: 360px) {
     width: 2.5rem;
     height: 3.375rem;
+    margin-left: 23px;
     margin-right: 0.75rem;
   }
 `;
@@ -79,43 +81,50 @@ const TicketingInfo = styled.div`
   min-width: 0;
 `;
 
-const TicketingTitle = styled.h4`
-  font-size: 1.5625rem;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 600;
-  color: #8B6852;
-  margin: 0 0 0.125rem 0;
-  line-height: 1.2;
-
-  @media (max-width: 360px) {
-    font-size: 1.375rem;
-  }
-`;
-
 const TicketingSubtitle = styled.div`
-  font-size: 1rem;
-  color: #8B6852;
+  font-size: 16px;
   font-family: 'Pretendard', sans-serif;
   font-weight: 600;
-  line-height: 1.2;
+  color: #8B6852;
+  line-height: 100%;
+  letter-spacing: 0%;
 
   @media (max-width: 360px) {
-    font-size: 0.9375rem;
+    font-size: 16px;
   }
 `;
 
 const TicketingTime = styled.div`
-  font-size: 1rem;
+  font-size: 25px;
   font-family: 'Pretendard', sans-serif;
   font-weight: 600;
   color: #8B6852;
   min-width: 4.1875rem;
   margin-right: 0.5rem;
   flex-shrink: 0;
+  line-height: 100%;
+  letter-spacing: 0%;
 
   @media (max-width: 360px) {
-    font-size: 0.9375rem;
+    font-size: 25px;
     min-width: 3.75rem;
+  }
+`;
+
+const HeartIcon = styled.div`
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+  
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: #FF0000;
   }
 `;
 
@@ -169,9 +178,13 @@ const TicketingList = ({ date, events, onEventClick }: TicketingListProps) => {
               <TicketingPoster imageUrl={event.posterUrl} />
               <TicketingTime>{event.time}</TicketingTime>
               <TicketingInfo>
-                <TicketingTitle>{event.title}</TicketingTitle>
                 <TicketingSubtitle>{event.subtitle}</TicketingSubtitle>
               </TicketingInfo>
+              <HeartIcon>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </HeartIcon>
             </TicketingItem>
           ))}
         </TicketingItems>
