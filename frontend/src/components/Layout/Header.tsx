@@ -17,10 +17,10 @@ const HeaderContainer = styled.header`
 `;
 
 const NotificationIcon = styled.button`
-  width: 29px;
-  height: 29px;
-  min-width: 29px;
-  min-height: 29px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   background: none;
   border: none;
   display: flex;
@@ -30,8 +30,8 @@ const NotificationIcon = styled.button`
   padding: 0;
 
   & > img {
-    width: 29px;
-    height: 29px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
   }
 `;
@@ -62,10 +62,10 @@ const Logo = styled.button`
 `;
 
 const MenuIcon = styled.button`
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   background: none;
   border: none;
   display: flex;
@@ -75,8 +75,8 @@ const MenuIcon = styled.button`
   padding: 0;
 
   & > img {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
   }
 `;
@@ -143,7 +143,7 @@ const Header = ({
                 hasNotification ? "/bell_notification.svg" : "/bell_default.svg"
               }
               alt="알림"
-              style={{ width: 29, height: 29, objectFit: "contain" }}
+              style={{ width: 24, height: 24, objectFit: "contain" }}
             />
           </NotificationIcon>
         </Side>
@@ -159,7 +159,7 @@ const Header = ({
             <img
               src="/User.svg"
               alt="유저"
-              style={{ width: 32, height: 32, objectFit: "contain" }}
+              style={{ width: 28, height: 28, objectFit: "contain" }}
             />
           </MenuIcon>
         </Side>

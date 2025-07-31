@@ -8,14 +8,17 @@ const SearchField = styled.input`
   background: transparent;
   font-size: 0.9375rem;
   color: #8B4513;
+  line-height: 14px;
   
   &::placeholder {
     color: #D2B48C;
     font-style: italic;
+    line-height: 14px;
   }
 
   @media (max-width: 360px) {
     font-size: 0.875rem;
+    line-height: 14px;
   }
 `;
 
