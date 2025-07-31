@@ -27,15 +27,12 @@ const EventHeader = styled.div`
 `;
 
 const EventPoster = styled.img`
-  width: 80px;
-  height: 120px;
+  height: 80px;
   border-radius: 8px;
   object-fit: cover;
 `;
 
-const EventInfo = styled.div`
-  padding-top: 10px;
-`;
+const EventInfo = styled.div``;
 
 const EventTitle = styled.div`
   font-size: 20px;
