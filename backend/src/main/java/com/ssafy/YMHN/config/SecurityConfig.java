@@ -1,8 +1,6 @@
 package com.ssafy.YMHN.config; // 프로젝트의 실제 패키지 경로에 맞게 확인해주세요.
 
 import com.ssafy.YMHN.auth.filter.JwtFilter; // 사용자님의 JwtFilter 경로로 임포트
-import com.ssafy.YMHN.auth.service.CustomUserDetailsService; // CustomUserDetailsService 임포트
-import com.ssafy.YMHN.auth.util.JwtUtil; // JwtUtil 임포트
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,7 +40,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(authorize -> authorize
                         // 로그인 엔드포인트는 인증 없이 접근 허용
-                        .requestMatchers("/auth/login","/performance/**","/ticketing/**").permitAll()
+                        .requestMatchers("/health", "/auth/login","/performance/**","/ticketing/**").permitAll()
                         // (선택) 회원가입 엔드포인트도 인증 없이 접근 허용 (만약 나중에 구현한다면)
                         // .requestMatchers("/api/auth/register").permitAll()
                         // 나머지 모든 요청은 인증 필요
