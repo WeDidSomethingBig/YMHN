@@ -21,6 +21,7 @@ const baseFieldStyles = css`
   overflow-y: auto;
   word-wrap: break-word;
   padding: 0.32rem 0.15rem 0.15rem 0.50rem;
+  max-height: 34px;
   &:focus {
     border-color: #8B6852;
     outline: none;
