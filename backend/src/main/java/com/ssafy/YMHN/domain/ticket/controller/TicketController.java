@@ -1,7 +1,6 @@
 package com.ssafy.YMHN.domain.ticket.controller;
 
 import com.ssafy.YMHN.auth.CustomUserDetails;
-import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
 import com.ssafy.YMHN.domain.ticket.service.TicketService;
 import com.ssafy.YMHN.global.common.ApiResponse;
