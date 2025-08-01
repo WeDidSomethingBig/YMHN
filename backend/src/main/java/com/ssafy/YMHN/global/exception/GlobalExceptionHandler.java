@@ -2,7 +2,6 @@ package com.ssafy.YMHN.global.exception;
 
 import com.ssafy.YMHN.global.common.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -10,9 +9,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
-import javax.naming.AuthenticationException;
-import java.nio.file.AccessDeniedException;
+// import javax.naming.AuthenticationException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @Slf4j
 @RestControllerAdvice
@@ -25,51 +25,51 @@ public class GlobalExceptionHandler {
     protected ResponseEntity<ApiResponse<Object>> handleBaseException(BaseException e) {
         log.error("BaseException: {}", e.getMessage());
         ErrorCode errorCode = e.getErrorCode();
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            errorCode.getCode(),
-            errorCode.getMessage()
-        );
-        
+
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
         return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
-     * @Valid 검증 실패 시 발생하는 예외 처리
+     * 검증 실패 시 발생하는 예외 처리
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     protected ResponseEntity<ApiResponse<Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         log.error("MethodArgumentNotValidException: {}", e.getMessage());
-        
-        String errorMessage = e.getBindingResult().getFieldError() != null 
-            ? e.getBindingResult().getFieldError().getDefaultMessage() 
-            : "입력값 검증에 실패했습니다.";
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.INVALID_INPUT_VALUE.getCode(),
-            ErrorCode.INVALID_INPUT_VALUE.getMessage() + ": " + errorMessage
-        );
-        
-        return ResponseEntity.status(ErrorCode.INVALID_INPUT_VALUE.getHttpStatus()).body(response);
+
+        String errorMessage = e.getBindingResult().getFieldError() != null
+                ? e.getBindingResult().getFieldError().getDefaultMessage()
+                : "입력값 검증에 실패했습니다.";
+
+        ErrorCode errorCode = ErrorCode.INVALID_INPUT_VALUE; // INVALID_INPUT_VALUE 사용
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+        // 메시지에 상세 에러 추가 (ErrorCode.message + ": " + errorMessage)
+        response.setMessage(errorCode.getMessage() + ": " + errorMessage); // ApiResponse의 setMessage 필요
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
-     * @ModelAttribute 바인딩 실패 시 발생하는 예외 처리
+     *  바인딩 실패 시 발생하는 예외 처리
      */
     @ExceptionHandler(BindException.class)
     protected ResponseEntity<ApiResponse<Object>> handleBindException(BindException e) {
         log.error("BindException: {}", e.getMessage());
-        
-        String errorMessage = e.getBindingResult().getFieldError() != null 
-            ? e.getBindingResult().getFieldError().getDefaultMessage() 
-            : "입력값 바인딩에 실패했습니다.";
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.INVALID_INPUT_VALUE.getCode(),
-            ErrorCode.INVALID_INPUT_VALUE.getMessage() + ": " + errorMessage
-        );
-        
-        return ResponseEntity.status(ErrorCode.INVALID_INPUT_VALUE.getHttpStatus()).body(response);
+
+        String errorMessage = e.getBindingResult().getFieldError() != null
+                ? e.getBindingResult().getFieldError().getDefaultMessage()
+                : "입력값 바인딩에 실패했습니다.";
+
+        ErrorCode errorCode = ErrorCode.INVALID_INPUT_VALUE; // INVALID_INPUT_VALUE 사용
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+        // 메시지에 상세 에러 추가
+        response.setMessage(errorCode.getMessage() + ": " + errorMessage);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
@@ -78,13 +78,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     protected ResponseEntity<ApiResponse<Object>> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
         log.error("MethodArgumentTypeMismatchException: {}", e.getMessage());
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.INVALID_TYPE_VALUE.getCode(),
-            ErrorCode.INVALID_TYPE_VALUE.getMessage() + ": " + e.getName()
-        );
-        
-        return ResponseEntity.status(ErrorCode.INVALID_TYPE_VALUE.getHttpStatus()).body(response);
+
+        ErrorCode errorCode = ErrorCode.INVALID_TYPE_VALUE; // INVALID_TYPE_VALUE 사용
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+        // 메시지에 상세 에러 추가 (원하는 경우)
+        response.setMessage(errorCode.getMessage() + ": " + e.getName());
+
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
@@ -93,43 +95,63 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     protected ResponseEntity<ApiResponse<Object>> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException e) {
         log.error("HttpRequestMethodNotSupportedException: {}", e.getMessage());
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.METHOD_NOT_ALLOWED.getCode(),
-            ErrorCode.METHOD_NOT_ALLOWED.getMessage() + ": " + e.getMethod()
-        );
-        
-        return ResponseEntity.status(ErrorCode.METHOD_NOT_ALLOWED.getHttpStatus()).body(response);
+
+        ErrorCode errorCode = ErrorCode.METHOD_NOT_ALLOWED; // METHOD_NOT_ALLOWED 사용
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+        // 메시지에 상세 에러 추가
+        response.setMessage(errorCode.getMessage() + ": " + e.getMethod());
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
-     * Authentication 객체가 필요한 권한을 보유하지 않은 경우 발생하는 예외 처리
-     */
-    @ExceptionHandler(AccessDeniedException.class)
-    protected ResponseEntity<ApiResponse<Object>> handleAccessDeniedException(AccessDeniedException e) {
-        log.error("AccessDeniedException: {}", e.getMessage());
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.HANDLE_ACCESS_DENIED.getCode(),
-            ErrorCode.HANDLE_ACCESS_DENIED.getMessage()
-        );
-        
-        return ResponseEntity.status(ErrorCode.HANDLE_ACCESS_DENIED.getHttpStatus()).body(response);
-    }
-
-    /**
-     * Authentication 객체가 필요한 권한을 보유하지 않은 경우 발생하는 예외 처리
+     * Authentication 객체가 필요한 권한을 보유하지 않거나,
+     * Spring Security 인증 과정에서 발생하는 예외 (로그인 실패 등) 처리
      */
     @ExceptionHandler(AuthenticationException.class)
     protected ResponseEntity<ApiResponse<Object>> handleAuthenticationException(AuthenticationException e) {
-        log.error("AuthenticationException: {}", e.getMessage());
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.UNAUTHORIZED.getCode(),
-            ErrorCode.UNAUTHORIZED.getMessage()
-        );
-        
-        return ResponseEntity.status(ErrorCode.UNAUTHORIZED.getHttpStatus()).body(response);
+        log.error("AuthenticationException caught: {}", e.getMessage());
+        log.error("Exception type: {}", e.getClass().getName());
+
+        ErrorCode errorCode;
+        if (e instanceof BadCredentialsException || e instanceof UsernameNotFoundException) {
+            errorCode = ErrorCode.LOGIN_FAILED;
+        } else {
+            errorCode = ErrorCode.UNAUTHORIZED;
+        }
+
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
+    }
+
+    /**
+     * 인가(권한) 관련 예외 처리: Spring Security의 AccessDeniedException
+     * 이전에 nio.file.AccessDeniedException이었다면, spring security 것으로 변경 필요
+     */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    protected ResponseEntity<ApiResponse<Object>> handleSpringAccessDeniedException(org.springframework.security.access.AccessDeniedException e) {
+        log.error("Spring Security AccessDeniedException: {}", e.getMessage());
+
+        ErrorCode errorCode = ErrorCode.HANDLE_ACCESS_DENIED;
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
+    }
+
+    /**
+     * 티켓 기능 관련 에러 처리
+     */
+    @ExceptionHandler(TicketException.class)
+    protected ResponseEntity<ApiResponse<Object>> handleTicketException(TicketException e) {
+        log.error("Ticket Exception: {}", e.getMessage());
+
+        ErrorCode errorCode = e.getErrorCode();
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
     /**
@@ -150,13 +172,12 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     protected ResponseEntity<ApiResponse<Object>> handleException(Exception e) {
-        log.error("Exception: {}", e.getMessage(), e);
-        
-        ApiResponse<Object> response = ApiResponse.error(
-            ErrorCode.INTERNAL_SERVER_ERROR.getCode(),
-            ErrorCode.INTERNAL_SERVER_ERROR.getMessage()
-        );
-        
-        return ResponseEntity.status(ErrorCode.INTERNAL_SERVER_ERROR.getHttpStatus()).body(response);
+        log.error("Unhandled Exception: {}", e.getMessage(), e);
+
+        ErrorCode errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
+        // 변경: ApiResponse.error(ErrorCode errorCode) 호출
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
-} 
+}

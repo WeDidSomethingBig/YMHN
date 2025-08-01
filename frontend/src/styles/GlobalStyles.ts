@@ -142,7 +142,6 @@ export const GlobalStyles = createGlobalStyle`
     border-radius: ${theme.borderRadius.md};
     padding: ${theme.spacing.sm} ${theme.spacing.md};
     transition: border-color 0.2s ease;
-    min-height: 44px;
   }
 
   img {

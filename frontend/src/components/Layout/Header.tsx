@@ -7,21 +7,20 @@ const HeaderContainer = styled.header`
   position: relative;
   width: 100%;
   height: 66px;
-  background: #fffaec;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
-  border-bottom: 1px solid #8b6852;
   box-sizing: border-box;
   z-index: 10;
 `;
 
 const NotificationIcon = styled.button`
-  width: 29px;
-  height: 29px;
-  min-width: 29px;
-  min-height: 29px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   background: none;
   border: none;
   display: flex;
@@ -31,8 +30,8 @@ const NotificationIcon = styled.button`
   padding: 0;
 
   & > img {
-    width: 29px;
-    height: 29px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
   }
 `;
@@ -63,10 +62,10 @@ const Logo = styled.button`
 `;
 
 const MenuIcon = styled.button`
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   background: none;
   border: none;
   display: flex;
@@ -75,12 +74,10 @@ const MenuIcon = styled.button`
   cursor: pointer;
   padding: 0;
 
-  & > div {
-    width: 24px;
-    height: 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  & > img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
   }
 `;
 
@@ -146,7 +143,7 @@ const Header = ({
                 hasNotification ? "/bell_notification.svg" : "/bell_default.svg"
               }
               alt="알림"
-              style={{ width: 44, height: 44, objectFit: "contain" }}
+              style={{ width: 24, height: 24, objectFit: "contain" }}
             />
           </NotificationIcon>
         </Side>
@@ -162,7 +159,7 @@ const Header = ({
             <img
               src="/User.svg"
               alt="유저"
-              style={{ width: 32, height: 32, objectFit: "contain" }}
+              style={{ width: 28, height: 28, objectFit: "contain" }}
             />
           </MenuIcon>
         </Side>
