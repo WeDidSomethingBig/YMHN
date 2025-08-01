@@ -1,0 +1,36 @@
+package com.ssafy.YMHN.domain.ticket.dto;
+
+import com.ssafy.YMHN.domain.performance.dto.SessionResponseDto;
+import com.ssafy.YMHN.domain.ticket.entity.Ticket;
+import lombok.Builder;
+import lombok.Getter;
+
+@Builder
+@Getter
+public class TicketDetailResponseDto {
+    private Long ticketId;
+    private String seat;
+    private String code;
+    private String name;
+    private String phoneTail;
+    private String discountType;
+    private String ticketType;
+    private String receiptImg;
+    private String note;
+    private SessionResponseDto session;
+
+    public static TicketDetailResponseDto of(Ticket ticket) {
+        return TicketDetailResponseDto.builder()
+                .ticketId(ticket.getId())
+                .seat(ticket.getSeat())
+                .code(ticket.getCode())
+                .name(ticket.getName())
+                .phoneTail(ticket.getPhoneTail())
+                .discountType(ticket.getDiscountType())
+                .ticketType(ticket.getTicketType().getLabel())
+                .receiptImg(ticket.getImg())
+                .note(ticket.getNote())
+                .session(SessionResponseDto.of(ticket.getSession()))
+                .build();
+    }
+}
