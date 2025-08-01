@@ -500,25 +500,94 @@ const MyCalendarPage = () => {
               </DayCell>
             ))}
           </WeekRow>
-        </div>
+        </WeekContainer>
+      ) : (
+        // Month View
+        <MonthContainer>
+          <WeekDays>
+            {weekDays.map((day, index) => (
+              <WeekDay key={index} color={day.color}>
+                {day.day}
+              </WeekDay>
+            ))}
+          </WeekDays>
+          <MonthGrid>
+            {monthData.map((dayData, index) => (
+              <MonthDayCell
+                key={index}
+                selected={!dayData.isOtherMonth && dayData.date === selectedDay}
+                isOtherMonth={dayData.isOtherMonth}
+                isToday={
+                  !dayData.isOtherMonth &&
+                  dayData.date === todayDate &&
+                  currentMonth === todayMonth &&
+                  currentYear === todayYear
+                }
+                isLastRow={index >= 35} // 마지막 줄 (6번째 주)의 셀들
+                isLastInRow={(index + 1) % 7 === 0} // 7의 배수 번째 셀 (각 줄의 마지막)
+                onClick={() =>
+                  !dayData.isOtherMonth && handleDayClick(dayData.date)
+                }
+              >
+                <DayCellText>{dayData.date}</DayCellText>
+                <EventWrap>
+                  {dayData.events.map((event, eventIndex) => (
+                    <MonthEventIndicator
+                      key={eventIndex}
+                      color={event.color}
+                      style={{
+                        width: `${100 / dayData.events.length}%`,
+                      }}
+                    />
+                  ))}
+                </EventWrap>
+              </MonthDayCell>
+            ))}
+          </MonthGrid>
+        </MonthContainer>
       )}
-      <ScheduleList>
-        {schedules
-          .filter((s) => {
-            const [y, m, d] = s.date.split("-").map(Number);
-            return y === year && m === month + 1 && d === selectedDay;
-          })
-          .map((s) => (
-            <ScheduleCard key={s.id} type={s.type}>
-              <div>{s.content}</div>
-              <ScheduleType type={s.type}>
-                {s.type === "PERSONAL"
-                  ? "개인"
-                  : s.type === "TICKETING"
-                  ? "티켓팅"
-                  : "관람"}
-              </ScheduleType>
-            </ScheduleCard>
+
+      {/* Schedule Section */}
+      <ScheduleSection>
+        <ScheduleHeader>
+          <ScheduleTitle>
+            {currentMonth}/{selectedDay}(수)
+          </ScheduleTitle>
+          <AddButton
+            src="/plus_icon.svg"
+            alt="Add"
+            onClick={() => navigate("/schedule-form")}
+          />
+        </ScheduleHeader>
+
+        <ScheduleList>
+          {sampleSchedules.map((schedule) => (
+            <ScheduleItem
+              key={schedule.id}
+              onClick={() => handleScheduleItemClick(schedule)}
+            >
+              <TimeColumn>{schedule.time}</TimeColumn>
+              <EventDetails>
+                <EventTitle>{schedule.title}</EventTitle>
+                {schedule.subtitle && (
+                  <EventSubtitle>{schedule.subtitle}</EventSubtitle>
+                )}
+              </EventDetails>
+              {schedule.action && (
+                <ActionButtonWrapper>
+                  <ActionButton
+                    src={
+                      schedule.action === "티켓팅"
+                        ? "/MyCal_Tag1.svg"
+                        : schedule.action === "관람"
+                        ? "/MyCal_Tag2.svg"
+                        : "/MyCal_Tag3.svg"
+                    }
+                    alt={schedule.action}
+                  />
+                </ActionButtonWrapper>
+              )}
+            </ScheduleItem>
           ))}
         </ScheduleList>
       </ScheduleSection>
