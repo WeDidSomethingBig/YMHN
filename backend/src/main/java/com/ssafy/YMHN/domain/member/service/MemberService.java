@@ -24,7 +24,7 @@ public class MemberService {
                     throw new MemberException(ErrorCode.DUPLICATE_EMAIL);
                 });
 
-        if (isValid(memberRequestDto.getPassword())) {
+        if (!isValid(memberRequestDto.getPassword())) {
             throw new MemberException(ErrorCode.INVALID_INPUT);
         }
 
