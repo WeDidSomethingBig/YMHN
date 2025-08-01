@@ -14,14 +14,14 @@ interface SessionCardProps {
 
 const Card = styled.div<{ status: SessionStatus; isSelected?: boolean }>`
   background: ${props => {
-    if (props.status === 'owned') return '#F7F6EC';
-    if (props.isSelected) return '#fff';
-    return '#fff';
+    if (props.status === 'liked') return '#FFF4F5';
+    if (props.status === 'owned') return '#FFFAEB';
+    return '#FFFFFF';
   }};
   border: ${props => {
-    if (props.isSelected) return '1.5px solid #EC5655';
-    if (props.status === 'owned') return '1px solid #E5E3D0';
-    return '1px solid rgba(139,104,82,0.5)';
+    if (props.status === 'liked') return '1px solid #EC5655';
+    if (props.status === 'owned') return '1px solid #8B6852';
+    return '1px solid #8B6852';
   }};
   box-shadow: 0 2px 4px rgba(139,104,82,0.15);
   border-radius: 15px;
@@ -67,7 +67,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ time, cast, status, isSelecte
   const getIcon = () => {
     switch (status) {
       case 'liked':
-        return likeImg;
+        return 'likeImg';
       case 'owned':
         return ownedTicket;
       case 'normal':
