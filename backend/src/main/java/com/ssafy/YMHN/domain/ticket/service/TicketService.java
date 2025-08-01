@@ -5,6 +5,7 @@ import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
 import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -75,5 +77,16 @@ public class TicketService {
         }
 
         return responseDto;
+    }
+
+    public List<TicketResponseDto> getMyTickets(Member member) {
+        List<Ticket> ownedTicketList = ticketRepository.findAllByMember(member);
+
+        List<TicketResponseDto> ticketResponseDtoList = new ArrayList<>();
+        for (Ticket ticket : ownedTicketList) {
+            ticketResponseDtoList.add(TicketResponseDto.of(ticket));
+        }
+
+        return ticketResponseDtoList;
     }
 }

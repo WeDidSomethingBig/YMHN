@@ -1,10 +1,14 @@
 package com.ssafy.YMHN.domain.ticket.controller;
 
 import com.ssafy.YMHN.auth.CustomUserDetails;
+import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
 import com.ssafy.YMHN.domain.ticket.service.TicketService;
 import com.ssafy.YMHN.global.common.ApiResponse;
+import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.MemberException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +29,19 @@ public class TicketController {
     public ResponseEntity<ApiResponse<?>> registerTickets(@RequestParam("receipts") List<MultipartFile> receipts, @AuthenticationPrincipal CustomUserDetails userDetails) throws IOException {
         TicketRegisterResultResponseDto response = ticketService.registerTickets(receipts, userDetails.getMember());
 
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SUCCESS, response));
+    }
+
+    @GetMapping("/owned")
+    public ResponseEntity<ApiResponse<?>> getMyTickets(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            throw new MemberException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Member member = userDetails.getMember();
+        List<TicketResponseDto> response = ticketService.getMyTickets(member);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.SUCCESS, response));
