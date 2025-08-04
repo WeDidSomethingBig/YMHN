@@ -1,5 +1,9 @@
 import styled from "styled-components";
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import PageContainer from "../components/Layout/PageContainer";
+import SearchBar from "../components/SearchBar";
+import Calendar from "../components/Calendar";
+import TicketingEventList from "../components/TicketingEventList";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
