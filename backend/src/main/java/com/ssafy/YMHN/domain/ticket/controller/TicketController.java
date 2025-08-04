@@ -5,10 +5,12 @@ import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.ticket.dto.TicketDetailResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.UpdateTicketRequestDto;
 import com.ssafy.YMHN.domain.ticket.service.TicketService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.MemberException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,4 +62,22 @@ public class TicketController {
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.SUCCESS, response));
     }
+
+    @PatchMapping("/owned/{ticketId}")
+    public ResponseEntity<ApiResponse<?>> updateTicket(
+            @PathVariable ("ticketId") Long ticketId,
+            @Valid @RequestBody UpdateTicketRequestDto requestDto,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        if (userDetails == null) {
+            throw new MemberException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Long memberId = userDetails.getId();
+        ticketService.updateTicket(memberId, ticketId, requestDto);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.TICKET_UPDATE_SUCCESS, null));
+    }
+
 }
