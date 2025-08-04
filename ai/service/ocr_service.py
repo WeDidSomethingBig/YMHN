@@ -1,4 +1,4 @@
-import json
+import json, requests
 from openai import OpenAI
 from utils.minio_util import get_presigned_url
 from utils.image_util import encode_image_from_url_to_base64
@@ -12,6 +12,14 @@ client = OpenAI(
     base_url=BASE_URL,
     api_key=UPSTAGE_API_KEY
 )
+
+async def image_ocr_upstage(file_path: str):
+    url = "https://api.upstage.ai/v1/document-digitization"
+    headers = {"Authorization": f"Bearer {UPSTAGE_API_KEY}"}
+    files = {"document": open(file_path, "rb")}
+    data = {"model": "ocr"}
+    response = requests.post(url, headers=headers, files=files, data=data)
+    print(response.json())
 
 
 async def process_ocr(object_name: str, json_schema: dict):
