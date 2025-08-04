@@ -356,7 +356,7 @@ const SignupPage = () => {
 
   return (
     <SignupContainer>
-      <HeaderNavigation onUserClick={handleUserClick} />
+      <HeaderNavigation showBackButton={false} showUserButton={false} />
       <ContentContainer>
         <Logo />
         <FormContainer>

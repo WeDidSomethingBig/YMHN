@@ -259,7 +259,7 @@ const LoginPage = () => {
 
   return (
     <LoginContainer>
-      <HeaderNavigation onUserClick={handleUserClick} />
+      <HeaderNavigation showBackButton={false} showUserButton={false} />
       <ContentContainer>
         <Logo />
         
