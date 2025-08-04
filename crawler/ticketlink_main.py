@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 
 from ticketlink_crawler.ongoing_crawler import TicketlinkOngoingCrawler
-from utils.minio import MinioClient
+from utils.minio_util import MinioClient
 
 
 def main():
