@@ -16,13 +16,13 @@ class MinioClient:
             print("❌ MinIO 연결 실패:", err)
             raise
 
-    def upload_file(self, bucket_name, object_name, file_path, content_type="application/octet-stream"):
-        """파일을 업로드"""
+    def upload_file(self, bucket_name, object_name, data, content_type="application/octet-stream"):
         try:
-            self.client.fput_object(
+            self.client.put_object(
                 bucket_name=bucket_name,
                 object_name=object_name,
-                file_path=file_path,
+                data=data,
+                length=data.getbuffer().nbytes,
                 content_type=content_type
             )
         except S3Error as err:
