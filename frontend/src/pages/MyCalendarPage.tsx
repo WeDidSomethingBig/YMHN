@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
 
+import myCalApiClient from "../services/MyCalendarApi";
+
 // Month Navigation
 const MonthNav = styled.div`
   display: flex;
@@ -331,17 +333,16 @@ const generateMonthData = async (year: number, month: number) => {
     }>;
   }> = [];
 
-  // try {
-  //   const response = await fetch(
-  //     `/schedules?date=${year}-${month.toString().padStart(2, "0")}`
-  //   );
-  //   if (response.ok) {
-  //     const data = await response.json();
-  //     dayList = data.dayList || [];
-  //   }
-  // } catch (error) {
-  //   console.error("Error fetching schedule events:", error);
-  // }
+  try {
+    const data = await myCalApiClient.getMonthCalendar(
+      `/schedules?${year.toString()}${month.toString().padStart(2, "0")}`
+    );
+    console.log("getSchedules", data);
+    dayList = [];
+    // dayList = data.dayList || [];
+  } catch (error) {
+    console.error("Error fetching schedule events:", error);
+  }
 
   // 임시로 샘플 데이터 사용
   dayList = [
