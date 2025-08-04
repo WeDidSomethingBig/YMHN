@@ -42,6 +42,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // 로그인 엔드포인트는 인증 없이 접근 허용
                         .requestMatchers(HttpMethod.POST, "/members/me").permitAll()
+                        // 이메일 중복 검사는 GET 요청만 인증 없이 접근 허용
+                        .requestMatchers(HttpMethod.GET, "/members/duplication").permitAll()
                         .requestMatchers("/health", "/auth/login", "/performance/**", "/ticketing/**").permitAll()
                         // (선택) 회원가입 엔드포인트도 인증 없이 접근 허용 (만약 나중에 구현한다면)
                         // .requestMatchers("/api/auth/register").permitAll()
