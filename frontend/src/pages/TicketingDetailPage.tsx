@@ -1,11 +1,12 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import SessionCard from '../components/SessionCard';
 import type { SessionStatus } from '../components/SessionCard';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import heartIcon from '../assets/heartIcon.svg';
 import emptyHeartIcon from '../assets/emptyHeart.svg';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { TicketingDetailService, type TicketingDetailResponseRO } from '../services/TicketingDetailService';
 
 const Container = styled.div`
   max-width: 412px;
@@ -196,70 +197,107 @@ const TicketingDetailPage = () => {
   const [activeTab, setActiveTab] = useState<'sessions' | 'details'>('sessions');
   const [isLiked, setIsLiked] = useState(true); // 기본값은 좋아요 상태
   const [activeFilter, setActiveFilter] = useState<'all' | 'selected'>('all');
-  
-  // 샘플 데이터 (실제론 ticketingId로 fetch)
+  const [ticketingData, setTicketingData] = useState<TicketingDetailResponseRO | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // API에서 데이터 가져오기
+  useEffect(() => {
+    const fetchTicketingDetail = async () => {
+      if (!ticketingId) {
+        setError('티켓팅 ID가 없습니다.');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const data = await TicketingDetailService.getTicketingDetail(parseInt(ticketingId));
+        setTicketingData(data);
+      } catch (err) {
+        console.error('Error fetching ticketing detail:', err);
+        setError('티켓팅 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTicketingDetail();
+  }, [ticketingId]);
+
+  const navigate = useNavigate();
+
+  // 로딩 중일 때 표시
+  if (loading) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#8b6852' }}>
+            로딩 중...
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 에러가 있을 때 표시
+  if (error || !ticketingData) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#ff6b6b' }}>
+            {error || '티켓팅 정보를 불러올 수 없습니다.'}
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // API 데이터를 기반으로 표시할 정보 구성
   const show = {
-    title: '[뮤지컬] 등등곡',
-    status: '공연중',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
-    openDate: '7월 28일(월) 오후 4시',
-    openRound: '마지막 티켓팅',
-    openPeriod: '8월 26일(화) ~ 9월 14일(일)',
-    ticketLinks: [
-      { label: '예스24', url: 'https://ticket.yes24.com/' },
-      { label: '인터파크', url: 'https://ticket.interpark.com/' },
-    ],
-    sessions: [
-      {
-        id: 1,
-        time: '2025년 7월 25일 (금) 20:00',
-        cast: '김재범, 정재환, 박상혁, 박선영, 임태현',
-        status: 'liked' as SessionStatus,
-        isSelected: true,
-      },
-      {
-        id: 2,
-        time: '2025년 7월 26일 (토) 15:00',
-        cast: '고상호, 안지환, 김서환, 정서안, 김준식',
-        status: 'owned' as SessionStatus,
-        isSelected: false,
-      },
-      {
-        id: 3,
-        time: '2025년 7월 26일 (토) 19:00',
-        cast: '김재범, 김바다, 김서환, 박주혁, 김준식',
-        status: 'normal' as SessionStatus,
-        isSelected: false,
-      },
-      {
-        id: 4,
-        time: '2025년 7월 27일 (일) 14:00',
-        cast: '안재영, 임준혁, 강찬, 박선영, 임태현',
-        status: 'normal' as SessionStatus,
-        isSelected: false,
-      },
-    ],
+    title: ticketingData.performanceInfo.name,
+    status: ticketingData.performanceInfo.state === 'ONGOING' ? '공연중' : '공연종료',
+    poster: ticketingData.performanceInfo.poster,
+    openDate: new Date(ticketingData.roundInfo.openStart).toLocaleString('ko-KR', {
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+      hour: 'numeric',
+      minute: 'numeric'
+    }),
+    openRound: `${ticketingData.roundInfo.roundNum}차 티켓팅`,
+    openPeriod: `${new Date(ticketingData.roundInfo.openStart).toLocaleDateString('ko-KR')} ~ ${new Date(ticketingData.roundInfo.openEnd).toLocaleDateString('ko-KR')}`,
+         ticketLinks: [],
+    sessions: ticketingData.sessions.map((session, index) => ({
+      id: session.sessionId,
+      time: new Date(session.datetime).toLocaleString('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+        hour: 'numeric',
+        minute: 'numeric'
+      }),
+      cast: session.actorList,
+      status: (index === 0 ? 'liked' : index === 1 ? 'owned' : 'normal') as SessionStatus,
+      isSelected: index === 0,
+    })),
   };
 
   return (
-    <PageContainer>
+    <>
+      <HeaderNavigation onBack={() => navigate(-1)} />
       <Container>
         <TopInfo>
           <Poster src={show.poster} alt={show.title} />
           <InfoCol>
             <Status>{show.status}</Status>
             <ShowTitle>{show.title}</ShowTitle>
-            <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
-            <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
-            <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
-            {show.ticketLinks.map(link => (
-              <TicketLink key={link.url}>
-                <LabelText>{link.label} :</LabelText>
-                <a href={link.url} target="_blank" rel="noopener noreferrer">
-                  <LinkText>{link.url}</LinkText>
-                </a>
-              </TicketLink>
-            ))}
+                         <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
+             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
+             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
             <HeartIcon 
               src={isLiked ? heartIcon : emptyHeartIcon} 
               alt="좋아요" 
@@ -330,13 +368,41 @@ const TicketingDetailPage = () => {
         
         {activeTab === 'details' && (
           <SectionContainer>
-            <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>
-              상세정보 내용이 여기에 표시됩니다.
+            <div style={{ padding: '20px' }}>
+              <div style={{ marginBottom: '20px' }}>
+                <h3 style={{ color: '#8B6852', marginBottom: '10px' }}>상세 정보</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {ticketingData.performanceInfo.infoImages && ticketingData.performanceInfo.infoImages.length > 0 ? (
+                    ticketingData.performanceInfo.infoImages.map((imageUrl, index) => (
+                      <img 
+                        key={index}
+                        src={imageUrl} 
+                        alt={`상세 정보 이미지 ${index + 1}`}
+                        style={{ 
+                          width: '100%', 
+                          height: 'auto', 
+                          borderRadius: '8px',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    ))
+                  ) : (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      color: '#999', 
+                      padding: '40px 20px',
+                      fontSize: '14px'
+                    }}>
+                      상세 정보 이미지가 없습니다.
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </SectionContainer>
         )}
       </Container>
-    </PageContainer>
+    </>
   );
 };
 

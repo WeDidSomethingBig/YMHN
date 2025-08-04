@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { useNavigate } from "react-router-dom";
 import type { SearchApiResponse } from "../services/api";
 
 const CardList = styled.div`
@@ -85,12 +86,20 @@ interface SearchResultCardProps {
 }
 
 const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardProps) => {
+  const navigate = useNavigate();
+
   const handleImageError = (event: React.SyntheticEvent<HTMLImageElement, Event>) => {
     event.currentTarget.style.display = 'none';
     const placeholder = event.currentTarget.nextElementSibling as HTMLElement;
     if (placeholder) {
       placeholder.style.display = 'flex';
     }
+  };
+
+  const handleCardClick = (performance: any) => {
+    // 검색 결과에서 티켓팅 상세 페이지로 이동
+    // 실제로는 performance.id나 다른 식별자를 사용해야 함
+    navigate(`/ticketing/${performance.id}`);
   };
 
   // 로딩 상태
@@ -131,7 +140,11 @@ const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardP
   return (
     <CardList>
       {performanceList.map((performance) => (
-        <Card key={performance.id}>
+        <Card 
+          key={performance.id}
+          onClick={() => handleCardClick(performance)}
+          style={{ cursor: 'pointer' }}
+        >
           <Poster 
             src={performance.poster} 
             alt={performance.name} 
