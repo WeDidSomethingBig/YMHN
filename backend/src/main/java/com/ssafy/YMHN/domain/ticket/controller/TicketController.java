@@ -2,11 +2,11 @@ package com.ssafy.YMHN.domain.ticket.controller;
 
 import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.ticket.dto.TicketDetailResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
 import com.ssafy.YMHN.domain.ticket.service.TicketService;
 import com.ssafy.YMHN.global.common.ApiResponse;
-import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.MemberException;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +42,20 @@ public class TicketController {
 
         Member member = userDetails.getMember();
         List<TicketResponseDto> response = ticketService.getMyTickets(member);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SUCCESS, response));
+    }
+
+    @GetMapping("/owned/{ticketId}")
+    public ResponseEntity<ApiResponse<?>> getTicketDetails(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                           @PathVariable Long ticketId) {
+        if (userDetails == null) {
+            throw new MemberException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Member member = userDetails.getMember();
+        TicketDetailResponseDto response = ticketService.getTicketDetails(ticketId, member);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.SUCCESS, response));

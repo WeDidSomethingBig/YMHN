@@ -3,9 +3,7 @@ package com.ssafy.YMHN.domain.ticket.service;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
-import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
@@ -34,7 +32,7 @@ public class TicketService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member) throws IOException {
+    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -88,5 +86,12 @@ public class TicketService {
         }
 
         return ticketResponseDtoList;
+    }
+
+    public TicketDetailResponseDto getTicketDetails(Long ticketId, Member member) {
+        Ticket ticket = ticketRepository.findByIdAndMember(ticketId, member)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        return TicketDetailResponseDto.of(ticket);
     }
 }
