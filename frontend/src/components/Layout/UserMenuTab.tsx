@@ -57,8 +57,8 @@ const CloseButton = styled.button`
   position: absolute;
   width: 40px;
   height: 40px;
-  right: 16px;
-  top: 24px;
+  right: -5px;
+  top: -5px;
   background: none;
   border: none;
   cursor: pointer;
@@ -133,20 +133,50 @@ const MenuText = styled.div<{ isSelected?: boolean }>`
   color: #8b6852;
 `;
 
+const LoginButton = styled.button`
+  width: 100%;
+  height: 63px;
+  background: #FEECAA;
+  border-bottom: 1px solid #8b6852;
+  border-top: none;
+  border-left: none;
+  border-radius: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-family: "Pretendard", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 24px;
+  color: #8b6852;
+
+  &:hover {
+    background: #F5E6A0;
+  }
+`;
+
 interface UserMenuTabProps {
   isOpen: boolean;
   onClose: () => void;
   userName?: string;
+  isLoggedIn?: boolean;
   onInfoManagementClick?: () => void;
   onFavoriteWorksClick?: () => void;
+  onLoginClick?: () => void;
 }
 
 const UserMenuTab = ({
   isOpen,
   onClose,
   userName = "OOO님",
+  isLoggedIn = false,
   onInfoManagementClick,
   onFavoriteWorksClick,
+  onLoginClick,
 }: UserMenuTabProps) => {
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -202,47 +232,73 @@ const UserMenuTab = ({
     }
   };
 
+  const handleLoginClick = () => {
+    console.log("UserMenuTab: 로그인 클릭됨");
+    onClose(); // 메뉴 먼저 닫기
+
+    // 콜백이 있으면 실행, 없으면 직접 페이지 이동
+    if (onLoginClick) {
+      setTimeout(() => {
+        onLoginClick();
+      }, 100);
+    } else {
+      setTimeout(() => {
+        navigate("/login");
+      }, 100);
+    }
+  };
+
   return (
     <>
       <MenuOverlay onClick={onClose} />
       <MenuContainer>
         <HeaderSection>
-          <UserName>{userName}</UserName>
-          <UserGreeting>오늘도 예매했냥?</UserGreeting>
+          <UserName>{isLoggedIn ? userName : ""}</UserName>
+          <UserGreeting>
+            {isLoggedIn ? "오늘도 예매했냥?" : "로그인하고 예매해보라냥!"}
+          </UserGreeting>
           <CloseButton onClick={onClose} aria-label="닫기">
             <CloseIcon />
           </CloseButton>
         </HeaderSection>
 
-        <MenuItem
-          isSelected={selectedItem === "info"}
-          onClick={handleInfoManagementClick}
-        >
-          <MenuIcon>
-            <img
-              src="/settings.svg"
-              alt="설정"
-              style={{ width: 30, height: 30, objectFit: "contain" }}
-            />
-          </MenuIcon>
-          <MenuText isSelected={selectedItem === "info"}>정보 관리</MenuText>
-        </MenuItem>
+        {isLoggedIn ? (
+          <>
+            <MenuItem
+              isSelected={selectedItem === "info"}
+              onClick={handleInfoManagementClick}
+            >
+              <MenuIcon>
+                <img
+                  src="/settings.svg"
+                  alt="설정"
+                  style={{ width: 30, height: 30, objectFit: "contain" }}
+                />
+              </MenuIcon>
+              <MenuText isSelected={selectedItem === "info"}>정보 관리</MenuText>
+            </MenuItem>
 
-        <MenuItem
-          isSelected={selectedItem === "favorite"}
-          onClick={handleFavoriteWorksClick}
-        >
-          <MenuIcon iconColor="#EC5655">
-            <img
-              src="/heart-menu.svg"
-              alt="관심 작품"
-              style={{ width: 30, height: 30, objectFit: "contain" }}
-            />
-          </MenuIcon>
-          <MenuText isSelected={selectedItem === "favorite"}>
-            관심 작품
-          </MenuText>
-        </MenuItem>
+            <MenuItem
+              isSelected={selectedItem === "favorite"}
+              onClick={handleFavoriteWorksClick}
+            >
+              <MenuIcon iconColor="#EC5655">
+                <img
+                  src="/heart-menu.svg"
+                  alt="관심 작품"
+                  style={{ width: 30, height: 30, objectFit: "contain" }}
+                />
+              </MenuIcon>
+              <MenuText isSelected={selectedItem === "favorite"}>
+                관심 작품
+              </MenuText>
+            </MenuItem>
+          </>
+        ) : (
+          <LoginButton onClick={handleLoginClick}>
+            로그인
+          </LoginButton>
+        )}
       </MenuContainer>
     </>
   );

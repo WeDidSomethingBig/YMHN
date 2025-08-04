@@ -1,6 +1,10 @@
 import { useState, useRef } from 'react';
 import styled from 'styled-components';
+import { useNavigate } from 'react-router-dom';
 import { theme } from '../styles/GlobalStyles';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import EyeIcon from '/Eye.svg';
+import EyeOffIcon from '/Eye_off.svg';
 
 const SignupContainer = styled.div`
   width: 100%;
@@ -10,10 +14,20 @@ const SignupContainer = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 20px;
+  padding: 15px;
   box-sizing: border-box;
   overflow-y: auto;
-  padding-top: 40px;
+`;
+
+const ContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  width: 100%;
+  max-width: 400px;
+  padding: 2rem 0;
 `;
 
 
@@ -23,7 +37,6 @@ const Logo = styled.div`
   height: 210px;
   background: url('/SignupLogo.svg') no-repeat center;
   background-size: contain;
-  margin-bottom: 8px;
   
   @media (max-width: 360px) {
     width: 110px;
@@ -42,7 +55,6 @@ const FormContainer = styled.div`
 const InputGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
 `;
 
 const InputLabel = styled.label`
@@ -81,12 +93,11 @@ const PasswordInput = styled(StyledInput)`
   padding-right: 50px;
 `;
 
-const EyeIcon = styled.button`
+const EyeIconButton = styled.button`
   position: absolute;
-  right: 16px;
+  right: 0px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
   height: 24px;
   background: none;
   border: none;
@@ -96,6 +107,16 @@ const EyeIcon = styled.button`
   justify-content: center;
   color: #4B4B4B;
   font-size: 16px;
+  
+  img {
+    width: 20px;
+    height: 20px;
+    opacity: 0.7;
+  }
+  
+  &:hover img {
+    opacity: 1;
+  }
 `;
 
 const EmailCheckButton = styled.button`
@@ -166,6 +187,7 @@ const SignupButton = styled.button`
 `;
 
 const SignupPage = () => {
+  const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -328,111 +350,118 @@ const SignupPage = () => {
     }, 300);
   };
 
+  const handleUserClick = () => {
+    navigate('/profile');
+  };
+
   return (
     <SignupContainer>
-      <Logo />
-      <FormContainer>
-        <InputGroup>
-          <InputLabel>이름</InputLabel>
-          <InputWrapper>
-            <StyledInput
-              ref={nameRef}
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onFocus={() => {
-                handleNameFocus();
-                scrollToInput(nameRef);
-              }}
-            />
-          </InputWrapper>
-          {errors.name && <MessageText type="error">{errors.name}</MessageText>}
-        </InputGroup>
+      <HeaderNavigation showBackButton={false} showUserButton={false} />
+      <ContentContainer>
+        <Logo />
+        <FormContainer>
+          <InputGroup>
+            <InputLabel>이름</InputLabel>
+            <InputWrapper>
+              <StyledInput
+                ref={nameRef}
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onFocus={() => {
+                  handleNameFocus();
+                  scrollToInput(nameRef);
+                }}
+              />
+            </InputWrapper>
+            {errors.name && <MessageText type="error">{errors.name}</MessageText>}
+          </InputGroup>
 
-        <InputGroup>
-          <InputLabel>이메일</InputLabel>
-          <EmailInputWrapper>
-            <EmailInput
-              ref={emailRef}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onFocus={() => {
-                handleEmailFocus();
-                scrollToInput(emailRef);
-              }}
-            />
-            <EmailCheckButton onClick={handleEmailCheck}>
-              중복검사
-            </EmailCheckButton>
-          </EmailInputWrapper>
-          {emailChecked && emailAvailable && (
-            <MessageText type="success">사용가능한 이메일 입니다.</MessageText>
-          )}
-          {errors.email && <MessageText type="error">{errors.email}</MessageText>}
-        </InputGroup>
+          <InputGroup>
+            <InputLabel>이메일</InputLabel>
+            <EmailInputWrapper>
+              <EmailInput
+                ref={emailRef}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => {
+                  handleEmailFocus();
+                  scrollToInput(emailRef);
+                }}
+              />
+              <EmailCheckButton onClick={handleEmailCheck}>
+                중복검사
+              </EmailCheckButton>
+            </EmailInputWrapper>
+            {emailChecked && emailAvailable && (
+              <MessageText type="success">사용가능한 이메일 입니다.</MessageText>
+            )}
+            {errors.email && <MessageText type="error">{errors.email}</MessageText>}
+          </InputGroup>
 
-        <InputGroup>
-          <InputLabel>휴대번호</InputLabel>
-          <InputWrapper>
-            <StyledInput
-              ref={phoneRef}
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              onFocus={() => {
-                handlePhoneFocus();
-                scrollToInput(phoneRef);
-              }}
-            />
-          </InputWrapper>
-          {errors.phone && <MessageText type="error">{errors.phone}</MessageText>}
-        </InputGroup>
+          <InputGroup>
+            <InputLabel>휴대번호</InputLabel>
+            <InputWrapper>
+              <StyledInput
+                ref={phoneRef}
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                onFocus={() => {
+                  handlePhoneFocus();
+                  scrollToInput(phoneRef);
+                }}
+              />
+            </InputWrapper>
+            {errors.phone && <MessageText type="error">{errors.phone}</MessageText>}
+          </InputGroup>
 
-        <InputGroup>
-          <InputLabel>비밀번호</InputLabel>
-          <InputWrapper>
-            <PasswordInput
-              ref={passwordRef}
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onFocus={() => {
-                handlePasswordFocus();
-                scrollToInput(passwordRef);
-              }}
-            />
-            <EyeIcon onClick={() => setShowPassword(!showPassword)}>
-              {showPassword ? '👁️' : '👁️‍🗨️'}
-            </EyeIcon>
-          </InputWrapper>
-          {errors.password && <MessageText type="error">{errors.password}</MessageText>}
-        </InputGroup>
+          <InputGroup>
+            <InputLabel>비밀번호</InputLabel>
+            <InputWrapper>
+              <PasswordInput
+                ref={passwordRef}
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => {
+                  handlePasswordFocus();
+                  scrollToInput(passwordRef);
+                }}
+              />
+              <EyeIconButton onClick={() => setShowPassword(!showPassword)}>
+                <img src={showPassword ? EyeIcon : EyeOffIcon} alt="비밀번호 표시/숨김" />
+              </EyeIconButton>
+            </InputWrapper>
+            {errors.password && <MessageText type="error">{errors.password}</MessageText>}
+          </InputGroup>
 
-        <InputGroup>
-          <InputLabel>비밀번호 확인</InputLabel>
-          <InputWrapper>
-            <PasswordInput
-              ref={confirmPasswordRef}
-              type={showConfirmPassword ? 'text' : 'password'}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              onFocus={() => {
-                handleConfirmPasswordFocus();
-                scrollToInput(confirmPasswordRef);
-              }}
-            />
-            <EyeIcon onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
-              {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
-            </EyeIcon>
-          </InputWrapper>
-          {errors.confirmPassword && <MessageText type="error">{errors.confirmPassword}</MessageText>}
-        </InputGroup>
+          <InputGroup>
+            <InputLabel>비밀번호 확인</InputLabel>
+            <InputWrapper>
+              <PasswordInput
+                ref={confirmPasswordRef}
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                onFocus={() => {
+                  handleConfirmPasswordFocus();
+                  scrollToInput(confirmPasswordRef);
+                }}
+              />
+              <EyeIconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                <img src={showConfirmPassword ? EyeIcon : EyeOffIcon} alt="비밀번호 확인 표시/숨김" />
+              </EyeIconButton>
+            </InputWrapper>
+            {errors.confirmPassword && <MessageText type="error">{errors.confirmPassword}</MessageText>}
+          </InputGroup>
 
-        <SignupButton onClick={handleSignup}>
-          SIGN UP
-        </SignupButton>
-      </FormContainer>
+          <SignupButton onClick={handleSignup}>
+            SIGN UP
+          </SignupButton>
+        </FormContainer>
+      </ContentContainer>
     </SignupContainer>
   );
 };
