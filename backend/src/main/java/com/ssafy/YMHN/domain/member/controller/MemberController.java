@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.member.controller;
 
+import com.ssafy.YMHN.domain.member.dto.EmailDuplicationResponseDto;
 import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
 import com.ssafy.YMHN.domain.member.service.MemberService;
 import com.ssafy.YMHN.global.common.ApiResponse;
@@ -7,10 +8,7 @@ import com.ssafy.YMHN.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/members")
@@ -24,5 +22,13 @@ public class MemberController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(ErrorCode.CREATED));
+    }
+
+    @GetMapping("/duplication")
+    private ResponseEntity<ApiResponse<EmailDuplicationResponseDto>> getDuplication(@PathVariable ("email")  String email) {
+        EmailDuplicationResponseDto response = memberService.isDuplication(email);
+        return  ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.EMAIL_AVAILABLE, response));
     }
 }

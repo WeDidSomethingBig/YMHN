@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.member.service;
 
+import com.ssafy.YMHN.domain.member.dto.EmailDuplicationResponseDto;
 import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.member.repository.MemberRepository;
@@ -36,5 +37,13 @@ public class MemberService {
     // 8글자 이상인지만 확인합니다.
     private boolean isValid(@NonNull String password) {
         return password.matches("^.{8,}$");
+    }
+
+    // 이메일 중복 검사
+    public EmailDuplicationResponseDto isDuplication(String email) {
+        if(memberRepository.existsByEmail(email)) {
+            throw new MemberException(ErrorCode.DUPLICATE_EMAIL);
+        }
+        return new EmailDuplicationResponseDto(false);
     }
 }
