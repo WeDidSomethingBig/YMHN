@@ -11,4 +11,5 @@ public class SessionDto {
     private Long sessionId;
     private LocalDateTime datetime;
     private Long performanceId;
+    private String actorList;
 } 
