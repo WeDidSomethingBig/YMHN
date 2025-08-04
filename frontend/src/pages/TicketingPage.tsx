@@ -249,14 +249,6 @@ const TicketingPage = () => {
   const [monthData, setMonthData] = useState(() =>
     generateMonthData(todayYear, todayMonth)
   );
-  const [viewMode, setViewMode] = useState<"month" | "week">("month");
-  const [currentWeekStart, setCurrentWeekStart] = useState(() => {
-    const today = new Date();
-    const dayOfWeek = today.getDay();
-    const weekStart = new Date(today);
-    weekStart.setDate(today.getDate() - dayOfWeek);
-    return weekStart;
-  });
 
   const weekDays = [
     { day: "일", color: "#FF2E3F" },
@@ -274,46 +266,32 @@ const TicketingPage = () => {
     fetchScheduleData(currentYear, currentMonth, date);
   };
 
-  const handlePrevious = () => {
-    if (viewMode === "month") {
-      let newMonth = currentMonth - 1;
-      let newYear = currentYear;
+  const handlePreviousMonth = () => {
+    let newMonth = currentMonth - 1;
+    let newYear = currentYear;
 
-      if (newMonth === 0) {
-        newMonth = 12;
-        newYear = currentYear - 1;
-      }
-
-      setCurrentMonth(newMonth);
-      setCurrentYear(newYear);
-      setMonthData(generateMonthData(newYear, newMonth));
-    } else {
-      // 주별 뷰에서 이전 주로 이동
-      const newWeekStart = new Date(currentWeekStart);
-      newWeekStart.setDate(currentWeekStart.getDate() - 7);
-      setCurrentWeekStart(newWeekStart);
+    if (newMonth === 0) {
+      newMonth = 12;
+      newYear = currentYear - 1;
     }
+
+    setCurrentMonth(newMonth);
+    setCurrentYear(newYear);
+    setMonthData(generateMonthData(newYear, newMonth));
   };
 
-  const handleNext = () => {
-    if (viewMode === "month") {
-      let newMonth = currentMonth + 1;
-      let newYear = currentYear;
+  const handleNextMonth = () => {
+    let newMonth = currentMonth + 1;
+    let newYear = currentYear;
 
-      if (newMonth === 13) {
-        newMonth = 1;
-        newYear = currentYear + 1;
-      }
-
-      setCurrentMonth(newMonth);
-      setCurrentYear(newYear);
-      setMonthData(generateMonthData(newYear, newMonth));
-    } else {
-      // 주별 뷰에서 다음 주로 이동
-      const newWeekStart = new Date(currentWeekStart);
-      newWeekStart.setDate(currentWeekStart.getDate() + 7);
-      setCurrentWeekStart(newWeekStart);
+    if (newMonth === 13) {
+      newMonth = 1;
+      newYear = currentYear + 1;
     }
+
+    setCurrentMonth(newMonth);
+    setCurrentYear(newYear);
+    setMonthData(generateMonthData(newYear, newMonth));
   };
 
   const handleScheduleItemClick = (schedule: any) => {
@@ -323,7 +301,28 @@ const TicketingPage = () => {
   const handleHeartClick = async (schedule: any, e: React.MouseEvent) => {
     e.stopPropagation(); // 부모 요소의 클릭 이벤트 방지
 
-    // TODO 선호 공연 이벤트
+    try {
+      // TODO 선호 공연 이벤트
+      // const response = await fetch("/performance/preference", {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify({
+      //     performanceId: schedule.id
+      //   }),
+      // });
+      // if (response.ok) {
+      //   // 성공적으로 좋아요 상태가 변경되면 스케줄 목록 업데이트
+      //   setSchedules((prevSchedules) =>
+      //     prevSchedules.map((s) =>
+      //       s.id === schedule.id ? { ...s, isLiked: !s.isLiked } : s
+      //     )
+      //   );
+      // }
+    } catch (error) {
+      console.error("Error toggling like:", error);
+    }
   };
 
   // TODO API에서 스케줄 데이터를 가져오는 함수
@@ -334,7 +333,14 @@ const TicketingPage = () => {
   ) => {
     setLoading(true);
     try {
-      //TODO API 연동
+      //TODO
+      // const response = await fetch(
+      //   `/calendar/ticketing?type=date&year=${year}&month=${month}&day=${day}`
+      // );
+      // if (!response.ok) {
+      //   throw new Error("Failed to fetch schedule data");
+      // }
+      // const data = await response.json();
       console.log("fetchScheduleData", year, month, day);
       const data = sampleSchedules;
       setSchedules(data);
@@ -374,22 +380,12 @@ const TicketingPage = () => {
         <IconButton
           src="/Vector 3.svg"
           alt="Previous"
-          onClick={handlePrevious}
+          onClick={handlePreviousMonth}
         />
         <MonthTitle>
-          {viewMode === "month"
-            ? `${currentYear}년 ${currentMonth}월`
-            : `${currentWeekStart.getFullYear()}년 ${
-                currentWeekStart.getMonth() + 1
-              }월 ${currentWeekStart.getDate()}일 ~ ${
-                new Date(
-                  currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000
-                ).getMonth() + 1
-              }월 ${new Date(
-                currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000
-              ).getDate()}일`}
+          {currentYear}년 {currentMonth}월
         </MonthTitle>
-        <IconButton src="/Vector 2.svg" alt="Next" onClick={handleNext} />
+        <IconButton src="/Vector 2.svg" alt="Next" onClick={handleNextMonth} />
       </MonthNav>
 
       {/* Calendar View */}
