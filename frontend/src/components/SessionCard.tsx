@@ -67,13 +67,13 @@ const SessionCard: React.FC<SessionCardProps> = ({ time, cast, status, isSelecte
   const getIcon = () => {
     switch (status) {
       case 'liked':
-        return 'likeImg';
+        return '/likeImg.svg';
       case 'owned':
-        return ownedTicket;
+        return '/ownedTicket.svg';
       case 'normal':
-        return unownedTicket;
+        return '/unownedTicket.svg';
       default:
-        return unownedTicket;
+        return '/unownedTicket.svg';
     }
   };
 

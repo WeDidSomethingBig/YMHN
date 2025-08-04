@@ -1,6 +1,5 @@
 import styled from "styled-components";
 import { useState } from "react";
-import PageContainer from "../components/Layout/PageContainer";
 import SearchBar from "../components/SearchBar";
 import Calendar from "../components/Calendar";
 import TicketingEventList from "../components/TicketingEventList";
