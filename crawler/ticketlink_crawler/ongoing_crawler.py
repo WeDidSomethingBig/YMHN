@@ -1,11 +1,13 @@
-import re
+import re, uuid
 from datetime import datetime, timedelta
 from dataclasses import field, dataclass
+from io import BytesIO
+
 import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-from utils.minio import MinioClient
+from utils.minio_util import MinioClient
 
 
 @dataclass
@@ -83,7 +85,17 @@ class TicketlinkOngoingCrawler():
                 if src:
                     info_images.append(src)
 
+            target = page.locator('.contentTitle.false', has_text="공연상세 / 캐스팅일정")
+            sibling = target.locator('xpath=following-sibling::*[1]')
+            img_tags = sibling.locator('p > strong > img')
+            count = img_tags.count()
 
+            cast_images = ""
+            for i in range(count - 1, -1, -1):
+                src = img_tags.nth(i).get_attribute('src')
+                if src and src.startswith('//') and self.is_casting_image("https:" + src):
+                    cast_images = src
+                    break
 
             performance_info = PerformanceInfo(
                 title=title,
@@ -93,8 +105,18 @@ class TicketlinkOngoingCrawler():
                 info_images=info_images,
                 castings=[],
             )
-            print(performance_info)
+
             browser.close()
+
+    def is_casting_image(self, src: str):
+        object_name = f"{uuid.uuid4()}.jpg"
+        print(src)
+        print(object_name)
+        response = requests.get(src, stream=True)
+        if response.status_code == 200:
+            image_data = BytesIO(response.content)
+            self.minio_client.upload_file("ymhn", object_name, image_data)
+        return True
 
     def run(self):
         soup = self.fetch_ranking_page()
