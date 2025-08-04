@@ -146,7 +146,6 @@ const LoginButton = styled.button`
   width: 100%;
   height: 48px;
   background: #FEECAA;
-  border-radius: ${theme.borderRadius.lg};
   border: none;
   cursor: pointer;
   display: flex;

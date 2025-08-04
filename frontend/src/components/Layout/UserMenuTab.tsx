@@ -137,9 +137,10 @@ const LoginButton = styled.button`
   width: 100%;
   height: 63px;
   background: #FEECAA;
-  border: 1px solid #8b6852;
+  border-bottom: 1px solid #8b6852;
   border-top: none;
   border-left: none;
+  border-radius: 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
