@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.ticketing.service;
 
+import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
@@ -122,10 +123,16 @@ public class TicketingService {
     }
     
     private SessionDto convertToSessionDto(Session session) {
+        // 배우 이름 목록을 쉼표로 구분된 문자열로 변환
+        String actorList = session.getCasts().stream()
+                .map(Cast::getActor)
+                .collect(Collectors.joining(", "));
+        
         return SessionDto.builder()
                 .sessionId(session.getId())
                 .datetime(session.getDatetime())
                 .performanceId(session.getPerformance().getId())
+                .actorList(actorList)
                 .build();
     }
 } 
