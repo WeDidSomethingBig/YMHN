@@ -7,8 +7,7 @@ class Settings(BaseSettings):
     MINIO_SECURE: bool = False
     UPSTAGE_API_KEY: str
     BASE_URL: str
-    RECEIPT_BUCKET_NAME: str
-    CASTING_BUCKET_NAME: str
+    BUCKET_NAME: str
 
     class Config:
         env_file = ".env"

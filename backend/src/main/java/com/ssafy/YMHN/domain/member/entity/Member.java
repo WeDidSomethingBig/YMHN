@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.member.entity;
 
+import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -25,4 +26,13 @@ public class Member extends BaseEntity {
 
     @Column(nullable = false)
     private String phone;
+
+    public static Member of(MemberRequestDto memberRequestDto) {
+        return Member.builder()
+                .email(memberRequestDto.getEmail())
+                .password(memberRequestDto.getPassword())
+                .name(memberRequestDto.getName())
+                .phone(memberRequestDto.getNumber())
+                .build();
+    }
 }
