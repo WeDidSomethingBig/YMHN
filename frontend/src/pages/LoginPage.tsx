@@ -5,6 +5,8 @@ import { theme } from '../styles/GlobalStyles';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import EyeIcon from '/Eye.svg';
 import EyeOffIcon from '/Eye_off.svg';
+import { loginApi } from '../services/loginApi';
+import { useAuth } from '../contexts/AuthContext';
 
 const LoginContainer = styled.div`
   width: 100%;
@@ -201,6 +203,7 @@ const SignupHighlight = styled.span`
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState('example@example.com');
   const [password, setPassword] = useState('example1234');
   const [showPassword, setShowPassword] = useState(false);
@@ -208,20 +211,46 @@ const LoginPage = () => {
   const [passwordCleared, setPasswordCleared] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     // 로그인 에러 초기화
     setLoginError('');
     
     // 기본 유효성 검사
     if (!email.trim() || !password.trim()) {
-      setLoginError('회원정보가 일치하지 않습니다.');
+      setLoginError('이메일과 비밀번호를 입력해주세요.');
       return;
     }
     
-    // 실제 로그인 로직 구현 (API 호출)
-    // 임시로 로그인 실패로 설정 (실제로는 API 응답에 따라 결정)
-    setLoginError('회원정보가 일치하지 않습니다.');
-    console.log('Login attempt:', { email, password });
+    // 로그인 API 호출
+    try {
+      const loginData = {
+        email: email.trim(),
+        password: password
+      };
+
+      console.log('📝 로그인 데이터 준비 완료:', loginData);
+      const response = await loginApi(loginData);
+      
+      if (response.status === '201 CREATED') {
+        console.log('🎉 로그인 성공! 홈페이지로 이동합니다.');
+        // AuthContext 업데이트
+        await login(email.trim(), password);
+        // 로그인 성공 시 홈페이지로 이동
+        navigate('/');
+      } else {
+        console.error('⚠️ 로그인 실패:', response);
+        setLoginError('로그인에 실패했습니다.');
+      }
+    } catch (error: any) {
+      console.error('💥 로그인 중 에러 발생:', error);
+      
+      // 서버에서 받은 에러 메시지 처리
+      if (error.data && error.data.message) {
+        setLoginError(error.data.message);
+      } else {
+        setLoginError('로그인 중 오류가 발생했습니다.');
+      }
+    }
   };
 
   const handleForgotPassword = () => {
