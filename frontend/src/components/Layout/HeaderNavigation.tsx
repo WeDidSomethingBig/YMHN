@@ -19,7 +19,7 @@ const HeaderContainer = styled.header`
   position: relative;
   z-index: 10;
   border-bottom: 0;
-  padding: 0 18px;
+  padding: 0 8px;
   box-sizing: border-box;
 `;
 const Side = styled.div`
@@ -40,6 +40,16 @@ const BackButton = styled.button`
   cursor: pointer;
   font-size: 2rem;
   color: #B89675;
+  
+  &:focus {
+    outline: none;
+    border: none;
+  }
+  
+  &:active {
+    outline: none;
+    border: none;
+  }
 `;
 const Logo = styled.div`
   display: flex;
