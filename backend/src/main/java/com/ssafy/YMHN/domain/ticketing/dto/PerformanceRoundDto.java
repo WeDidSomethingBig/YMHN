@@ -21,4 +21,7 @@ public class PerformanceRoundDto {
     private String place;
     private LocalDateTime startDatetime;
     private LocalDateTime endDatetime;
+    
+    // 선호 여부
+    private Boolean isPreferred;
 } 
