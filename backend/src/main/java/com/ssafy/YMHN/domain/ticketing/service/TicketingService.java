@@ -4,6 +4,7 @@ import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
 import com.ssafy.YMHN.domain.ticketing.dto.*;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
@@ -23,15 +24,16 @@ public class TicketingService {
     
     private final TicketingRepository ticketingRepository;
     private final SessionRepository sessionRepository;
+    private final PreferredPerformanceRepository preferredPerformanceRepository;
     
-    public TicketingSearchResponseDto findByDate(int year, int month, int day) {
+    public TicketingSearchResponseDto findByDate(int year, int month, int day, Long memberId) {
         LocalDate searchDate = LocalDate.of(year, month, day);
         LocalDateTime searchDateTime = searchDate.atStartOfDay();
         
         List<Round> rounds = ticketingRepository.findByTicketingDate(searchDateTime);
         
         List<PerformanceRoundDto> performanceList = rounds.stream()
-                .map(this::convertToPerformanceRoundDto)
+                .map(round -> convertToPerformanceRoundDto(round, memberId))
                 .collect(Collectors.toList());
         
         return TicketingSearchResponseDto.builder()
@@ -39,11 +41,11 @@ public class TicketingService {
                 .build();
     }
     
-    public TicketingSearchResponseDto findByName(String name) {
+    public TicketingSearchResponseDto findByName(String name, Long memberId) {
         List<Round> rounds = ticketingRepository.findByPerformanceNameContaining(name);
         
         List<PerformanceRoundDto> performanceList = rounds.stream()
-                .map(this::convertToPerformanceRoundDto)
+                .map(round -> convertToPerformanceRoundDto(round, memberId))
                 .collect(Collectors.toList());
         
         return TicketingSearchResponseDto.builder()
@@ -51,8 +53,14 @@ public class TicketingService {
                 .build();
     }
     
-    private PerformanceRoundDto convertToPerformanceRoundDto(Round round) {
+    private PerformanceRoundDto convertToPerformanceRoundDto(Round round, Long memberId) {
         Performance performance = round.getPerformance();
+        
+        // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
+        Boolean isPreferred = false;
+        if (memberId != null) {
+            isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
+        }
         
         return PerformanceRoundDto.builder()
                 .roundId(round.getId())
@@ -65,6 +73,7 @@ public class TicketingService {
                 .place(performance.getPlace())
                 .startDatetime(performance.getStartDatetime())
                 .endDatetime(performance.getEndDatetime())
+                .isPreferred(isPreferred)
                 .build();
     }
     
