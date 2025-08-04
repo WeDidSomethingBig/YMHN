@@ -5,6 +5,7 @@ import { theme } from '../styles/GlobalStyles';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import EyeIcon from '/Eye.svg';
 import EyeOffIcon from '/Eye_off.svg';
+import { signupApi, checkEmailDuplication } from '../services/signupApi';
 
 const SignupContainer = styled.div`
   width: 100%;
@@ -211,6 +212,7 @@ const SignupPage = () => {
   
   const [emailChecked, setEmailChecked] = useState(false);
   const [emailAvailable, setEmailAvailable] = useState(false);
+  const [emailCheckMessage, setEmailCheckMessage] = useState('');
   
   const [errors, setErrors] = useState({
     name: '',
@@ -220,7 +222,7 @@ const SignupPage = () => {
     confirmPassword: ''
   });
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
     // 에러 초기화
     const newErrors = {
       name: '',
@@ -270,11 +272,44 @@ const SignupPage = () => {
       return;
     }
 
-    // 모든 검사 통과 시 회원가입 로직 실행
-    console.log('Signup attempt:', { name, email, phone, password, confirmPassword });
+    // 모든 검사 통과 시 회원가입 API 호출
+    try {
+      const signupData = {
+        name: name.trim(),
+        email: email.trim(),
+        number: phone.trim(),
+        password: password
+      };
+
+      console.log('📝 회원가입 데이터 준비 완료:', signupData);
+      const response = await signupApi(signupData);
+      
+      if (response.status === 'SUCCESS' && response.result === 'CREATED') {
+        console.log('🎉 회원가입 성공! 로그인 페이지로 이동합니다.');
+        // 회원가입 성공 시 로그인 페이지로 이동
+        navigate('/login');
+      } else {
+        console.error('⚠️ 회원가입 실패:', response);
+        // 에러 메시지 표시 (필요에 따라 추가)
+      }
+    } catch (error: any) {
+      console.error('💥 회원가입 중 에러 발생:', error);
+      
+      // 서버에서 받은 에러 메시지 처리
+      if (error.status === 409 && error.data) {
+        // 이메일 중복 에러인 경우
+        setEmailChecked(true);
+        setEmailAvailable(false);
+        setEmailCheckMessage(error.data.message);
+        setErrors(prev => ({ ...prev, email: error.data.message }));
+      } else {
+        // 기타 에러
+        console.error('회원가입 중 오류가 발생했습니다.');
+      }
+    }
   };
 
-  const handleEmailCheck = () => {
+  const handleEmailCheck = async () => {
     // 이메일 형식 검사
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim()) {
@@ -287,12 +322,35 @@ const SignupPage = () => {
       return;
     }
 
-    // 이메일 중복 검사 로직 (실제로는 API 호출)
-    setEmailChecked(true);
-    // 임시로 사용 가능한 이메일로 설정 (실제로는 API 응답에 따라 결정)
-    setEmailAvailable(true);
-    setErrors(prev => ({ ...prev, email: '' }));
-    console.log('Email check for:', email);
+    // 이메일 중복 검사 API 호출
+    try {
+      const response = await checkEmailDuplication(email.trim());
+      
+      setEmailChecked(true);
+      
+      if (response.status === '200 OK') {
+        // 사용 가능한 이메일
+        setEmailAvailable(true);
+        setEmailCheckMessage(response.message);
+        setErrors(prev => ({ ...prev, email: '' }));
+      } else if (response.status === '409 CONFLICT') {
+        // 이미 존재하는 이메일
+        setEmailAvailable(false);
+        setEmailCheckMessage(response.message);
+        setErrors(prev => ({ ...prev, email: response.message }));
+      } else {
+        // 기타 에러
+        setEmailAvailable(false);
+        setEmailCheckMessage('이메일 중복 검사 중 오류가 발생했습니다.');
+        setErrors(prev => ({ ...prev, email: '이메일 중복 검사 중 오류가 발생했습니다.' }));
+      }
+    } catch (error) {
+      console.error('이메일 중복 검사 에러:', error);
+      setEmailChecked(true);
+      setEmailAvailable(false);
+      setEmailCheckMessage('이메일 중복 검사 중 오류가 발생했습니다.');
+      setErrors(prev => ({ ...prev, email: '이메일 중복 검사 중 오류가 발생했습니다.' }));
+    }
   };
 
   const handleNameFocus = () => {
@@ -311,6 +369,16 @@ const SignupPage = () => {
     }
     // 에러 초기화
     setErrors(prev => ({ ...prev, email: '' }));
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+    // 이메일이 변경되면 중복 검사 상태 초기화
+    if (emailChecked) {
+      setEmailChecked(false);
+      setEmailAvailable(false);
+      setEmailCheckMessage('');
+    }
   };
 
   const handlePhoneFocus = () => {
@@ -384,7 +452,7 @@ const SignupPage = () => {
                 ref={emailRef}
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={handleEmailChange}
                 onFocus={() => {
                   handleEmailFocus();
                   scrollToInput(emailRef);
@@ -394,10 +462,12 @@ const SignupPage = () => {
                 중복검사
               </EmailCheckButton>
             </EmailInputWrapper>
-            {emailChecked && emailAvailable && (
-              <MessageText type="success">사용가능한 이메일 입니다.</MessageText>
+            {emailChecked && emailCheckMessage && (
+              <MessageText type={emailAvailable ? 'success' : 'error'}>
+                {emailCheckMessage}
+              </MessageText>
             )}
-            {errors.email && <MessageText type="error">{errors.email}</MessageText>}
+            {!emailChecked && errors.email && <MessageText type="error">{errors.email}</MessageText>}
           </InputGroup>
 
           <InputGroup>
