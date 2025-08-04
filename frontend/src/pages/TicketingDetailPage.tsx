@@ -1,8 +1,8 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import SessionCard from '../components/SessionCard';
 import type { SessionStatus } from '../components/SessionCard';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import heartIcon from '../assets/heartIcon.svg';
 import emptyHeartIcon from '../assets/emptyHeart.svg';
 import { useState, useEffect } from 'react';
@@ -225,29 +225,33 @@ const TicketingDetailPage = () => {
     fetchTicketingDetail();
   }, [ticketingId]);
 
+  const navigate = useNavigate();
+
   // 로딩 중일 때 표시
   if (loading) {
     return (
-      <PageContainer>
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
         <Container>
           <div style={{ padding: '20px', textAlign: 'center', color: '#8b6852' }}>
             로딩 중...
           </div>
         </Container>
-      </PageContainer>
+      </>
     );
   }
 
   // 에러가 있을 때 표시
   if (error || !ticketingData) {
     return (
-      <PageContainer>
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
         <Container>
           <div style={{ padding: '20px', textAlign: 'center', color: '#ff6b6b' }}>
             {error || '티켓팅 정보를 불러올 수 없습니다.'}
           </div>
         </Container>
-      </PageContainer>
+      </>
     );
   }
 
@@ -283,7 +287,8 @@ const TicketingDetailPage = () => {
   };
 
   return (
-    <PageContainer>
+    <>
+      <HeaderNavigation onBack={() => navigate(-1)} />
       <Container>
         <TopInfo>
           <Poster src={show.poster} alt={show.title} />
@@ -397,7 +402,7 @@ const TicketingDetailPage = () => {
           </SectionContainer>
         )}
       </Container>
-    </PageContainer>
+    </>
   );
 };
 
