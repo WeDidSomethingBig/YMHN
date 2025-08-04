@@ -14,8 +14,8 @@ client = OpenAI(
 )
 
 
-async def process_ocr(object_name: str, bucket_name: str, json_schema: dict):
-    presigned_url = get_presigned_url(bucket_name, object_name)
+async def process_ocr(object_name: str, json_schema: dict):
+    presigned_url = get_presigned_url(settings.BUCKET_NAME, object_name)
     base64_encoded = encode_image_from_url_to_base64(presigned_url)
 
     extraction_response = client.chat.completions.create(

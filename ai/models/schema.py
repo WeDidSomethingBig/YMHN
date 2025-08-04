@@ -26,7 +26,11 @@ receipt_schema = {
             },
             "datetime": {
                 "type": "string",
-                "description": "Date and time of the performance in the format YYYY.MM.DD HH:mm. Ex: '2025.08.12 19:00'"
+                "description": "Date and time of the performance in the format YYYY-MM-DD'T'HH:mm:ss. Ex: '2025.08.12T19:00:00'"
+            },
+            "phone_tail": {
+                "type": "string",
+                "description": "The last four digits of the phone number used for reservation, typically for verification. Ex: '1234'"
             }
         },
         "required": ["title", "seat", "code", "name", "datetime"]

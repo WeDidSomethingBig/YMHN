@@ -142,6 +142,32 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 티켓 기능 관련 에러 처리
+     */
+    @ExceptionHandler(TicketException.class)
+    protected ResponseEntity<ApiResponse<Object>> handleTicketException(TicketException e) {
+        log.error("Ticket Exception: {}", e.getMessage());
+
+        ErrorCode errorCode = e.getErrorCode();
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
+    }
+
+    /**
+     * 티켓 기능 관련 에러 처리
+     */
+    @ExceptionHandler(TicketException.class)
+    protected ResponseEntity<ApiResponse<Object>> handleTicketException(TicketException e) {
+        log.error("Ticket Exception: {}", e.getMessage());
+
+        ErrorCode errorCode = e.getErrorCode();
+        ApiResponse<Object> response = ApiResponse.error(errorCode);
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
+    }
+
+    /**
      * 그 외 모든 예외 처리
      */
     @ExceptionHandler(Exception.class)
