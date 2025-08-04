@@ -6,7 +6,6 @@ import SearchIcon from './SearchIcon';
 
 const SearchContainer = styled.div`
   width: 100%;
-  padding: 1rem;
   background: #FFFFFF;
   box-sizing: border-box;
 `;

@@ -1,13 +1,10 @@
 import styled from "styled-components";
 import { useState, useEffect } from "react";
 import SearchBar from "../components/SearchBar";
-import Calendar from "../components/Calendar";
-import TicketingEventList from "../components/TicketingEventList";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
-import { useSwipeable } from "react-swipeable";
 import { TicketingService } from "../services/TicketingService";
-import type { TicketingPerformance } from "../services/TicketingService";
+import type { TicketingPerformanceRO } from "../services/TicketingService";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -104,6 +101,7 @@ const MonthDayCell = styled.div<{
 const ScheduleSection = styled.div`
   background: #fffcf5;
   flex: 1;
+  margin-bottom: 40px;
 `;
 
 const ScheduleHeader = styled.div`
@@ -178,7 +176,7 @@ const HeartIcon = styled.img`
 `;
 
 // 빈 배열로 초기화 (API에서 데이터를 가져올 예정)
-const initialSchedules: TicketingPerformance[] = [];
+const initialSchedules: TicketingPerformanceRO[] = [];
 
 // 동적으로 월 데이터를 생성하는 함수
 const generateMonthData = (year: number, month: number) => {
@@ -228,7 +226,7 @@ const TicketingPage = () => {
   );
   const [currentMonth, setCurrentMonth] = useState(todayMonth);
   const [currentYear, setCurrentYear] = useState(todayYear);
-  const [schedules, setSchedules] = useState<TicketingPerformance[]>(initialSchedules);
+  const [schedules, setSchedules] = useState<TicketingPerformanceRO[]>(initialSchedules);
   const [loading, setLoading] = useState(false);
   const [monthData, setMonthData] = useState(() =>
     generateMonthData(todayYear, todayMonth)
@@ -278,11 +276,11 @@ const TicketingPage = () => {
     setMonthData(generateMonthData(newYear, newMonth));
   };
 
-  const handleScheduleItemClick = (schedule: TicketingPerformance) => {
+  const handleScheduleItemClick = (schedule: TicketingPerformanceRO) => {
     navigate("/ticketing/" + schedule.roundId);
   };
 
-  const handleHeartClick = async (schedule: TicketingPerformance, e: React.MouseEvent) => {
+  const handleHeartClick = async (schedule: TicketingPerformanceRO, e: React.MouseEvent) => {
     e.stopPropagation(); // 부모 요소의 클릭 이벤트 방지
 
     try {
@@ -350,6 +348,14 @@ const TicketingPage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
+      {/* SearchBar */}
+      <SearchBar
+        onSearch={(query) => {
+          // TODO: 검색 기능 구현
+          console.log('Search query:', query);
+        }}
+      />
+      
       {/* Month Navigation */}
       <MonthNav>
         <IconButton

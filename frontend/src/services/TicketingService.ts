@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // 실제 API 응답 데이터 인터페이스
-export interface RawTicketingPerformance {
+export interface RawTicketingPerformanceRO {
   roundId: number;
   ticketingDatetime: string;
   roundNum: number;
@@ -15,7 +15,7 @@ export interface RawTicketingPerformance {
 }
 
 // 화면 구성에 필요한 가공된 데이터 인터페이스
-export interface TicketingPerformance {
+export interface TicketingPerformanceRO {
   roundId: number;
   ticketingDatetime: string;
   roundNum: number;
@@ -30,7 +30,7 @@ export interface TicketingResponse {
   code: string;
   message: string;
   result: {
-    performanceList: RawTicketingPerformance[];
+    performanceList: RawTicketingPerformanceRO[];
   };
 }
 
@@ -49,7 +49,7 @@ export class TicketingService {
   /**
    * API 응답 데이터를 화면 구성에 필요한 정보만 가공
    */
-  private static processTicketingData(rawData: RawTicketingPerformance[]): TicketingPerformance[] {
+  private static processTicketingData(rawData: RawTicketingPerformanceRO[]): TicketingPerformanceRO[] {
     return rawData.map(item => ({
       roundId: item.roundId,
       ticketingDatetime: item.ticketingDatetime,
@@ -68,7 +68,7 @@ export class TicketingService {
     year: number,
     month: number,
     day: number,
-  ): Promise<TicketingPerformance[]> {
+  ): Promise<TicketingPerformanceRO[]> {
     try {
       const params = new URLSearchParams({
         type: 'date',
@@ -97,7 +97,7 @@ export class TicketingService {
   static async getTicketingByName(
     name: string,
     state?: string
-  ): Promise<TicketingPerformance[]> {
+  ): Promise<TicketingPerformanceRO[]> {
     try {
       const params = new URLSearchParams({
         type: 'name',
