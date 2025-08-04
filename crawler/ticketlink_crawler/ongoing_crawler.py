@@ -5,6 +5,8 @@ import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
+from utils.minio import MinioClient
+
 
 @dataclass
 class CastingInfo:
@@ -25,11 +27,12 @@ class PerformanceInfo:
     castings: list[CastingInfo] = field(default_factory=list)
 
 
-class TicketlinkOngoingCrawler:
+class TicketlinkOngoingCrawler():
     BASE_URL = "https://tickets.interpark.com"
     RANKING_URL = f"{BASE_URL}/contents/ranking?genre=MUSICAL"
 
-    def __init__(self):
+    def __init__(self, minio_client: MinioClient):
+        self.minio_client = minio_client
         self.session = requests.Session()
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
@@ -79,6 +82,8 @@ class TicketlinkOngoingCrawler:
                 src = img_tags.nth(i).get_attribute('src')
                 if src:
                     info_images.append(src)
+
+
 
             performance_info = PerformanceInfo(
                 title=title,
