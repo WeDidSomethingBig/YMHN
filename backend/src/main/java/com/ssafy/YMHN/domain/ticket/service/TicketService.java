@@ -8,11 +8,13 @@ import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
 import com.ssafy.YMHN.domain.ticket.util.S3Util;
+import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -93,5 +95,20 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         return TicketDetailResponseDto.of(ticket);
+    }
+
+    // 티켓 수정
+    @Transactional
+    public void updateTicket(Long memberId, Long ticketId, UpdateTicketRequestDto requestDto) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
+        if(!ticket.getMember().getId().equals(memberId)) {
+            throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
+        }
+
+        // 테이블 즉시 수정, repository 호출해서 save 할 필요 없음
+        ticket.update(requestDto);
     }
 }
