@@ -31,9 +31,11 @@ interface PageContainerProps {
   mainSectionStyle?: React.CSSProperties;
   userName?: string;
   hasNotification?: boolean;
+  isLoggedIn?: boolean;
   onNotificationClick?: () => void;
   onInfoManagementClick?: () => void;
   onFavoriteWorksClick?: () => void;
+  onLoginClick?: () => void;
 }
 
 const PageContainer = ({
@@ -41,17 +43,21 @@ const PageContainer = ({
   mainSectionStyle,
   userName = "OOO님",
   hasNotification = false,
+  isLoggedIn = false,
   onNotificationClick,
   onInfoManagementClick,
   onFavoriteWorksClick,
+  onLoginClick,
 }: PageContainerProps) => (
   <PageBg>
     <Header
       userName={userName}
       hasNotification={hasNotification}
+      isLoggedIn={isLoggedIn}
       onNotificationClick={onNotificationClick}
       onInfoManagementClick={onInfoManagementClick}
       onFavoriteWorksClick={onFavoriteWorksClick}
+      onLoginClick={onLoginClick}
     />
     <MainSection style={mainSectionStyle}>{children}</MainSection>
     <BottomNavigation />

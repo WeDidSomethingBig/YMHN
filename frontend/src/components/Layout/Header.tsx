@@ -107,8 +107,10 @@ interface HeaderProps {
   onMenuClick?: () => void;
   hasNotification?: boolean;
   userName?: string;
+  isLoggedIn?: boolean;
   onInfoManagementClick?: () => void;
   onFavoriteWorksClick?: () => void;
+  onLoginClick?: () => void;
 }
 
 const Header = ({
@@ -116,8 +118,10 @@ const Header = ({
   onMenuClick,
   hasNotification = false,
   userName = "OOO님",
+  isLoggedIn = false,
   onInfoManagementClick,
   onFavoriteWorksClick,
+  onLoginClick,
 }: HeaderProps) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -172,8 +176,10 @@ const Header = ({
         isOpen={isUserMenuOpen}
         onClose={handleCloseMenu}
         userName={userName}
+        isLoggedIn={isLoggedIn}
         onInfoManagementClick={onInfoManagementClick}
         onFavoriteWorksClick={onFavoriteWorksClick}
+        onLoginClick={onLoginClick}
       />
     </>
   );
