@@ -1,225 +1,250 @@
-import styled from 'styled-components';
-import { useState } from 'react';
+import styled from "styled-components";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const CalendarWrapper = styled.div`
-  width: 100%;
-  background: #fff;
-  border-radius: 0.625rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  padding: 0;
-  position: relative;
-  box-sizing: border-box;
+const CalendarContainer = styled.div`
+  background: #ffffff;
 `;
 
-const CalendarHeader = styled.div`
+// Month Navigation
+const MonthNav = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 3.5rem;
-  border-radius: 0.625rem 0.625rem 0 0;
-  background: #fff;
-  border-bottom: 1px solid #8B6852;
-  position: relative;
-`;
-
-const MonthNavBtn = styled.button`
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: #8B6852;
-  cursor: pointer;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  &:first-child { left: 1.5rem; }
-  &:last-child { right: 1.5rem; }
-
-  @media (max-width: 360px) {
-    font-size: 1.25rem;
-    &:first-child { left: 1rem; }
-    &:last-child { right: 1rem; }
-  }
+  gap: 16px;
+  padding: 16px 20px;
+  background: #ffffff;
 `;
 
 const MonthTitle = styled.div`
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: #8B6852;
+  font-size: 24px;
+  font-weight: 500;
+  color: #8b6852;
+`;
 
-  @media (max-width: 360px) {
-    font-size: 1.25rem;
-  }
+const IconButton = styled.img`
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
 `;
 
 const WeekDays = styled.div`
   display: flex;
   justify-content: space-between;
-  padding: 0 1rem;
-  margin-top: 0.5rem;
+
+  width: 100%;
 `;
 
 const WeekDay = styled.div<{ color?: string }>`
-  width: calc(100% / 7);
+  width: 100%;
   text-align: center;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 600;
-  font-size: 1rem;
-  color: ${props => props.color || '#8B6852'};
-
-  @media (max-width: 360px) {
-    font-size: 0.875rem;
-  }
+  font-size: 16px;
+  font-weight: bold;
+  color: ${(props) => props.color || "#8b6852"};
 `;
 
-const CalendarGrid = styled.div`
+const DayCellText = styled.div`
+  width: 100%;
+  height: 49px;
   display: flex;
-  flex-wrap: wrap;
-  padding: 0 0.5rem 1rem 0.5rem;
-`;
-
-const CalendarDay = styled.div<{
-  isCurrentMonth?: boolean;
-  isSelected?: boolean;
-  hasEvent?: boolean;
-  isToday?: boolean;
-  isSunday?: boolean;
-  isSaturday?: boolean;
-}>`
-  width: calc(100% / 7);
-  height: 3rem;
-  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 600;
-  font-size: 1.25rem;
-  color: ${({isCurrentMonth, isSunday, isSaturday}) =>
-    !isCurrentMonth ? '#909090' : isSunday ? '#FF2E3F' : isSaturday ? '#FFCA08' : '#8B6852'};
-  background: ${({isSelected, isToday}) =>
-    isSelected ? '#FEECAA' : isToday ? '#FFF4CE' : 'transparent'};
-  border-radius: 0.75rem;
-  margin: 0;
-  position: relative;
-  letter-spacing: -0.02em;
-  border: ${({isSelected}) => isSelected ? '3px solid #FEECAA' : 'none'};
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: background 0.2s, border 0.2s;
-  min-height: 2.75rem;
-
-  &::after {
-    content: ${({hasEvent}) => hasEvent ? "'🐾'" : "''"};
-    position: absolute;
-    bottom: 0.25rem;
-    right: 0.5rem;
-    font-size: 0.75rem;
-  }
-
-  @media (max-width: 360px) {
-    height: 2.5rem;
-    font-size: 1rem;
-    min-height: 2.25rem;
-    &::after {
-      font-size: 0.625rem;
-      bottom: 0.125rem;
-      right: 0.375rem;
-    }
-  }
 `;
 
-interface CalendarProps {
-  selectedDate?: Date;
-  onDateSelect?: (date: Date) => void;
-  events?: { date: string; count: number }[];
-}
+// Month View
+const MonthContainer = styled.div`
+  background: #ffffff;
+`;
 
-const Calendar = ({ selectedDate, onDateSelect, events = [] }: CalendarProps) => {
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 6, 15)); // 2025년 7월 15일
+const MonthGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+`;
 
-  const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const startDate = new Date(firstDay);
-    startDate.setDate(startDate.getDate() - firstDay.getDay());
-    const days = [];
-    const current = new Date(startDate);
-    while (days.length < 42) {
-      days.push(new Date(current));
-      current.setDate(current.getDate() + 1);
+const MonthDayCell = styled.div<{
+  selected?: boolean;
+  hasEvents?: boolean;
+  isOtherMonth?: boolean;
+  isLastRow?: boolean;
+  isLastInRow?: boolean;
+  isToday?: boolean;
+}>`
+  width: 100%;
+  height: 50px;
+  font-size: 20px;
+  font-weight: 500;
+  color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
+  position: relative;
+  background: ${(props) => {
+    if (props.isToday) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }
-    return days;
+    if (props.selected) {
+      return `url("/selectedDay.svg") no-repeat center 0px`;
+    }
+    return "transparent";
+  }};
+  background-size: ${(props) => {
+    if (props.isToday) {
+      return "40px";
+    }
+    if (props.selected) {
+      return "52px";
+    }
+    return "auto";
+  }};
+`;
+
+// Month data with events
+const monthData = [
+  // Week 1 (June 28 - July 4)
+  { date: 28, isOtherMonth: true, events: [] },
+  { date: 29, isOtherMonth: true, events: [] },
+  { date: 30, isOtherMonth: true, events: [] },
+  { date: 1, events: [{ color: "#FFCA08" }, { color: "#FF6B6B" }] },
+  { date: 2, events: [] },
+  { date: 3, events: [] },
+  { date: 4, events: [{ color: "#FFCA08" }] },
+  // Week 2 (July 5 - July 11)
+  { date: 5, events: [] },
+  { date: 6, events: [{ color: "#A259FF" }] },
+  { date: 7, events: [] },
+  { date: 8, events: [] },
+  { date: 9, events: [] },
+  { date: 10, events: [] },
+  { date: 11, events: [] },
+  // Week 3 (July 12 - July 18)
+  { date: 12, events: [] },
+  { date: 13, events: [] },
+  { date: 14, events: [] },
+  { date: 15, events: [] },
+  { date: 16, events: [] },
+  { date: 17, events: [] },
+  { date: 18, events: [] },
+  // Week 4 (July 19 - July 25)
+  { date: 19, events: [{ color: "#A259FF" }, { color: "#FF6B6B" }] },
+  { date: 20, events: [] },
+  { date: 21, events: [], selected: true },
+  { date: 22, events: [{ color: "#FF6B6B" }] },
+  {
+    date: 23,
+    events: [{ color: "#FF6B6B" }, { color: "#FFCA08" }, { color: "#A259FF" }],
+  },
+  { date: 24, events: [] },
+  { date: 25, events: [] },
+  // Week 5 (July 26 - August 1)
+  { date: 26, events: [] },
+  { date: 27, events: [] },
+  { date: 28, events: [{ color: "#A259FF" }, { color: "#FFCA08" }] },
+  { date: 29, events: [] },
+  { date: 30, events: [] },
+  { date: 31, events: [] },
+  { date: 1, isOtherMonth: true, events: [] },
+  // Week 6 (August 2 - August 8)
+  { date: 2, isOtherMonth: true, events: [] },
+  { date: 3, isOtherMonth: true, events: [] },
+  { date: 4, isOtherMonth: true, events: [] },
+  { date: 5, isOtherMonth: true, events: [] },
+  { date: 6, isOtherMonth: true, events: [] },
+  { date: 7, isOtherMonth: true, events: [] },
+  { date: 8, isOtherMonth: true, events: [] },
+];
+
+const Calendar = () => {
+  const navigate = useNavigate();
+  const [selectedDay, setSelectedDay] = useState(23);
+  const [currentMonth, setCurrentMonth] = useState(7);
+  const [currentYear, setCurrentYear] = useState(2025);
+  // const [isExpanded, setIsExpanded] = useState(false);
+
+  // 오늘 날짜 계산
+  const today = new Date();
+  const todayDate = today.getDate();
+  const todayMonth = today.getMonth() + 1; // getMonth()는 0부터 시작
+  const todayYear = today.getFullYear();
+
+  const weekDays = [
+    { day: "일", color: "#FF2E3F" },
+    { day: "월", color: "#8b6852" },
+    { day: "화", color: "#8b6852" },
+    { day: "수", color: "#8b6852" },
+    { day: "목", color: "#8b6852" },
+    { day: "금", color: "#8b6852" },
+    { day: "토", color: "#FFCA08" },
+  ];
+
+  const handleDayClick = (date: number) => {
+    setSelectedDay(date);
   };
 
-  const formatDate = (date: Date) => {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  };
-
-  const hasEvent = (date: Date) => {
-    const dateStr = formatDate(date);
-    return events.some(event => event.date === dateStr);
-  };
-
-  const isToday = (date: Date) => {
-    const today = new Date();
-    return date.toDateString() === today.toDateString();
-  };
-
-  const isSelected = (date: Date) => {
-    return selectedDate && date.toDateString() === selectedDate.toDateString();
-  };
-
-  const handleDateClick = (date: Date) => {
-    onDateSelect?.(date);
-  };
-
-  const handlePrevMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  const handlePreviousMonth = () => {
+    // TODO 캘린더 날짜도 변경되도록 수정
+    if (currentMonth === 1) {
+      setCurrentMonth(12);
+      setCurrentYear(currentYear - 1);
+    } else {
+      setCurrentMonth(currentMonth - 1);
+    }
   };
 
   const handleNextMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+    if (currentMonth === 12) {
+      setCurrentMonth(1);
+      setCurrentYear(currentYear + 1);
+    } else {
+      setCurrentMonth(currentMonth + 1);
+    }
   };
 
-  const days = getDaysInMonth(currentDate);
-  const monthYear = `${currentDate.getFullYear()}년 ${currentDate.getMonth() + 1}월`;
-  const weekDayColors = ['#FF2E3F', '#7F604C', '#8B6852', '#8B6852', '#8B6852', '#8B6852', '#FFCA08'];
-  const weekDayLabels = ['일', '월', '화', '수', '목', '금', '토'];
-
   return (
-    <CalendarWrapper>
-      <CalendarHeader>
-        <MonthNavBtn onClick={handlePrevMonth} style={{left:0}}>&lt;</MonthNavBtn>
-        <MonthTitle>{monthYear}</MonthTitle>
-        <MonthNavBtn onClick={handleNextMonth} style={{right:0}}>&gt;</MonthNavBtn>
-      </CalendarHeader>
-      <WeekDays>
-        {weekDayLabels.map((label, idx) => (
-          <WeekDay key={label} color={weekDayColors[idx]}>{label}</WeekDay>
-        ))}
-      </WeekDays>
-      <CalendarGrid>
-        {days.map((day, idx) => (
-          <CalendarDay
-            key={idx}
-            isCurrentMonth={day.getMonth() === currentDate.getMonth()}
-            isSelected={isSelected(day)}
-            hasEvent={hasEvent(day)}
-            isToday={isToday(day)}
-            isSunday={idx % 7 === 0}
-            isSaturday={idx % 7 === 6}
-            onClick={() => handleDateClick(day)}
-          >
-            {day.getDate()}
-          </CalendarDay>
-        ))}
-      </CalendarGrid>
-    </CalendarWrapper>
+    <CalendarContainer>
+      {/* Month Navigation */}
+      <MonthNav>
+        <IconButton
+          src="/Vector 3.svg"
+          alt="Previous"
+          onClick={handlePreviousMonth}
+        />
+        <MonthTitle>
+          {currentYear}년 {currentMonth}월
+        </MonthTitle>
+        <IconButton src="/Vector 2.svg" alt="Next" onClick={handleNextMonth} />
+      </MonthNav>
+      {/* Calendar View */}
+      <MonthContainer>
+        <WeekDays>
+          {weekDays.map((day, index) => (
+            <WeekDay key={index} color={day.color}>
+              {day.day}
+            </WeekDay>
+          ))}
+        </WeekDays>
+        <MonthGrid>
+          {monthData.map((dayData, index) => (
+            <MonthDayCell
+              key={index}
+              selected={!dayData.isOtherMonth && dayData.date === selectedDay}
+              isOtherMonth={dayData.isOtherMonth}
+              isToday={
+                !dayData.isOtherMonth &&
+                dayData.date === todayDate &&
+                currentMonth === todayMonth &&
+                currentYear === todayYear
+              }
+              isLastRow={index >= 35} // 마지막 줄 (6번째 주)의 셀들
+              isLastInRow={(index + 1) % 7 === 0} // 7의 배수 번째 셀 (각 줄의 마지막)
+              onClick={() =>
+                !dayData.isOtherMonth && handleDayClick(dayData.date)
+              }
+            >
+              <DayCellText>{dayData.date}</DayCellText>
+            </MonthDayCell>
+          ))}
+        </MonthGrid>
+      </MonthContainer>
+    </CalendarContainer>
   );
 };
 
-export default Calendar; 
+export default Calendar;
