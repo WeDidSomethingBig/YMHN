@@ -99,7 +99,7 @@ public class TicketService {
 
     // 티켓 수정
     @Transactional
-    public void updateTicket(Long memberId, Long ticketId, @Valid UpdateTicketRequestDto requestDto) {
+    public void updateTicket(Long memberId, Long ticketId, UpdateTicketRequestDto requestDto) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
