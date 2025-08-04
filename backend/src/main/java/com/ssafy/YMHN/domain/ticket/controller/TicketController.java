@@ -65,7 +65,7 @@ public class TicketController {
 
     @PatchMapping("/owned/{ticketId}")
     public ResponseEntity<ApiResponse<?>> updateTicket(
-            @PathVariable ("ticketId") Long ticketId,
+            @PathVariable Long ticketId,
             @Valid @RequestBody UpdateTicketRequestDto requestDto,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
@@ -78,6 +78,18 @@ public class TicketController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.TICKET_UPDATE_SUCCESS, null));
+    }
+
+    @DeleteMapping("/owned/{ticketId}")
+    public ResponseEntity<ApiResponse<Object>> removeTicket(
+            @PathVariable Long ticketId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        Long memberId = userDetails.getId();
+        ticketService.removeTicket(memberId, ticketId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.TICKET_DELETE_SUCCESS, null));
     }
 
 }

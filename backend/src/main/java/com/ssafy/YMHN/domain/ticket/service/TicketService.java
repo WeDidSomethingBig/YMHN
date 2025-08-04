@@ -111,4 +111,17 @@ public class TicketService {
         // 테이블 즉시 수정, repository 호출해서 save 할 필요 없음
         ticket.update(requestDto);
     }
+
+    // 티켓 삭제
+    @Transactional
+    public void removeTicket(Long memberId, Long ticketId) {
+        Ticket ticket =  ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        if(!ticket.getMember().getId().equals(memberId)) {
+            throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
+        }
+
+        ticketRepository.delete(ticket);
+    }
 }
