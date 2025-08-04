@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SearchBar from "../components/SearchBar";
 import Calendar from "../components/Calendar";
 import TicketingEventList from "../components/TicketingEventList";
