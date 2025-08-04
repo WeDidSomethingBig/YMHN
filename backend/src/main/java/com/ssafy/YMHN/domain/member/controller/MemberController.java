@@ -25,7 +25,7 @@ public class MemberController {
     }
 
     @GetMapping("/duplication")
-    private ResponseEntity<ApiResponse<EmailDuplicationResponseDto>> getDuplication(@PathVariable ("email")  String email) {
+    private ResponseEntity<ApiResponse<EmailDuplicationResponseDto>> getDuplication(@RequestParam ("email")  String email) {
         EmailDuplicationResponseDto response = memberService.isDuplication(email);
         return  ResponseEntity
                 .status(HttpStatus.OK)
