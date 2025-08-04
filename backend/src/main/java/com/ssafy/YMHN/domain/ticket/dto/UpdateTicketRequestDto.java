@@ -2,10 +2,8 @@ package com.ssafy.YMHN.domain.ticket.dto;
 
 import com.ssafy.YMHN.domain.ticket.entity.TicketType;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
 public class UpdateTicketRequestDto {
     private String seat;
     private String code;
