@@ -1,19 +1,17 @@
 package com.ssafy.YMHN.domain.performance.controller;
 
 import com.ssafy.YMHN.auth.CustomUserDetails;
+import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.dto.*;
 import com.ssafy.YMHN.domain.performance.service.PerformanceService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.PerformanceException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -75,10 +73,33 @@ public class PerformanceController {
     @GetMapping("/preference")
     public ResponseEntity<ApiResponse<PerformancePreferenceResponseDto>> getPreferencePerformance(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        if(userDetails == null) {
+            throw new PerformanceException(ErrorCode.PERFORMANCE_UNAUTHORIZED);
+        }
+
         Long memberId = userDetails.getId();
         PerformancePreferenceResponseDto response = performanceService.getPreferencePerformance(memberId);
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(ErrorCode.SUCCESS,response));
+                .body(ApiResponse.success(ErrorCode.SUCCESS, response));
+    }
+
+    /* 선호 공연 등록 */
+    @PutMapping("/preference")
+    public ResponseEntity<ApiResponse<?>> insertPreferencePerformance(
+        @RequestBody PerformanceIdRequestDto requestDto,
+        @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        if(userDetails == null) {
+            throw new PerformanceException(ErrorCode.PERFORMANCE_UNAUTHORIZED);
+        }
+
+        Member member = userDetails.getMember();
+        performanceService.insertPreferencePerformance(member, requestDto.getPerformanceId());
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.LIKE_REGISTERED));
     }
 } 
