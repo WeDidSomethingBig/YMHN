@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
-import type { SearchApiResponse } from "../services/api";
+import type { TicketingPerformanceRO } from "../services/TicketingService";
 
 const CardList = styled.div`
   display: flex;
@@ -80,12 +80,13 @@ const Place = styled.div`
 `;
 
 interface SearchResultCardProps {
-  searchResults?: SearchApiResponse;
+  searchResults?: TicketingPerformanceRO[] | null;
   isLoading?: boolean;
   error?: string;
+  searchSource?: "ticketing" | "performance";
 }
 
-const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardProps) => {
+const SearchResultCard = ({ searchResults, isLoading, error, searchSource = "performance" }: SearchResultCardProps) => {
   const navigate = useNavigate();
 
   const handleImageError = (event: React.SyntheticEvent<HTMLImageElement, Event>) => {
@@ -96,10 +97,15 @@ const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardP
     }
   };
 
-  const handleCardClick = (performance: any) => {
-    // 검색 결과에서 티켓팅 상세 페이지로 이동
-    // 실제로는 performance.id나 다른 식별자를 사용해야 함
-    navigate(`/ticketing/${performance.id}`);
+  const handleCardClick = (performance: TicketingPerformanceRO) => {
+    // 검색 소스에 따라 다른 페이지로 이동
+    if (searchSource === "ticketing") {
+      // 티켓팅 페이지에서 검색한 경우 roundId를 사용하여 티켓팅 상세 페이지로 이동
+      navigate(`/ticketing/${performance.roundId}`);
+    } else {
+      // 공연 페이지에서 검색한 경우 performanceId를 사용하여 공연 상세 페이지로 이동
+      navigate(`/performance/${performance.performanceId}`);
+    }
   };
 
   // 로딩 상태
@@ -125,7 +131,7 @@ const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardP
   }
 
   // 검색 결과가 없거나 실패한 경우
-  if (!searchResults || searchResults.status !== 200 || !searchResults.result) {
+  if (!searchResults || searchResults.length === 0) {
     return (
       <CardList>
         <div style={{ textAlign: 'center', color: '#8b6b4a' }}>
@@ -135,13 +141,11 @@ const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardP
     );
   }
 
-  const { performanceList } = searchResults.result;
-
   return (
     <CardList>
-      {performanceList.map((performance) => (
+      {searchResults.map((performance) => (
         <Card 
-          key={performance.id}
+          key={performance.roundId}
           onClick={() => handleCardClick(performance)}
           style={{ cursor: 'pointer' }}
         >
@@ -154,8 +158,8 @@ const SearchResultCard = ({ searchResults, isLoading, error }: SearchResultCardP
             포스터 없음
           </PosterPlaceholder>
           <Info>
-            <Title>{`[${performance.genre}] ${performance.name}`}</Title>
-            <DateRange>{`${performance.startDateTime} - ${performance.endDateTime}`}</DateRange>
+            <Title>{performance.name}</Title>
+            <DateRange>{`${performance.ticketingDatetime}`}</DateRange>
             <Place>{performance.place}</Place>
           </Info>
         </Card>

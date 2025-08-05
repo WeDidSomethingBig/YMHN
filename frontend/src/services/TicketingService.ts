@@ -111,7 +111,7 @@ export class TicketingService {
       const response = await axios.get<TicketingResponse>(`${this.baseURL}/ticketing?${params}`);
       
       if (response.data.status === 'SUCCESS') {
-        return response.data.result.performanceList;
+        return this.processTicketingData(response.data.result.performanceList);
       } else {
         throw new Error(response.data.message || '티켓팅 정보 검색에 실패했습니다.');
       }
