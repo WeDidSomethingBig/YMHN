@@ -2,9 +2,13 @@ package com.ssafy.YMHN.domain.ticketing.service;
 
 import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.entity.Performance;
+import com.ssafy.YMHN.domain.performance.entity.Platform;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.performance.entity.TicketingState;
+import com.ssafy.YMHN.domain.performance.repository.PlatformRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
+import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
 import com.ssafy.YMHN.domain.ticketing.dto.*;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
@@ -25,6 +29,8 @@ public class TicketingService {
     private final TicketingRepository ticketingRepository;
     private final SessionRepository sessionRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
+    private final PreferredSessionRepository preferredSessionRepository;
+    private final PlatformRepository platformRepository;
     
     public TicketingSearchResponseDto findByDate(int year, int month, int day, Long memberId) {
         LocalDate searchDate = LocalDate.of(year, month, day);
@@ -77,7 +83,7 @@ public class TicketingService {
                 .build();
     }
     
-    public RoundDetailResponseDto findRoundDetail(Long roundId) {
+    public RoundDetailResponseDto findRoundDetail(Long roundId, Long memberId) {
         // Round와 Performance 정보 조회
         Round round = ticketingRepository.findByIdWithPerformanceAndInfoImages(roundId);
         if (round == null) {
@@ -89,9 +95,9 @@ public class TicketingService {
         
         // DTO 변환
         RoundDetailDto roundDetail = convertToRoundDetailDto(round);
-        PerformanceDetailDto performanceDetail = convertToPerformanceDetailDto(round.getPerformance());
+        PerformanceDetailDto performanceDetail = convertToPerformanceDetailDto(round.getPerformance(), memberId);
         List<SessionDto> sessionDtos = sessions.stream()
-                .map(this::convertToSessionDto)
+                .map(session -> convertToSessionDto(session, memberId))
                 .collect(Collectors.toList());
         
         return RoundDetailResponseDto.builder()
@@ -111,7 +117,19 @@ public class TicketingService {
                 .build();
     }
     
-    private PerformanceDetailDto convertToPerformanceDetailDto(Performance performance) {
+    private PerformanceDetailDto convertToPerformanceDetailDto(Performance performance, Long memberId) {
+        // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
+        Boolean isPreferred = false;
+        if (memberId != null) {
+            isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
+        }
+        
+        // 예매처 정보 조회
+        List<Platform> platforms = platformRepository.findByPerformanceId(performance.getId());
+        List<PlatformDto> platformDtos = platforms.stream()
+                .map(this::convertToPlatformDto)
+                .collect(Collectors.toList());
+        
         return PerformanceDetailDto.builder()
                 .performanceId(performance.getId())
                 .name(performance.getName())
@@ -128,20 +146,44 @@ public class TicketingService {
                 .state(performance.getState())
                 .performanceRank(performance.getPerformanceRank())
                 .infoImages(performance.getInfoImg())
+                .isPreferred(isPreferred)
+                .platforms(platformDtos)
                 .build();
     }
     
-    private SessionDto convertToSessionDto(Session session) {
+    private PlatformDto convertToPlatformDto(Platform platform) {
+        return PlatformDto.builder()
+                .platformId(platform.getId())
+                .name(platform.getName())
+                .link(platform.getLink())
+                .build();
+    }
+    
+    private SessionDto convertToSessionDto(Session session, Long memberId) {
         // 배우 이름 목록을 쉼표로 구분된 문자열로 변환
         String actorList = session.getCasts().stream()
                 .map(Cast::getActor)
                 .collect(Collectors.joining(", "));
+        
+        // 선호 세션 상태 확인 - 비회원이면 NONE
+        TicketingState ticketingState = TicketingState.NONE;
+        if (memberId != null) {
+            // WISH 상태 확인
+            if (preferredSessionRepository.findByMemberIdAndSessionIdAndTicketingState(memberId, session.getId(), TicketingState.WISH).isPresent()) {
+                ticketingState = TicketingState.WISH;
+            }
+            // OWNED 상태 확인 (WISH보다 우선순위가 높음)
+            else if (preferredSessionRepository.findByMemberIdAndSessionIdAndTicketingState(memberId, session.getId(), TicketingState.OWNED).isPresent()) {
+                ticketingState = TicketingState.OWNED;
+            }
+        }
         
         return SessionDto.builder()
                 .sessionId(session.getId())
                 .datetime(session.getDatetime())
                 .performanceId(session.getPerformance().getId())
                 .actorList(actorList)
+                .ticketingState(ticketingState)
                 .build();
     }
 } 
