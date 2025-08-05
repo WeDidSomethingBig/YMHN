@@ -25,4 +25,5 @@ public class PerformanceDetailDto {
     private PerformanceState state;
     private Integer performanceRank;
     private List<String> infoImages;
+    private Boolean isPreferred;
 } 

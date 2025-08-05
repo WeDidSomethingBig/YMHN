@@ -54,8 +54,14 @@ public class TicketingController {
     }
     
     @GetMapping("/{roundId}")
-    public ResponseEntity<RoundDetailResponseDto> getRoundDetail(@PathVariable Long roundId) {
-        RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId);
+    public ResponseEntity<RoundDetailResponseDto> getRoundDetail(
+            @PathVariable Long roundId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        
+        // 현재 로그인한 사용자 ID 가져오기
+        Long memberId = userDetails != null ? userDetails.getId() : null;
+        
+        RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId, memberId);
         return ResponseEntity.ok(response);
     }
 } 
