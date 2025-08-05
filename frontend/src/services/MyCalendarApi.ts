@@ -9,12 +9,6 @@ export interface ApiResponse<T> {
   result: T;
 }
 
-export interface DaySchedule {
-  date: string;
-  weekday: string;
-  scheduleList: Schedule[];
-}
-
 export interface Schedule {
   scheduleId: number;
   type: string;
@@ -23,6 +17,16 @@ export interface Schedule {
   roundId: number;
   sessionId?: string;
   casts?: string;
+}
+
+export interface DaySchedule {
+  date: string;
+  weekday: string;
+  scheduleList: Schedule[];
+}
+
+export interface MonthSchedule {
+  dayList: DaySchedule[];
 }
 
 // API 기본 설정
@@ -43,9 +47,10 @@ class ApiClient {
     // 요청 인터셉터 - 토큰 추가
     this.client.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem("accessToken");
-        // const token =
-        // ("eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhMzA4QGdtYWlsLmNvbSIsImF1dGgiOiJhMzA4QGdtYWlsLmNvbSIsImlhdCI6MTc1NDI4NTU4MiwiZXhwIjoxNzU0Mjg5MTgyfQ.EsYgujw97UFyrze2c9F_EgVrL2H2EmRt05aPXrJASCwrsOWkBFe7TJZ3VMnGwvm2");
+        // const token = localStorage.getItem("accessToken");
+        const token =
+          "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJtaW5qdUBnbWFpbC5jb20iLCJhdXRoIjoibWluanVAZ21haWwuY29tIiwiaWF0IjoxNzU0MzgwMDMzLCJleHAiOjE3NTQzODM2MzN9.oiPdWtPVwvOC-ZRxEp63_HPKp3GtqU7iCq_93aLipi7J4LzSKoN5m-Bd0_tkAcz9";
+
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -74,10 +79,10 @@ class ApiClient {
   // 일정 관련 API
 
   // 월별 캘린더 데이터 조회
-  async getMonthCalendar(date?: string): Promise<DaySchedule[]> {
+  async getMonthCalendar(date?: string): Promise<MonthSchedule> {
     // const url = date ? `/schedules?date=${date}` : "/schedules";
     const url = `/schedules?date=${date}`;
-    const response: AxiosResponse<ApiResponse<DaySchedule[]>> =
+    const response: AxiosResponse<ApiResponse<MonthSchedule>> =
       await this.client.get(url);
     return response.data.result;
   }
@@ -89,14 +94,6 @@ class ApiClient {
   //     await this.client.get(url);
   //   return response.data.result;
   // }
-
-  // 특정 일자(선택된 일자) 일정 데이터 조회
-  async getDaySchedules(date?: string): Promise<Schedule[]> {
-    const url = date ? `/schedules?date=${date}` : "/schedules";
-    const response: AxiosResponse<ApiResponse<Schedule[]>> =
-      await this.client.get(url);
-    return response.data.result;
-  }
 
   // 개인 일정 추가
   async addSchedule(

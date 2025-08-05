@@ -1,10 +1,11 @@
 import styled from "styled-components";
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { data, useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
 
 import myCalApiClient from "../services/MyCalendarApi";
+import type { DaySchedule, Schedule } from "../services/MyCalendarApi";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -309,158 +310,114 @@ const sampleSchedules = [
   },
 ];
 
+// 월별 스케쥴 목록 데이터
+let dayList: Array<DaySchedule> = [];
+
+// 월별 스케쥴 목록 조회
+const getMonthData = async (year: number, month: number) => {
+  try {
+    const data = await myCalApiClient.getMonthCalendar(
+      `${year.toString()}${month.toString().padStart(2, "0")}`
+    );
+    return data.dayList;
+  } catch (error) {
+    console.error("Error fetching schedule events:", error);
+  }
+};
+
+const getCalendarData = (
+  i: number,
+  year: number,
+  month: number,
+  startDate: Date
+) => {
+  const currentDate = new Date(startDate);
+  currentDate.setDate(startDate.getDate() + i);
+
+  const date = currentDate.getDate();
+  const isOtherMonth = currentDate.getMonth() !== month - 1;
+
+  // API에서 받은 dayList에 있는 날짜에만 이벤트 추가
+  const events: Array<{ color: string }> = [];
+  if (!isOtherMonth) {
+    // dayList에서 해당 날짜의 스케줄 찾기
+    const daySchedule = dayList.find((item) => {
+      const itemDate = new Date(item.date);
+      return (
+        itemDate.getDate() === date &&
+        itemDate.getMonth() === month - 1 &&
+        itemDate.getFullYear() === year
+      );
+    });
+
+    if (daySchedule) {
+      // 스케줄 타입에 따라 다른 색상으로 이벤트 표시
+      daySchedule.scheduleList.forEach((schedule) => {
+        if (schedule.type === "양도") {
+          return;
+        }
+        let color = "#FFCA08"; // 기본값 (개인)
+        if (schedule.type === "티켓팅") {
+          color = "#FF6B6B";
+        } else if (schedule.type === "관람") {
+          color = "#A259FF";
+        }
+        events.push({ color });
+      });
+    }
+  }
+
+  return {
+    date,
+    isOtherMonth,
+    events,
+  };
+};
+
 // 동적으로 월 데이터를 생성하는 함수
 const generateMonthData = async (year: number, month: number) => {
   const firstDay = new Date(year, month - 1, 1);
-  const lastDay = new Date(year, month, 0);
   const startDate = new Date(firstDay);
   startDate.setDate(startDate.getDate() - firstDay.getDay());
 
   const monthData = [];
 
-  // API에서 이벤트 데이터 가져오기 (임시로 비활성화)
-  let dayList: Array<{
-    date: string;
-    weekday: string;
-    scheduleList: Array<{
-      scheduleId: string;
-      type: string;
-      time: string;
-      content: string;
-      roundId?: string;
-      sessionId?: string;
-      casts?: string;
-    }>;
-  }> = [];
+  dayList = (await getMonthData(year, month)) || [];
 
-  try {
-    const data = await myCalApiClient.getMonthCalendar(
-      `/schedules?${year.toString()}${month.toString().padStart(2, "0")}`
-    );
-    console.log("getSchedules", data);
-    dayList = [];
-    // dayList = data.dayList || [];
-  } catch (error) {
-    console.error("Error fetching schedule events:", error);
-  }
-
-  // 임시로 샘플 데이터 사용
-  dayList = [
-    {
-      date: "2025.8.1",
-      weekday: "금요일",
-      scheduleList: [
-        {
-          scheduleId: "1",
-          type: "티켓팅",
-          time: "11:00",
-          content: "[뮤지컬] 멤피스 - 4차",
-          roundId: "999",
-        },
-        {
-          scheduleId: "2",
-          type: "개인",
-          time: "18:30",
-          content: "큰일레슨 저녁 식사",
-        },
-        {
-          scheduleId: "3",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-    {
-      date: "2025.8.2",
-      weekday: "토요일",
-      scheduleList: [
-        {
-          scheduleId: "5",
-          type: "개인",
-          time: "18:30",
-          content: "큰일레슨 저녁 식사",
-        },
-        {
-          scheduleId: "6",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-    {
-      date: "2025.8.6",
-      weekday: "수요일",
-      scheduleList: [
-        {
-          scheduleId: "7",
-          type: "티켓팅",
-          time: "11:00",
-          content: "[뮤지컬] 멤피스 - 4차",
-          roundId: "999",
-        },
-        {
-          scheduleId: "9",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-  ];
   for (let i = 0; i < 42; i++) {
-    const currentDate = new Date(startDate);
-    currentDate.setDate(startDate.getDate() + i);
-
-    const isOtherMonth = currentDate.getMonth() !== month - 1;
-    const date = currentDate.getDate();
-
-    // API에서 받은 dayList에 있는 날짜에만 이벤트 추가
-    const events: Array<{ color: string }> = [];
-    if (!isOtherMonth) {
-      // dayList에서 해당 날짜의 스케줄 찾기
-      const daySchedule = dayList.find((item) => {
-        const itemDate = new Date(item.date);
-        return (
-          itemDate.getDate() === date &&
-          itemDate.getMonth() === month - 1 &&
-          itemDate.getFullYear() === year
-        );
-      });
-
-      if (daySchedule) {
-        // 스케줄 타입에 따라 다른 색상으로 이벤트 표시
-        daySchedule.scheduleList.forEach((schedule) => {
-          let color = "#FFCA08"; // 기본값 (개인)
-          if (schedule.type === "티켓팅") {
-            color = "#FF6B6B";
-          } else if (schedule.type === "관람") {
-            color = "#A259FF";
-          }
-          events.push({ color });
-        });
-      }
-    }
-
-    monthData.push({
-      date,
-      isOtherMonth,
-      events,
-    });
+    monthData.push(getCalendarData(i, year, month, startDate));
   }
-
   return monthData;
 };
 
+// API에서 받은 Schedule[]을 sampleSchedules 형태로 변환하는 함수
+const convertSchedules = (scheduleList: Schedule[]) => {
+  return (
+    scheduleList.map((schedule) => ({
+      id: schedule.scheduleId,
+      time: schedule.time,
+      title: schedule.content,
+      subtitle: schedule.casts || "",
+      action: schedule.type,
+      actionColor:
+        schedule.type === "티켓팅"
+          ? "#FF6B6B"
+          : schedule.type === "관람"
+          ? "#A259FF"
+          : schedule.type === "양도"
+          ? "#8B8B8B"
+          : "", // 개인일 때는 빈 문자열
+    })) || []
+  );
+};
+
 // 동적으로 주 데이터를 생성하는 함수
-const generateWeekData = (year: number, month: number, selectedDay: number) => {
+const generateWeekData = async (
+  year: number,
+  month: number,
+  selectedDay: number,
+  dayScheduleList?: Array<DaySchedule>
+) => {
   const selectedDate = new Date(year, month - 1, selectedDay);
   const dayOfWeek = selectedDate.getDay();
   const weekStart = new Date(selectedDate);
@@ -468,143 +425,10 @@ const generateWeekData = (year: number, month: number, selectedDay: number) => {
 
   const weekData = [];
 
-  // API에서 이벤트 데이터 가져오기 (임시로 비활성화)
-  let dayList: Array<{
-    date: string;
-    weekday: string;
-    scheduleList: Array<{
-      scheduleId: string;
-      type: string;
-      time: string;
-      content: string;
-      roundId?: string;
-      sessionId?: string;
-      casts?: string;
-    }>;
-  }> = [];
-
-  // try {
-  //   const response = await fetch(
-  //     `/schedules?date=${year}-${month.toString().padStart(2, "0")}`
-  //   );
-  //   if (response.ok) {
-  //     const data = await response.json();
-  //     dayList = data.dayList || [];
-  //   }
-  // } catch (error) {
-  //   console.error("Error fetching schedule events:", error);
-  // }
-
-  // 임시로 샘플 데이터 사용 (generateMonthData와 동일한 데이터)
-  dayList = [
-    {
-      date: "2025.8.1",
-      weekday: "금요일",
-      scheduleList: [
-        {
-          scheduleId: "1",
-          type: "티켓팅",
-          time: "11:00",
-          content: "[뮤지컬] 멤피스 - 4차",
-          roundId: "999",
-        },
-        {
-          scheduleId: "2",
-          type: "개인",
-          time: "18:30",
-          content: "큰일레슨 저녁 식사",
-        },
-        {
-          scheduleId: "3",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-    {
-      date: "2025.8.2",
-      weekday: "토요일",
-      scheduleList: [
-        {
-          scheduleId: "5",
-          type: "개인",
-          time: "18:30",
-          content: "큰일레슨 저녁 식사",
-        },
-        {
-          scheduleId: "6",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-    {
-      date: "2025.8.6",
-      weekday: "수요일",
-      scheduleList: [
-        {
-          scheduleId: "7",
-          type: "티켓팅",
-          time: "11:00",
-          content: "[뮤지컬] 멤피스 - 4차",
-          roundId: "999",
-        },
-        {
-          scheduleId: "9",
-          type: "관람",
-          time: "19:30",
-          content: "[뮤지컬] 와일드 그레이",
-          sessionId: "9999",
-          casts: "주민진, 김리현, 박준형",
-        },
-      ],
-    },
-  ];
+  dayList = dayScheduleList || (await getMonthData(year, month)) || [];
 
   for (let i = 0; i < 7; i++) {
-    const currentDate = new Date(weekStart);
-    currentDate.setDate(weekStart.getDate() + i);
-
-    const date = currentDate.getDate();
-    const isCurrentMonth = currentDate.getMonth() === month - 1;
-
-    // API에서 받은 dayList에 있는 날짜에만 이벤트 추가
-    const events: Array<{ color: string }> = [];
-    if (isCurrentMonth) {
-      // dayList에서 해당 날짜의 스케줄 찾기
-      const daySchedule = dayList.find((item) => {
-        const itemDate = new Date(item.date);
-        return (
-          itemDate.getDate() === date &&
-          itemDate.getMonth() === month - 1 &&
-          itemDate.getFullYear() === year
-        );
-      });
-
-      if (daySchedule) {
-        // 스케줄 타입에 따라 다른 색상으로 이벤트 표시
-        daySchedule.scheduleList.forEach((schedule) => {
-          let color = "#FFCA08"; // 기본값 (개인)
-          if (schedule.type === "티켓팅") {
-            color = "#FF6B6B";
-          } else if (schedule.type === "관람") {
-            color = "#A259FF";
-          }
-          events.push({ color });
-        });
-      }
-    }
-
-    weekData.push({
-      date,
-      events,
-    });
+    weekData.push(getCalendarData(i, year, month, weekStart));
   }
 
   return weekData;
@@ -632,14 +456,18 @@ const MyCalendarPage = () => {
       events: Array<{ color: string }>;
     }>
   >([]);
-  const [weekDates, setWeekDates] = useState(() =>
-    generateWeekData(todayYear, todayMonth, todayDate)
-  );
+  const [weekDates, setWeekDates] = useState<
+    Array<{
+      date: number;
+      isOtherMonth: boolean;
+      events: Array<{ color: string }>;
+    }>
+  >([]);
   const [isSwiping, setIsSwiping] = useState(false);
   const [swipeDirection, setSwipeDirection] = useState<"left" | "right" | null>(
     null
   );
-  const [swipeProgress, setSwipeProgress] = useState(0);
+  // const [swipeProgress, setSwipeProgress] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const weekDays = [
@@ -653,19 +481,50 @@ const MyCalendarPage = () => {
   ];
 
   const handleCalendarIconClick = () => {
-    console.log("Calendar icon clicked, current isExpanded:", isExpanded);
     setIsExpanded(!isExpanded);
-    console.log("New isExpanded will be:", !isExpanded);
   };
 
-  const handleDayClick = (date: number) => {
+  const findSelectedDaySchedule = (
+    date: number,
+    month: number,
+    year: number
+  ) => {
+    return dayList.find((item) => {
+      const itemDate = new Date(item.date);
+      return (
+        itemDate.getDate() === date &&
+        itemDate.getMonth() === month - 1 &&
+        itemDate.getFullYear() === year
+      );
+    });
+  };
+
+  const handleDayClick = async (date: number) => {
     setSelectedDay(date);
-    fetchScheduleData(currentYear, currentMonth, date);
-    setWeekDates(generateWeekData(currentYear, currentMonth, date));
+    const weekData = await generateWeekData(
+      currentYear,
+      currentMonth,
+      date,
+      dayList
+    );
+    setWeekDates(weekData);
+
+    // 선택된 날짜의 스케줄 찾기
+    const selectedDaySchedule = findSelectedDaySchedule(
+      date,
+      currentMonth,
+      currentYear
+    );
+
+    setSchedules(
+      convertSchedules(
+        selectedDaySchedule ? selectedDaySchedule.scheduleList : []
+      )
+    );
   };
 
   // 주별 뷰에서 이전 주로 이동
-  const handlePreviousWeek = () => {
+  const handlePreviousWeek = async () => {
     if (isAnimating) return;
 
     setIsAnimating(true);
@@ -682,8 +541,25 @@ const MyCalendarPage = () => {
     setCurrentYear(newYear);
     setCurrentMonth(newMonth);
     setSelectedDay(newDay);
-    setWeekDates(generateWeekData(newYear, newMonth, newDay));
-    fetchScheduleData(newYear, newMonth, newDay);
+    const weekData = await generateWeekData(newYear, newMonth, newDay);
+    setWeekDates(weekData);
+
+    // 선택된 날짜의 스케줄 찾기
+    const selectedDaySchedule = dayList.find((item) => {
+      const itemDate = new Date(item.date);
+      return (
+        itemDate.getDate() === newDay &&
+        itemDate.getMonth() === newMonth - 1 &&
+        itemDate.getFullYear() === newYear
+      );
+    });
+
+    if (selectedDaySchedule) {
+      setSchedules(convertSchedules(selectedDaySchedule.scheduleList));
+    } else {
+      // 해당 날짜에 스케줄이 없으면 빈 배열로 설정
+      setSchedules([]);
+    }
 
     // 애니메이션 완료
     setTimeout(() => {
@@ -694,7 +570,7 @@ const MyCalendarPage = () => {
   };
 
   // 주별 뷰에서 다음 주로 이동
-  const handleNextWeek = () => {
+  const handleNextWeek = async () => {
     if (isAnimating) return;
 
     setIsAnimating(true);
@@ -711,8 +587,25 @@ const MyCalendarPage = () => {
     setCurrentYear(newYear);
     setCurrentMonth(newMonth);
     setSelectedDay(newDay);
-    setWeekDates(generateWeekData(newYear, newMonth, newDay));
-    fetchScheduleData(newYear, newMonth, newDay);
+    const weekData = await generateWeekData(newYear, newMonth, newDay);
+    setWeekDates(weekData);
+
+    // 선택된 날짜의 스케줄 찾기
+    const selectedDaySchedule = dayList.find((item) => {
+      const itemDate = new Date(item.date);
+      return (
+        itemDate.getDate() === newDay &&
+        itemDate.getMonth() === newMonth - 1 &&
+        itemDate.getFullYear() === newYear
+      );
+    });
+
+    if (selectedDaySchedule) {
+      setSchedules(convertSchedules(selectedDaySchedule.scheduleList));
+    } else {
+      // 해당 날짜에 스케줄이 없으면 빈 배열로 설정
+      setSchedules([]);
+    }
 
     // 애니메이션 완료
     setTimeout(() => {
@@ -738,11 +631,23 @@ const MyCalendarPage = () => {
       newYear = currentYear - 1;
     }
 
+    // 월 이동 시 선택된 날짜를 1일로 초기화
+    setSelectedDay(1);
     setCurrentMonth(newMonth);
     setCurrentYear(newYear);
     const newMonthData = await generateMonthData(newYear, newMonth);
     setMonthData(newMonthData);
-    setWeekDates(generateWeekData(newYear, newMonth, selectedDay));
+    const weekData = await generateWeekData(newYear, newMonth, 1);
+    setWeekDates(weekData);
+
+    // 선택된 날짜의 스케줄 찾기
+    const selectedDaySchedule = findSelectedDaySchedule(1, newMonth, newYear);
+
+    setSchedules(
+      convertSchedules(
+        selectedDaySchedule ? selectedDaySchedule.scheduleList : []
+      )
+    );
   };
 
   const handleNextMonth = async () => {
@@ -754,14 +659,27 @@ const MyCalendarPage = () => {
       newYear = currentYear + 1;
     }
 
+    // 월 이동 시 선택된 날짜를 1일로 초기화
+    setSelectedDay(1);
     setCurrentMonth(newMonth);
     setCurrentYear(newYear);
     const newMonthData = await generateMonthData(newYear, newMonth);
     setMonthData(newMonthData);
-    setWeekDates(generateWeekData(newYear, newMonth, selectedDay));
+    const weekData = await generateWeekData(newYear, newMonth, 1);
+    setWeekDates(weekData);
+
+    // 선택된 날짜의 스케줄 찾기
+    const selectedDaySchedule = findSelectedDaySchedule(1, newMonth, newYear);
+
+    setSchedules(
+      convertSchedules(
+        selectedDaySchedule ? selectedDaySchedule.scheduleList : []
+      )
+    );
   };
 
   const handleScheduleItemClick = (schedule: any) => {
+    // console.log(schedule);
     if (schedule.action === "티켓팅") {
       navigate("/ticketing/" + schedule.id);
     } else if (schedule.action === "양도") {
@@ -774,45 +692,30 @@ const MyCalendarPage = () => {
     }
   };
 
-  // API에서 스케줄 데이터를 가져오는 함수
-  const fetchScheduleData = async (
-    year: number,
-    month: number,
-    day: number
-  ) => {
-    setLoading(true);
-    try {
-      //TODO
-      // const response = await fetch(
-      //   `/api/getData?year=${year}&month=${month}&day=${day}`
-      // );
-      // if (!response.ok) {
-      //   throw new Error("Failed to fetch schedule data");
-      // }
-      // const data = await response.json();
-      const data = sampleSchedules;
-      setSchedules(data);
-    } catch (error) {
-      console.error("Error fetching schedule data:", error);
-      // 에러 발생 시 기본 데이터 사용
-      setSchedules(sampleSchedules);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // 페이지 첫 로딩 시 선택된 날짜의 스케줄 데이터를 가져옴
-  useEffect(() => {
-    fetchScheduleData(currentYear, currentMonth, selectedDay);
-  }, [currentYear, currentMonth, selectedDay]);
-
   // 페이지 첫 로딩 시 월 데이터 초기화
   useEffect(() => {
     const initializeMonthData = async () => {
-      console.log("Initializing month data for:", todayYear, todayMonth);
       const newMonthData = await generateMonthData(todayYear, todayMonth);
-      console.log("Generated month data:", newMonthData);
       setMonthData(newMonthData);
+
+      const weekData = await generateWeekData(
+        todayYear,
+        todayMonth,
+        todayDate,
+        dayList
+      );
+      setWeekDates(weekData);
+      const selectedDaySchedule = findSelectedDaySchedule(
+        todayDate,
+        currentMonth,
+        currentYear
+      );
+
+      setSchedules(
+        convertSchedules(
+          selectedDaySchedule ? selectedDaySchedule.scheduleList : []
+        )
+      );
     };
     initializeMonthData();
   }, []);
@@ -822,9 +725,14 @@ const MyCalendarPage = () => {
     const updateMonthData = async () => {
       const newMonthData = await generateMonthData(currentYear, currentMonth);
       setMonthData(newMonthData);
+      const weekData = await generateWeekData(
+        currentYear,
+        currentMonth,
+        selectedDay
+      );
+      setWeekDates(weekData);
     };
     updateMonthData();
-    setWeekDates(generateWeekData(currentYear, currentMonth, selectedDay));
   }, [currentYear, currentMonth]);
 
   return (
@@ -996,7 +904,7 @@ const MyCalendarPage = () => {
                     <EventSubtitle>{schedule.subtitle}</EventSubtitle>
                   )}
                 </EventDetails>
-                {schedule.action && (
+                {schedule.action && schedule.action !== "개인" && (
                   <ActionButtonWrapper>
                     <ActionButton
                       src={
