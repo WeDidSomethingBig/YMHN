@@ -1,6 +1,12 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
-import { useParams } from 'react-router-dom';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import SessionCard from '../components/SessionCard';
+import type { SessionStatus } from '../components/SessionCard';
+import { useParams, useNavigate } from 'react-router-dom';
+import heartIcon from '../assets/heartIcon.svg';
+import emptyHeartIcon from '../assets/emptyHeart.svg';
+import { useState, useEffect } from 'react';
+import { TicketingDetailService, type TicketingDetailResponseRO } from '../services/TicketingDetailService';
 
 const Container = styled.div`
   max-width: 412px;
@@ -14,8 +20,9 @@ const TopInfo = styled.div`
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 16px;
-  margin: 32px 0 16px 0;
+  gap: 6px;
+  margin: 12px 0 16px 0;
+  padding: 0 18px 0 9px;
 `;
 
 const Poster = styled.img`
@@ -30,11 +37,11 @@ const InfoCol = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  position: relative;
 `;
 
 const ShowTitle = styled.div`
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   color: #3F3F3F;
 `;
@@ -43,101 +50,277 @@ const Status = styled.div`
   display: inline-block;
   background: #EC5655;
   color: #fff;
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 700;
   border-radius: 3px;
   padding: 2px 10px;
   margin-bottom: 4px;
+  align-self: flex-start;
 `;
 
 const OpenInfo = styled.div`
-  font-size: 13px;
+  font-size: 10px;
   color: rgba(0,0,0,0.8);
   font-weight: 500;
-  margin-bottom: 2px;
+  line-height: 18px;
+  letter-spacing: 0%;
+  margin-bottom: 0px;
 `;
 
-const SectionTitle = styled.div`
-  font-size: 20px;
+const TicketLink = styled.div`
+  font-size: 10px;
+  color: #000;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0%;
+  margin-bottom: 0px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+`;
+
+const LabelText = styled.span`
+  white-space: nowrap;
+  flex-shrink: 0;
+`;
+
+const LinkText = styled.span`
+  color: #8B6852;
+  text-decoration: underline;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+`;
+
+const HeartIcon = styled.img`
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+`;
+
+const TabContainer = styled.div`
+  display: flex;
+  padding: 0 0px;
+  margin: 0px 0 2px 0;
+  border-bottom: 1px solid #E5E3D0;
+  position: relative;
+`;
+
+const TabDivider = styled.div`
+  width: 1px;
+  height: 24px;
+  background-color: #E5E3D0;
+  margin: auto 0;
+`;
+
+const Tab = styled.div<{ isActive: boolean }>`
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: ${props => props.isActive ? '600' : '400'};
+  color: ${props => props.isActive ? '#8B6852' : '#999'};
+  cursor: pointer;
+  line-height: 140%;
+  letter-spacing: 0%;
+  font-family: 'Pretendard', sans-serif;
+`;
+
+const SectionContainer = styled.div`
+  padding: 0 20px;
+`;
+
+const MonthHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0 16px 0;
+`;
+
+const MonthTitle = styled.div`
+  font-size: 18px;
   font-weight: 700;
   color: #8B6852;
-  margin: 32px 0 12px 0;
+`;
+
+const FilterContainer = styled.div`
+  display: flex;
+  background: #F5F5F5;
+  border-radius: 20px;
+  padding: 4px;
+  gap: 0;
+  height: 38px;
+  align-items: center;
+`;
+
+const FilterButton = styled.button<{ isActive: boolean }>`
+  width: 60px;
+  height: 30px;
+  min-width: 60px;
+  min-height: 20px;
+  border-radius: 16px;
+  border: none;
+  outline: none;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Pretendard', sans-serif;
+  line-height: 20px;
+  letter-spacing: -0.08px;
+  cursor: pointer;
+  background: ${props => props.isActive ? '#FEECAA' : 'transparent'};
+  color: ${props => props.isActive ? '#8B6852' : '#999'};
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const SessionList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
-`;
-
-const SessionCard = styled.div`
-  background: #fff;
-  border: 1px solid rgba(139,104,82,0.5);
-  box-shadow: 0 2px 4px rgba(139,104,82,0.15);
-  border-radius: 15px;
-  padding: 16px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-`;
-
-const SessionTime = styled.div`
-  font-size: 16px;
-  font-weight: 700;
-  color: #8B6852;
-  min-width: 120px;
-`;
-
-const SessionCast = styled.div`
-  font-size: 16px;
-  color: #8B6852;
-  font-weight: 600;
+  margin-top: 16px;
 `;
 
 const TicketingDetailPage = () => {
   const { ticketingId } = useParams();
-  // 샘플 데이터 (실제론 ticketingId로 fetch)
+  const [activeTab, setActiveTab] = useState<'sessions' | 'details'>('sessions');
+  const [isLiked, setIsLiked] = useState(true); // 기본값은 좋아요 상태
+  const [activeFilter, setActiveFilter] = useState<'all' | 'selected'>('all');
+  const [ticketingData, setTicketingData] = useState<TicketingDetailResponseRO | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // API에서 데이터 가져오기
+  useEffect(() => {
+    const fetchTicketingDetail = async () => {
+      if (!ticketingId) {
+        setError('티켓팅 ID가 없습니다.');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const data = await TicketingDetailService.getTicketingDetail(parseInt(ticketingId));
+        setTicketingData(data);
+        // API에서 받은 isPreferred 상태로 초기화
+        setIsLiked(data.performanceInfo.isPreferred);
+      } catch (err) {
+        console.error('Error fetching ticketing detail:', err);
+        setError('티켓팅 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTicketingDetail();
+  }, [ticketingId]);
+
+  const navigate = useNavigate();
+
+  // 로딩 중일 때 표시
+  if (loading) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#8b6852' }}>
+            로딩 중...
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 에러가 있을 때 표시
+  if (error || !ticketingData) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#ff6b6b' }}>
+            {error || '티켓팅 정보를 불러올 수 없습니다.'}
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 필터링된 세션 데이터 생성
+  const getFilteredSessions = () => {
+    if (!ticketingData) return [];
+    
+    const sessions = ticketingData.sessions;
+    
+    if (activeFilter === 'selected') {
+      // WISH와 OWNED 상태의 세션만 필터링
+      return sessions.filter(session => 
+        session.ticketingState === 'WISH' || session.ticketingState === 'OWNED'
+      );
+    }
+    
+    // '전체' 필터일 때는 모든 세션 반환
+    return sessions;
+  };
+
+  // 세션을 달별로 그룹화하는 함수
+  const groupSessionsByMonth = (sessions: any[]) => {
+    const grouped: { [key: string]: { title: string; sessions: any[] } } = {};
+    
+    sessions.forEach(session => {
+      const date = new Date(session.datetime);
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthTitle = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+      
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = {
+          title: monthTitle,
+          sessions: []
+        };
+      }
+      
+      grouped[monthKey].sessions.push(session);
+    });
+    
+    // 날짜순으로 정렬
+    return Object.values(grouped).sort((a, b) => {
+      const dateA = new Date(a.sessions[0].datetime);
+      const dateB = new Date(b.sessions[0].datetime);
+      return dateA.getTime() - dateB.getTime();
+    });
+  };
+
+  // API 데이터를 기반으로 표시할 정보 구성
   const show = {
-    title: '[뮤지컬] 멤피스',
-    status: '공연중',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
-    openDate: '7월 28일(월) 오후 4시',
-    openRound: '마지막 티켓팅',
-    openPeriod: '8월 26일(화) ~ 9월 14일(일)',
-    ticketLinks: [
-      { label: '예스24', url: 'https://ticket.yes24.com/' },
-      { label: '인터파크', url: 'https://ticket.interpark.com/' },
-    ],
-    sessions: [
-      {
-        id: 1,
-        time: '2025년 7월 25일 (금) 20:00',
-        cast: '김재범, 정재환, 박상혁, 박선영, 임태현',
-        highlight: true,
-      },
-      {
-        id: 2,
-        time: '2025년 7월 26일 (토) 15:00',
-        cast: '고상호, 안지환, 김서환, 정서안, 김준식',
-        highlight: false,
-      },
-      {
-        id: 3,
-        time: '2025년 7월 26일 (토) 19:00',
-        cast: '김재범, 김바다, 김서환, 박주혁, 김준식',
-        highlight: false,
-      },
-      {
-        id: 4,
-        time: '2025년 7월 27일 (일) 14:00',
-        cast: '안재영, 임준혁, 강찬, 박선영, 임태현',
-        highlight: false,
-      },
-    ],
+    title: ticketingData.performanceInfo.name,
+    status: ticketingData.performanceInfo.state === 'ONGOING' ? '공연중' : '공연종료',
+    poster: ticketingData.performanceInfo.poster,
+    openDate: new Date(ticketingData.roundInfo.openStart).toLocaleString('ko-KR', {
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+      hour: 'numeric',
+      minute: 'numeric'
+    }),
+    openRound: `${ticketingData.roundInfo.roundNum}차 티켓팅`,
+    openPeriod: `${new Date(ticketingData.roundInfo.openStart).toLocaleDateString('ko-KR')} ~ ${new Date(ticketingData.roundInfo.openEnd).toLocaleDateString('ko-KR')}`,
+    ticketLinks: ticketingData.performanceInfo.platforms,
+    groupedSessions: groupSessionsByMonth(getFilteredSessions()),
   };
 
   return (
-    <PageContainer>
+    <>
+      <HeaderNavigation onBack={() => navigate(-1)} />
       <Container>
         <TopInfo>
           <Poster src={show.poster} alt={show.title} />
@@ -147,26 +330,177 @@ const TicketingDetailPage = () => {
             <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
-            {show.ticketLinks.map(link => (
-              <OpenInfo key={link.url}>
-                <a href={link.url} target="_blank" rel="noopener noreferrer" style={{color:'#8B6852',textDecoration:'underline'}}>
-                  {link.label} {link.url}
-                </a>
-              </OpenInfo>
-            ))}
+            {show.ticketLinks && show.ticketLinks.length > 0 && (
+              <TicketLink>
+                <LabelText>티켓링크 :</LabelText>
+                <LinkText>
+                  {show.ticketLinks.map(platform => platform.name).join(', ')}
+                </LinkText>
+              </TicketLink>
+            )}
+            <HeartIcon 
+              src={isLiked ? heartIcon : emptyHeartIcon} 
+              alt="좋아요" 
+              onClick={() => {
+                setIsLiked(!isLiked);
+                // TODO: API 호출 추가
+                // if (isLiked) {
+                //   // 좋아요 취소 API 호출
+                //   // await unlikeShow(ticketingId);
+                // } else {
+                //   // 좋아요 추가 API 호출
+                //   // await likeShow(ticketingId);
+                // }
+              }}
+            />
           </InfoCol>
         </TopInfo>
-        <SectionTitle>회차 정보</SectionTitle>
-        <SessionList>
-          {show.sessions.map(session => (
-            <SessionCard key={session.id} style={session.highlight ? {background:'#F7F6EC', border:'1.5px solid #E5E3D0'} : {}}>
-              <SessionTime>{session.time}</SessionTime>
-              <SessionCast>{session.cast}</SessionCast>
-            </SessionCard>
-          ))}
-        </SessionList>
+        
+        <TabContainer>
+          <Tab 
+            isActive={activeTab === 'sessions'} 
+            onClick={() => setActiveTab('sessions')}
+          >
+            회차정보
+          </Tab>
+          <TabDivider />
+          <Tab 
+            isActive={activeTab === 'details'} 
+            onClick={() => setActiveTab('details')}
+          >
+            상세정보
+          </Tab>
+        </TabContainer>
+        
+        {activeTab === 'sessions' && (
+          <SectionContainer>
+            {show.groupedSessions.length === 0 ? (
+              <div>
+                <MonthHeader>
+                  <FilterContainer>
+                    <FilterButton 
+                      isActive={activeFilter === 'all'}
+                      onClick={() => setActiveFilter('all')}
+                    >
+                      전체
+                    </FilterButton>
+                    <FilterButton 
+                      isActive={activeFilter === 'selected'}
+                      onClick={() => setActiveFilter('selected')}
+                    >
+                      선택
+                    </FilterButton>
+                  </FilterContainer>
+                </MonthHeader>
+                <div style={{ 
+                  textAlign: 'center', 
+                  color: '#8b6852', 
+                  padding: '40px 20px',
+                  fontSize: '14px'
+                }}>
+                  {activeFilter === 'selected' ? '선호하는 회차가 없습니다.' : '회차 정보가 없습니다.'}
+                </div>
+              </div>
+            ) : (
+              show.groupedSessions.map((monthGroup, monthIndex) => (
+                <div key={monthIndex}>
+                  <MonthHeader>
+                    <FilterContainer>
+                      <FilterButton 
+                        isActive={activeFilter === 'all'}
+                        onClick={() => setActiveFilter('all')}
+                      >
+                        전체
+                      </FilterButton>
+                      <FilterButton 
+                        isActive={activeFilter === 'selected'}
+                        onClick={() => setActiveFilter('selected')}
+                      >
+                        선택
+                      </FilterButton>
+                    </FilterContainer>
+                    <MonthTitle>{monthGroup.title}</MonthTitle>
+                  </MonthHeader>
+                  <SessionList>
+                    {monthGroup.sessions.map((session: any) => {
+                      const sessionData = {
+                        id: session.sessionId,
+                        time: new Date(session.datetime).toLocaleString('ko-KR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          weekday: 'long',
+                          hour: 'numeric',
+                          minute: 'numeric'
+                        }),
+                        cast: session.actorList,
+                        status: (() => {
+                          switch (session.ticketingState) {
+                            case 'WISH':
+                              return 'liked' as SessionStatus;
+                            case 'OWNED':
+                              return 'owned' as SessionStatus;
+                            case 'NONE':
+                            default:
+                              return 'normal' as SessionStatus;
+                          }
+                        })(),
+                        isSelected: session.ticketingState === 'WISH',
+                      };
+
+                      return (
+                        <SessionCard
+                          key={session.sessionId}
+                          time={sessionData.time}
+                          cast={sessionData.cast}
+                          status={sessionData.status}
+                          isSelected={sessionData.isSelected}
+                        />
+                      );
+                    })}
+                  </SessionList>
+                </div>
+              ))
+            )}
+          </SectionContainer>
+        )}
+        
+        {activeTab === 'details' && (
+          <SectionContainer>
+            <div style={{ padding: '20px' }}>
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {ticketingData.performanceInfo.infoImages && ticketingData.performanceInfo.infoImages.length > 0 ? (
+                    ticketingData.performanceInfo.infoImages.map((imageUrl, index) => (
+                      <img 
+                        key={index}
+                        src={imageUrl} 
+                        alt={`상세 정보 이미지 ${index + 1}`}
+                        style={{ 
+                          width: '100%', 
+                          height: 'auto', 
+                          borderRadius: '8px',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    ))
+                  ) : (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      color: '#999', 
+                      padding: '40px 20px',
+                      fontSize: '14px'
+                    }}>
+                      상세 정보 이미지가 없습니다.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </SectionContainer>
+        )}
       </Container>
-    </PageContainer>
+    </>
   );
 };
 

@@ -3,22 +3,24 @@ package com.ssafy.YMHN.domain.ticket.service;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
-import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
 import com.ssafy.YMHN.domain.ticket.util.S3Util;
+import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,7 +34,7 @@ public class TicketService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member) throws IOException {
+    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -75,5 +77,51 @@ public class TicketService {
         }
 
         return responseDto;
+    }
+
+    public List<TicketResponseDto> getMyTickets(Member member) {
+        List<Ticket> ownedTicketList = ticketRepository.findAllByMember(member);
+
+        List<TicketResponseDto> ticketResponseDtoList = new ArrayList<>();
+        for (Ticket ticket : ownedTicketList) {
+            ticketResponseDtoList.add(TicketResponseDto.of(ticket));
+        }
+
+        return ticketResponseDtoList;
+    }
+
+    public TicketDetailResponseDto getTicketDetails(Long ticketId, Member member) {
+        Ticket ticket = ticketRepository.findByIdAndMember(ticketId, member)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        return TicketDetailResponseDto.of(ticket);
+    }
+
+    // 티켓 수정
+    @Transactional
+    public void updateTicket(Long memberId, Long ticketId, UpdateTicketRequestDto requestDto) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
+        if(!ticket.getMember().getId().equals(memberId)) {
+            throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
+        }
+
+        // 테이블 즉시 수정, repository 호출해서 save 할 필요 없음
+        ticket.update(requestDto);
+    }
+
+    // 티켓 삭제
+    @Transactional
+    public void removeTicket(Long memberId, Long ticketId) {
+        Ticket ticket =  ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
+
+        if(!ticket.getMember().getId().equals(memberId)) {
+            throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
+        }
+
+        ticketRepository.delete(ticket);
     }
 }

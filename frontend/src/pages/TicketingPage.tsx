@@ -1,8 +1,10 @@
 import styled from "styled-components";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import SearchBar from "../components/SearchBar";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
-import { useSwipeable } from "react-swipeable";
+import { TicketingService } from "../services/TicketingService";
+import type { TicketingPerformanceRO } from "../services/TicketingService";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -99,6 +101,7 @@ const MonthDayCell = styled.div<{
 const ScheduleSection = styled.div`
   background: #fffcf5;
   flex: 1;
+  margin-bottom: 40px;
 `;
 
 const ScheduleHeader = styled.div`
@@ -172,29 +175,8 @@ const HeartIcon = styled.img`
   flex-shrink: 0;
 `;
 
-// Sample data based on the image
-const sampleSchedules = [
-  {
-    id: 1,
-    time: "11:00",
-    title: "4차 - [뮤지컬] 멤피스",
-    subtitle: "",
-    poster: "/gatsby-poster.jpg",
-    isLiked: true,
-    isPreferred: true,
-    roundNum: 1,
-  },
-  {
-    id: 2,
-    time: "14:00",
-    title: "2차 - [연극] 우리 노래방...",
-    subtitle: "",
-    poster: "/gatsby-poster.jpg",
-    isLiked: true,
-    isPreferred: false,
-    roundNum: 1,
-  },
-];
+// 빈 배열로 초기화 (API에서 데이터를 가져올 예정)
+const initialSchedules: TicketingPerformanceRO[] = [];
 
 // 동적으로 월 데이터를 생성하는 함수
 const generateMonthData = (year: number, month: number) => {
@@ -244,7 +226,7 @@ const TicketingPage = () => {
   );
   const [currentMonth, setCurrentMonth] = useState(todayMonth);
   const [currentYear, setCurrentYear] = useState(todayYear);
-  const [schedules, setSchedules] = useState(sampleSchedules);
+  const [schedules, setSchedules] = useState<TicketingPerformanceRO[]>(initialSchedules);
   const [loading, setLoading] = useState(false);
   const [monthData, setMonthData] = useState(() =>
     generateMonthData(todayYear, todayMonth)
@@ -294,11 +276,21 @@ const TicketingPage = () => {
     setMonthData(generateMonthData(newYear, newMonth));
   };
 
-  const handleScheduleItemClick = (schedule: any) => {
-    navigate("/ticketing/" + schedule.id);
+  const handleScheduleItemClick = (schedule: TicketingPerformanceRO) => {
+    navigate("/ticketing/" + schedule.roundId);
   };
 
-  const handleHeartClick = async (schedule: any, e: React.MouseEvent) => {
+  const handleSearch = (query: string) => {
+    // 티켓팅 페이지에서 검색할 때는 source를 "ticketing"으로 설정
+    navigate("/search", { 
+      state: { 
+        query: query, 
+        source: "ticketing" 
+      } 
+    });
+  };
+
+  const handleHeartClick = async (schedule: TicketingPerformanceRO, e: React.MouseEvent) => {
     e.stopPropagation(); // 부모 요소의 클릭 이벤트 방지
 
     try {
@@ -309,14 +301,14 @@ const TicketingPage = () => {
       //     "Content-Type": "application/json",
       //   },
       //   body: JSON.stringify({
-      //     performanceId: schedule.id
+      //     performanceId: schedule.performanceId
       //   }),
       // });
       // if (response.ok) {
       //   // 성공적으로 좋아요 상태가 변경되면 스케줄 목록 업데이트
       //   setSchedules((prevSchedules) =>
       //     prevSchedules.map((s) =>
-      //       s.id === schedule.id ? { ...s, isLiked: !s.isLiked } : s
+      //       s.roundId === schedule.roundId ? { ...s, isPreferred: !s.isPreferred } : s
       //     )
       //   );
       // }
@@ -325,7 +317,7 @@ const TicketingPage = () => {
     }
   };
 
-  // TODO API에서 스케줄 데이터를 가져오는 함수
+  // API에서 스케줄 데이터를 가져오는 함수
   const fetchScheduleData = async (
     year: number,
     month: number,
@@ -333,21 +325,12 @@ const TicketingPage = () => {
   ) => {
     setLoading(true);
     try {
-      //TODO
-      // const response = await fetch(
-      //   `/calendar/ticketing?type=date&year=${year}&month=${month}&day=${day}`
-      // );
-      // if (!response.ok) {
-      //   throw new Error("Failed to fetch schedule data");
-      // }
-      // const data = await response.json();
-      console.log("fetchScheduleData", year, month, day);
-      const data = sampleSchedules;
+      const data = await TicketingService.getTicketingByDate(year, month, day);
       setSchedules(data);
     } catch (error) {
       console.error("Error fetching schedule data:", error);
-      // 에러 발생 시 기본 데이터 사용
-      setSchedules(sampleSchedules);
+      // 에러 발생 시 빈 배열로 설정
+      setSchedules([]);
     } finally {
       setLoading(false);
     }
@@ -375,6 +358,12 @@ const TicketingPage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
+      <SearchBar
+        placeholder="티켓팅 검색어를 입력해보라냥"
+        onSearch={handleSearch}
+        source="ticketing"
+      />
+      
       {/* Month Navigation */}
       <MonthNav>
         <IconButton
@@ -441,28 +430,40 @@ const TicketingPage = () => {
             >
               로딩 중...
             </div>
+          ) : schedules.length === 0 ? (
+            <div
+              style={{ padding: "20px", textAlign: "center", color: "#8b6852" }}
+            >
+              해당 날짜에 티켓팅 일정이 없습니다.
+            </div>
           ) : (
-            schedules.map((schedule) => (
-              <ScheduleItem
-                key={schedule.id}
-                onClick={() => handleScheduleItemClick(schedule)}
-              >
-                <PosterImage src={schedule.poster} alt={schedule.title} />
-                <TimeColumn>{schedule.time}</TimeColumn>
-                <EventDetails>
-                  <EventTitle>{schedule.title}</EventTitle>
-                </EventDetails>
-                <HeartIcon
-                  src={
-                    schedule.isPreferred
-                      ? "/heart-menu2.svg"
-                      : "/heart-menu.svg"
-                  }
-                  alt="Like"
-                  onClick={(e) => handleHeartClick(schedule, e)}
-                />
-              </ScheduleItem>
-            ))
+            schedules.map((schedule) => {
+              // ticketingDatetime에서 시간 추출 (HH:mm 형식)
+              const ticketingTime = new Date(schedule.ticketingDatetime);
+              const timeString = ticketingTime.toLocaleTimeString('ko-KR', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              });
+
+              return (
+                <ScheduleItem
+                  key={schedule.roundId}
+                  onClick={() => handleScheduleItemClick(schedule)}
+                >
+                  <PosterImage src={schedule.poster} alt={schedule.name} />
+                  <TimeColumn>{timeString}</TimeColumn>
+                  <EventDetails>
+                    <EventTitle>{schedule.name}</EventTitle>
+                  </EventDetails>
+                  <HeartIcon
+                    src={schedule.isPreferred ? "/heart-menu.svg" : "/heart-menu2.svg"}
+                    alt="Like"
+                    onClick={(e) => handleHeartClick(schedule, e)}
+                  />
+                </ScheduleItem>
+              );
+            })
           )}
         </ScheduleList>
       </ScheduleSection>

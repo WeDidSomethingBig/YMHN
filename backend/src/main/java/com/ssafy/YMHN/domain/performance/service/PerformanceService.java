@@ -1,11 +1,10 @@
 package com.ssafy.YMHN.domain.performance.service;
 
+import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.dto.*;
-import com.ssafy.YMHN.domain.performance.entity.Performance;
-import com.ssafy.YMHN.domain.performance.entity.PerformanceState;
-import com.ssafy.YMHN.domain.performance.entity.Round;
-import com.ssafy.YMHN.domain.performance.entity.Cast;
+import com.ssafy.YMHN.domain.performance.entity.*;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
+import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
 import com.ssafy.YMHN.domain.performance.repository.CastRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -25,6 +24,7 @@ public class PerformanceService {
     private final PerformanceRepository performanceRepository;
     private final RoundRepository roundRepository;
     private final CastRepository castRepository;
+    private final PreferredPerformanceRepository preferredPerformanceRepository;
     
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
         if ("name".equals(request.getType())) {
@@ -219,4 +219,41 @@ public class PerformanceService {
                 .recommendationList(recommendationList)
                 .build();
     }
-} 
+
+    // 선호 공연 조회
+    public PerformancePreferenceResponseDto getPreferencePerformance(Long memberId) {
+        List<PreferredPerformance> preferredPerformances = preferredPerformanceRepository.findAllByMemberId(memberId);
+
+        List<PerformanceResponse> preferredPerformanceList = preferredPerformances.stream()
+                .map( preferredPerformance -> PerformanceResponse.from(preferredPerformance.getPerformance()))
+                .collect(Collectors.toList());
+
+        return new PerformancePreferenceResponseDto(preferredPerformanceList);
+    }
+
+    // 선호 공연 등록
+    public void insertPreferencePerformance(Member member, Long performanceId) {
+        Performance performance = performanceRepository.findById(performanceId)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
+
+        if(preferredPerformanceRepository.existsByMemberIdAndPerformanceId(member.getId(), performanceId)) {
+            throw new PerformanceException(ErrorCode.PERFORMANCE_ALREADY_EXISTS);
+        }
+
+        PreferredPerformance preferredPerformance = PreferredPerformance.builder()
+                .member(member)
+                .performance(performance)
+                .build();
+
+        preferredPerformanceRepository.save(preferredPerformance);
+    }
+
+    // 선호 공연 삭제
+    public void deletePreferencePerformance(Member member, Long performanceId) {
+        PreferredPerformance preferredPerformance = preferredPerformanceRepository.findByMemberIdAndPerformanceId(member.getId(), performanceId)
+                        .orElseThrow(() ->  new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
+
+        preferredPerformanceRepository.delete(preferredPerformance);
+
+    }
+}

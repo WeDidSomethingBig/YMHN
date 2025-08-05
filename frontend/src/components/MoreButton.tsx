@@ -4,7 +4,7 @@ const ButtonContainer = styled.div`
   width: 100%;
   display: flex;
   justify-content: center;
-  margin-bottom: 32px;
+  margin-bottom: 40px;
 `;
 
 const Button = styled.button`
@@ -20,6 +20,7 @@ const Button = styled.button`
   text-align: center;
   cursor: pointer;
   transition: background 0.2s;
+  margin-bottom: 20px;
   &:hover {
     background: #FFF3CD;
   }

@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 interface HeaderNavigationProps {
   onBack?: () => void;
   onUserClick?: () => void;
+  showBackButton?: boolean;
+  showUserButton?: boolean;
 }
 
 const HeaderContainer = styled.header`
@@ -17,7 +19,7 @@ const HeaderContainer = styled.header`
   position: relative;
   z-index: 10;
   border-bottom: 0;
-  padding: 0 18px;
+  padding: 0 8px;
   box-sizing: border-box;
 `;
 const Side = styled.div`
@@ -38,6 +40,16 @@ const BackButton = styled.button`
   cursor: pointer;
   font-size: 2rem;
   color: #B89675;
+  
+  &:focus {
+    outline: none;
+    border: none;
+  }
+  
+  &:active {
+    outline: none;
+    border: none;
+  }
 `;
 const Logo = styled.div`
   display: flex;
@@ -46,6 +58,7 @@ const Logo = styled.div`
   flex: 1;
   text-align: center;
   height: 68px;
+  cursor: pointer;
 `;
 const UserIcon = styled.button`
   width: 44px;
@@ -59,22 +72,31 @@ const UserIcon = styled.button`
   padding: 0;
 `;
 
-const HeaderNavigation = ({ onBack, onUserClick }: HeaderNavigationProps) => {
+const HeaderNavigation = ({ 
+  onBack, 
+  onUserClick, 
+  showBackButton = true, 
+  showUserButton = true 
+}: HeaderNavigationProps) => {
   const navigate = useNavigate();
   return (
     <HeaderContainer>
       <Side>
-        <BackButton onClick={onBack ? onBack : () => navigate(-1)} aria-label="뒤로가기">
-          &#8592;
-        </BackButton>
+        {showBackButton && (
+          <BackButton onClick={onBack ? onBack : () => navigate(-1)} aria-label="뒤로가기">
+            &#8592;
+          </BackButton>
+        )}
       </Side>
-      <Logo>
+      <Logo onClick={() => navigate('/')}>
         <img src="/Logo.svg" alt="로고" style={{ height: '56px', objectFit: 'contain' }} />
       </Logo>
       <Side>
-        <UserIcon onClick={onUserClick} aria-label="유저">
-          <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
-        </UserIcon>
+        {showUserButton && (
+          <UserIcon onClick={onUserClick} aria-label="유저">
+            <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+          </UserIcon>
+        )}
       </Side>
     </HeaderContainer>
   );

@@ -1,373 +1,546 @@
 import styled from 'styled-components';
-import PageContainer from '../components/Layout/PageContainer';
-import { useState } from 'react';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import SessionCard from '../components/SessionCard';
+import type { SessionStatus } from '../components/SessionCard';
+import { useParams, useNavigate } from 'react-router-dom';
+import heartIcon from '../assets/heartIcon.svg';
+import emptyHeartIcon from '../assets/emptyHeart.svg';
+import { useState, useEffect } from 'react';
+import { performanceService, type PerformanceDetailResponse } from '../services/PerformanceService';
 
-const TopRow = styled.div`
+const Container = styled.div`
+  max-width: 412px;
+  margin: 0 auto;
+  background: #fff;
+  min-height: 100vh;
+  padding-bottom: 32px;
+`;
+
+const TopInfo = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  width: 100%;
-`;
-
-const BackBtn = styled.button`
-  background: none;
-  border: none;
-  font-size: 32px;
-  color: #A67C52;
-  margin-left: 8px;
-  cursor: pointer;
-`;
-
-const Logo = styled.div`
-  flex: 1;
-  text-align: center;
-  font-size: 32px;
-  font-family: 'Pretendard', sans-serif;
-  font-weight: 700;
-  color: #F9D77E;
-  letter-spacing: 2px;
-`;
-
-const MenuBtn = styled.button`
-  background: none;
-  border: none;
-  font-size: 32px;
-  color: #A67C52;
-  margin-right: 8px;
-  cursor: pointer;
-`;
-
-const InfoRow = styled.div`
-  display: flex;
+  flex-direction: row;
   align-items: flex-start;
-  margin-top: 24px;
-  width: 100%;
+  gap: 6px;
+  margin: 12px 0 16px 0;
+  padding: 0 18px 0 9px;
 `;
 
 const Poster = styled.img`
-  width: 140px;
-  height: 180px;
-  border-radius: 16px;
+  width: 120px;
+  height: 160px;
+  border-radius: 8px;
   object-fit: cover;
-  margin-right: 24px;
+  background: #eee;
 `;
 
 const InfoCol = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  position: relative;
+`;
+
+const ShowTitle = styled.div`
+  font-size: 17px;
+  font-weight: 700;
+  color: #3F3F3F;
 `;
 
 const Status = styled.div`
   display: inline-block;
   background: #EC5655;
   color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 8px;
-  padding: 4px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 3px;
+  padding: 2px 10px;
   margin-bottom: 4px;
+  align-self: flex-start;
 `;
 
-const Title = styled.div`
-  font-size: 24px;
-  font-weight: 700;
-  color: #444;
+const OpenInfo = styled.div`
+  font-size: 10px;
+  color: rgba(0,0,0,0.8);
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0%;
+  margin-bottom: 0px;
 `;
 
-const Period = styled.div`
-  font-size: 16px;
-  color: #888;
-`;
-
-const Runtime = styled.div`
-  font-size: 16px;
-  color: #888;
-`;
-
-const HeartBtn = styled.button`
-  background: none;
-  border: none;
-  font-size: 32px;
-  color: #D9D9D9;
-  margin-left: 8px;
+const HeartIcon = styled.img`
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
 `;
 
-const TabRow = styled.div`
+const TabContainer = styled.div`
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 32px 0 0 0;
-  border-bottom: 1.5px solid #E0E0E0;
-  width: 100%;
+  padding: 0 0px;
+  margin: 0px 0 2px 0;
+  border-bottom: 1px solid #E5E3D0;
+  position: relative;
 `;
 
-const Tab = styled.button<{ active?: boolean }>`
-  background: none;
-  border: none;
-  font-size: 20px;
-  font-weight: 700;
-  color: ${props => props.active ? '#8B6852' : '#BCA89B'};
-  border-bottom: ${props => props.active ? '2.5px solid #8B6852' : 'none'};
-  padding: 0 8px 8px 8px;
+const TabDivider = styled.div`
+  width: 1px;
+  height: 24px;
+  background-color: #E5E3D0;
+  margin: auto 0;
+`;
+
+const Tab = styled.div<{ isActive: boolean }>`
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: ${props => props.isActive ? '600' : '400'};
+  color: ${props => props.isActive ? '#8B6852' : '#999'};
   cursor: pointer;
+  line-height: 140%;
+  letter-spacing: 0%;
+  font-family: 'Pretendard', sans-serif;
 `;
 
-const FilterRow = styled.div`
+const SectionContainer = styled.div`
+  padding: 0 20px;
+`;
+
+const MonthHeader = styled.div`
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
   margin: 24px 0 16px 0;
-  width: 100%;
-`;
-
-const FilterBtn = styled.button<{ active?: boolean }>`
-  background: ${props => props.active ? '#FFF4CE' : '#F6F6F6'};
-  color: #8B6852;
-  border: none;
-  border-radius: 20px;
-  font-size: 18px;
-  font-weight: 600;
-  padding: 8px 24px;
-  cursor: pointer;
-  transition: background 0.2s;
-`;
-
-const SectionTitle = styled.div`
-  font-size: 22px;
-  font-weight: 700;
-  color: #8B6852;
-  margin: 32px 0 12px 0;
-  width: 100%;
-`;
-
-const MonthGroup = styled.div`
-  margin-bottom: 32px;
-  width: 100%;
 `;
 
 const MonthTitle = styled.div`
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #8B6852;
+`;
+
+const FilterContainer = styled.div`
+  display: flex;
+  background: #F5F5F5;
+  border-radius: 20px;
+  padding: 4px;
+  gap: 0;
+  height: 38px;
+  align-items: center;
+`;
+
+const FilterButton = styled.button<{ isActive: boolean }>`
+  width: 50px;
+  height: 26px;
+  min-width: 50px;
+  min-height: 26px;
+  border-radius: 13px;
+  border: none;
+  outline: none;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Pretendard', sans-serif;
+  line-height: 16px;
+  letter-spacing: -0.08px;
+  cursor: pointer;
+  background: ${props => props.isActive ? '#FEECAA' : 'transparent'};
+  color: ${props => props.isActive ? '#8B6852' : '#999'};
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+`;
+
+const SessionList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+`;
+
+const RoleFilterContainer = styled.div`
+  margin: 24px 0 16px 0;
+`;
+
+const RoleFilterTitle = styled.div`
+  font-size: 16px;
   font-weight: 700;
   color: #8B6852;
   margin-bottom: 12px;
 `;
 
-const SessionCard = styled.div<{ selected?: boolean }>`
-  background: #fff;
-  border: 2px solid ${props => props.selected ? '#EC5655' : '#BCA89B'};
-  border-radius: 16px;
-  box-shadow: ${props => props.selected ? '0 4px 12px rgba(236,86,85,0.12)' : '0 2px 8px rgba(139,104,82,0.08)'};
-  padding: 16px 20px;
-  margin-bottom: 16px;
+const RoleFilterButtons = styled.div`
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 `;
 
-const Checkbox = styled.div<{ checked?: boolean }>`
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 2.5px solid ${props => props.checked ? '#EC5655' : '#BCA89B'};
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 2px;
-  font-size: 22px;
-  color: #EC5655;
-`;
-
-const CardInfo = styled.div`
-  flex: 1;
-`;
-
-const CardTitle = styled.div`
-  font-size: 18px;
-  font-weight: 700;
-  color: #8B6852;
-  margin-bottom: 4px;
-`;
-
-const CardCast = styled.div`
-  font-size: 16px;
-  color: #8B6852;
-  margin-bottom: 2px;
-  span {
-    color: #EC5655;
-    font-weight: 700;
-  }
-`;
-
-const CardDate = styled.div`
-  font-size: 15px;
-  color: #8B6852;
-`;
-
-// 샘플 데이터
-const show = {
-  title: '[뮤지컬] 멤피스',
-  status: '공연중',
-  period: '2025.7.11(월) - 2025.10.7(수)',
-  runtime: '155분',
-  poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
-};
-const months = [
-  {
-    year: 2025,
-    month: 7,
-    sessions: [
-      {
-        id: 1,
-        name: '마하고니',
-        cast: ['이아름솔', '이유리', '김주희'],
-        date: '2025년 7월 22일 (화) 20:00',
-        selected: true,
-      },
-      {
-        id: 2,
-        name: '마하고니',
-        cast: ['이아름솔', '이유리', '김주희'],
-        date: '2025년 7월 22일 (화) 20:00',
-        selected: false,
-      },
-    ],
-  },
-  {
-    year: 2025,
-    month: 8,
-    sessions: [
-      {
-        id: 3,
-        name: '마하고니',
-        cast: ['이아름솔', '이유리', '김주희'],
-        date: '2025년 7월 22일 (화) 20:00',
-        selected: false,
-      },
-    ],
-  },
-];
-
-const roles = [
-  { id: 1, name: '오스카' },
-  { id: 2, name: '보시' },
-  { id: 3, name: '로스' },
-  { id: 4, name: '엘리자베스' },
-  { id: 5, name: '코지' },
-  { id: 6, name: '윌리엄' },
-];
-const actors = [
-  { id: 1, name: '김주희' },
-  { id: 2, name: '정민주' },
-  { id: 3, name: '이유리' },
-];
-
-const FilterButton = styled.button<{ selected?: boolean; yellow?: boolean }>`
-  background: ${({ selected, yellow }) => selected ? (yellow ? '#FEECAA' : '#fff') : '#fff'};
-  color: #8B6852;
+const RoleFilterButton = styled.button<{ isSelected: boolean }>`
+  padding: 8px 16px;
+  border-radius: 20px;
   border: 1px solid #8B6852;
-  border-radius: 10px;
-  font-size: 16px;
+  background: ${props => props.isSelected ? '#FEECAA' : '#fff'};
+  color: #8B6852;
+  font-size: 12px;
   font-weight: 600;
-  padding: 4px 16px;
-  margin-right: 8px;
-  margin-bottom: 8px;
   cursor: pointer;
-  transition: background 0.2s, border 0.2s;
+  transition: all 0.2s ease;
 `;
 
 const PerformanceDetailPage = () => {
-  const [tab, setTab] = useState<'회차정보' | '상세정보'>('회차정보');
-  const [filter, setFilter] = useState<'날짜별' | '배우별'>('날짜별');
-  const [selectedRole, setSelectedRole] = useState(roles[0].id);
-  const [selectedActor, setSelectedActor] = useState(actors[0].id);
+  const { id } = useParams();
+  const performanceId = id; // id를 performanceId로 사용
+  const [activeTab, setActiveTab] = useState<'sessions' | 'details'>('sessions');
+  const [isLiked, setIsLiked] = useState(true);
+  const [activeFilter, setActiveFilter] = useState<'date' | 'cast'>('date');
+  const [selectedRole, setSelectedRole] = useState<string>('');
+  const [selectedActor, setSelectedActor] = useState<string>('');
+  const [performanceData, setPerformanceData] = useState<PerformanceDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // 배우별 탭에서 보여줄 회차 샘플 (실제론 필터링 필요)
-  const filteredSessions = months.flatMap(month => month.sessions)
-    .filter(session => filter === '배우별' ? session.cast.includes(actors.find(a => a.id === selectedActor)?.name || '') : true);
+  const navigate = useNavigate();
+
+  // API에서 데이터 가져오기
+  useEffect(() => {
+    const fetchPerformanceDetail = async () => {
+      if (!performanceId) {
+        setError('공연 ID가 없습니다.');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        let data: PerformanceDetailResponse;
+
+        if (activeFilter === 'date') {
+          data = await performanceService.getPerformanceDetailByDate(parseInt(performanceId));
+        } else {
+          data = await performanceService.getPerformanceDetailByCast(
+            parseInt(performanceId), 
+            selectedRole, 
+            selectedActor || undefined
+          );
+        }
+
+        setPerformanceData(data);
+      } catch (err) {
+        console.error('Error fetching performance detail:', err);
+        setError('공연 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPerformanceDetail();
+  }, [performanceId, activeFilter, selectedRole, selectedActor]);
+
+  // 로딩 중일 때 표시
+  if (loading) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#8b6852' }}>
+            로딩 중...
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 에러가 있을 때 표시
+  if (error || !performanceData) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div style={{ padding: '20px', textAlign: 'center', color: '#ff6b6b' }}>
+            {error || '공연 정보를 불러올 수 없습니다.'}
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 세션을 달별로 그룹화하는 함수
+  const groupSessionsByMonth = (sessions: any[]) => {
+    const grouped: { [key: string]: { title: string; sessions: any[] } } = {};
+    
+    sessions.forEach(session => {
+      // date와 time을 결합하여 날짜 객체 생성
+      const dateTimeStr = `${session.time}`;
+      const date = new Date(dateTimeStr);
+      
+      if (isNaN(date.getTime())) {
+        // 날짜 파싱에 실패한 경우 기본 그룹에 추가
+        const defaultKey = 'default';
+        if (!grouped[defaultKey]) {
+          grouped[defaultKey] = {
+            title: '기타',
+            sessions: []
+          };
+        }
+        grouped[defaultKey].sessions.push(session);
+        return;
+      }
+      
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthTitle = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+      
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = {
+          title: monthTitle,
+          sessions: []
+        };
+      }
+      
+      grouped[monthKey].sessions.push(session);
+    });
+    
+    // 날짜순으로 정렬
+    return Object.values(grouped).sort((a, b) => {
+      if (a.title === '기타') return 1;
+      if (b.title === '기타') return -1;
+      
+      const dateA = new Date(a.sessions[0].time);
+      const dateB = new Date(b.sessions[0].time);
+      return dateA.getTime() - dateB.getTime();
+    });
+  };
+
+  // API 데이터를 기반으로 표시할 정보 구성
+  const show = {
+    title: performanceData.result.performance.name,
+    status: performanceData.result.performance.state === '공연중' ? '공연중' : '공연종료',
+    poster: performanceData.result.performance.poster,
+    startDate: performanceData.result.performance.startDateTime,
+    endDate: performanceData.result.performance.endDateTime,
+    runTime: performanceData.result.performance.runTime,
+    genre: performanceData.result.performance.genre,
+    infoImages: performanceData.result.performance.infoImg,
+    sessions: performanceData.result.roundList.map((round, index) => ({
+      id: index,
+      time: `${round.date} ${round.time}`,
+      cast: round.actorList,
+      status: (index === 0 ? 'liked' : index === 1 ? 'owned' : 'normal') as SessionStatus,
+      isSelected: index === 0,
+    })),
+    roles: performanceData.result.roleList,
+  };
+
+  // 날짜별 필터링 시 달별로 그룹화된 세션
+  const groupedSessions = activeFilter === 'date' ? groupSessionsByMonth(show.sessions) : [];
+
+  const handleFilterChange = (filter: 'date' | 'cast') => {
+    setActiveFilter(filter);
+    setSelectedRole('');
+    setSelectedActor('');
+  };
+
+  const handleRoleSelect = (roleName: string) => {
+    if (selectedRole === roleName) {
+      setSelectedRole('');
+    } else {
+      setSelectedRole(roleName);
+    }
+    setSelectedActor('');
+  };
+
+  const handleActorSelect = (actorName: string) => {
+    setSelectedActor(actorName);
+  };
 
   return (
-    <PageContainer>
-      {/* MainSection, PageBg 등으로 감싸지 않고 바로 컨텐츠 렌더 */}
-      {/* TopRow 삭제됨 */}
-      <InfoRow>
-        <Poster src={show.poster} alt={show.title} />
-        <InfoCol>
-          <Status>{show.status}</Status>
-          <Title>{show.title}</Title>
-          <Period>{show.period}</Period>
-          <Runtime>공연시간 : {show.runtime}</Runtime>
-          <HeartBtn>♡</HeartBtn>
-        </InfoCol>
-      </InfoRow>
-      <TabRow>
-        <Tab active={tab === '회차정보'} onClick={() => setTab('회차정보')}>회차정보</Tab>
-        <Tab active={tab === '상세정보'} onClick={() => setTab('상세정보')}>상세정보</Tab>
-      </TabRow>
-      {tab === '회차정보' && (
-        <>
-          <FilterRow>
-            <FilterBtn active={filter === '날짜별'} onClick={() => setFilter('날짜별')}>날짜별</FilterBtn>
-            <FilterBtn active={filter === '배우별'} onClick={() => setFilter('배우별')}>배우별</FilterBtn>
-          </FilterRow>
-          {filter === '날짜별' && months.map(month => (
-            <MonthGroup key={month.month}>
-              <MonthTitle>{month.year}년 {month.month}월</MonthTitle>
-              {month.sessions.map(session => (
-                <SessionCard key={session.id} selected={session.selected}>
-                  <Checkbox checked={session.selected}>{session.selected ? '✔' : ''}</Checkbox>
-                  <CardInfo>
-                    <CardTitle>이름 : {session.name}</CardTitle>
-                    <CardCast>
-                      캐스트 : {session.cast.map((c, i) => c === '이유리' ? <span key={i}>{c}</span> : c).join(', ')}
-                    </CardCast>
-                    <CardDate>날짜 : {session.date}</CardDate>
-                  </CardInfo>
-                </SessionCard>
-              ))}
-            </MonthGroup>
-          ))}
-          {filter === '배우별' && (
-            <>
-              <div style={{margin:'24px 0 8px 0', fontWeight:700, color:'#8B6852', fontSize:'20px'}}>배역</div>
-              <div style={{display:'flex', flexWrap:'wrap', gap:'0'}}>
-                {roles.map(role => (
-                  <FilterButton key={role.id} selected={selectedRole === role.id} yellow={selectedRole === role.id} onClick={() => setSelectedRole(role.id)}>
-                    {role.name}
-                  </FilterButton>
+    <>
+      <HeaderNavigation onBack={() => navigate(-1)} />
+      <Container>
+        <TopInfo>
+          <Poster src={show.poster} alt={show.title} />
+          <InfoCol>
+            <Status>{show.status}</Status>
+            <ShowTitle>{show.title}</ShowTitle>
+            <OpenInfo>공연기간 : {show.startDate} ~ {show.endDate}</OpenInfo>
+            <OpenInfo>공연시간 : {show.runTime}</OpenInfo>
+            <OpenInfo>장르 : {show.genre}</OpenInfo>
+            <HeartIcon 
+              src={isLiked ? heartIcon : emptyHeartIcon} 
+              alt="좋아요" 
+              onClick={() => {
+                setIsLiked(!isLiked);
+                // TODO: API 호출 추가
+              }}
+            />
+          </InfoCol>
+        </TopInfo>
+        
+        <TabContainer>
+          <Tab 
+            isActive={activeTab === 'sessions'} 
+            onClick={() => setActiveTab('sessions')}
+          >
+            회차정보
+          </Tab>
+          <TabDivider />
+          <Tab 
+            isActive={activeTab === 'details'} 
+            onClick={() => setActiveTab('details')}
+          >
+            상세정보
+          </Tab>
+        </TabContainer>
+        
+        {activeTab === 'sessions' && (
+          <SectionContainer>
+            <MonthHeader>
+              <FilterContainer>
+                <FilterButton 
+                  isActive={activeFilter === 'date'}
+                  onClick={() => handleFilterChange('date')}
+                >
+                  날짜별
+                </FilterButton>
+                <FilterButton 
+                  isActive={activeFilter === 'cast'}
+                  onClick={() => handleFilterChange('cast')}
+                >
+                  배우별
+                </FilterButton>
+              </FilterContainer>
+            </MonthHeader>
+
+            {activeFilter === 'cast' && show.roles.length > 0 && (
+              <RoleFilterContainer>
+                <RoleFilterTitle>배역 선택</RoleFilterTitle>
+                <RoleFilterButtons>
+                  {show.roles.map(role => (
+                    <RoleFilterButton
+                      key={role.roleName}
+                      isSelected={selectedRole === role.roleName}
+                      onClick={() => handleRoleSelect(role.roleName)}
+                    >
+                      {role.roleName}
+                    </RoleFilterButton>
+                  ))}
+                </RoleFilterButtons>
+              </RoleFilterContainer>
+            )}
+
+            {activeFilter === 'cast' && selectedRole && (
+              <RoleFilterContainer>
+                <RoleFilterTitle>배우 선택</RoleFilterTitle>
+                <RoleFilterButtons>
+                  {show.roles
+                    .find(role => role.roleName === selectedRole)
+                    ?.actorList.map(actor => (
+                      <RoleFilterButton
+                        key={actor}
+                        isSelected={selectedActor === actor}
+                        onClick={() => handleActorSelect(actor)}
+                      >
+                        {actor}
+                      </RoleFilterButton>
+                    ))}
+                </RoleFilterButtons>
+              </RoleFilterContainer>
+            )}
+
+            {activeFilter === 'date' ? (
+              // 날짜별 필터링 시 달별로 그룹화하여 표시
+              groupedSessions.length === 0 ? (
+                <div style={{ 
+                  textAlign: 'center', 
+                  color: '#8b6852', 
+                  padding: '40px 20px',
+                  fontSize: '14px'
+                }}>
+                  회차 정보가 없습니다.
+                </div>
+              ) : (
+                groupedSessions.map((monthGroup, monthIndex) => (
+                  <div key={monthIndex}>
+                    <MonthHeader>
+                      <MonthTitle>{monthGroup.title}</MonthTitle>
+                    </MonthHeader>
+                    <SessionList>
+                      {monthGroup.sessions.map((session: any) => (
+                        <SessionCard
+                          key={session.id}
+                          time={session.time}
+                          cast={session.cast.join(', ')}
+                          status={session.status}
+                          isSelected={session.isSelected}
+                        />
+                      ))}
+                    </SessionList>
+                  </div>
+                ))
+              )
+            ) : (
+              // 배우별 필터링 시 기존 방식으로 표시
+              <SessionList>
+                {show.sessions.map(session => (
+                  <SessionCard
+                    key={session.id}
+                    time={session.time}
+                    cast={session.cast.join(', ')}
+                    status={session.status}
+                    isSelected={session.isSelected}
+                  />
                 ))}
+              </SessionList>
+            )}
+          </SectionContainer>
+        )}
+        
+        {activeTab === 'details' && (
+          <SectionContainer>
+            <div style={{ padding: '20px' }}>
+              <div style={{ marginBottom: '20px' }}>
+                <h3 style={{ 
+                  color: '#8B6852', 
+                  marginBottom: '10px',
+                  marginLeft: '0',
+                  paddingLeft: '0'
+                }}>상세 정보</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {show.infoImages && show.infoImages.length > 0 ? (
+                    show.infoImages.map((imageUrl, index) => (
+                      <img 
+                        key={index}
+                        src={imageUrl} 
+                        alt={`상세 정보 이미지 ${index + 1}`}
+                        style={{ 
+                          width: '100%', 
+                          height: 'auto', 
+                          borderRadius: '8px',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    ))
+                  ) : (
+                    <div style={{ 
+                      textAlign: 'center', 
+                      color: '#999', 
+                      padding: '40px 20px',
+                      fontSize: '14px'
+                    }}>
+                      상세 정보 이미지가 없습니다.
+                    </div>
+                  )}
+                </div>
               </div>
-              <div style={{margin:'24px 0 8px 0', fontWeight:700, color:'#8B6852', fontSize:'20px'}}>배우</div>
-              <div style={{display:'flex', flexWrap:'wrap', gap:'0'}}>
-                {actors.map(actor => (
-                  <FilterButton key={actor.id} selected={selectedActor === actor.id} yellow={selectedActor === actor.id} onClick={() => setSelectedActor(actor.id)}>
-                    {actor.name}
-                  </FilterButton>
-                ))}
-              </div>
-              <div style={{margin:'32px 0 0 0'}}>
-                {filteredSessions.map(session => (
-                  <SessionCard key={session.id} selected={session.selected}>
-                    <Checkbox checked={session.selected}>{session.selected ? '✔' : ''}</Checkbox>
-                    <CardInfo>
-                      <CardTitle>이름 : {session.name}</CardTitle>
-                      <CardCast>
-                        캐스트 : {session.cast.map((c, i) => c === '이유리' ? <span key={i}>{c}</span> : c).join(', ')}
-                      </CardCast>
-                      <CardDate>날짜 : {session.date}</CardDate>
-                    </CardInfo>
-                  </SessionCard>
-                ))}
-              </div>
-            </>
-          )}
-        </>
-      )}
-    </PageContainer>
+            </div>
+          </SectionContainer>
+        )}
+      </Container>
+    </>
   );
 };
 

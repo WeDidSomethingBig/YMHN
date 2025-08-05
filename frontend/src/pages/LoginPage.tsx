@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { theme } from '../styles/GlobalStyles';
+import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import EyeIcon from '/Eye.svg';
+import EyeOffIcon from '/Eye_off.svg';
+import { loginApi } from '../services/loginApi';
+import { useAuth } from '../contexts/AuthContext';
 
 const LoginContainer = styled.div`
   width: 100%;
@@ -10,7 +15,7 @@ const LoginContainer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 20px;
   box-sizing: border-box;
   overflow-y: auto;
@@ -21,9 +26,20 @@ const LoginContainer = styled.div`
   }
 `;
 
+const ContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  max-width: 400px;
+  padding: 2rem 0;
+`;
+
 const Logo = styled.div`
-  width: 120px;
-  height: 180px;
+  width: 140px;
+  height: 210px;
   background: url('/LoginLogo.svg') no-repeat center;
   background-size: contain;
   margin-bottom: 30px;
@@ -86,12 +102,11 @@ const PasswordInput = styled(StyledInput)`
   padding-right: 50px;
 `;
 
-const EyeIcon = styled.button`
+const EyeIconButton = styled.button`
   position: absolute;
-  right: 16px;
+  right: 0px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
   height: 24px;
   background: none;
   border: none;
@@ -101,6 +116,16 @@ const EyeIcon = styled.button`
   justify-content: center;
   color: #4B4B4B;
   font-size: 16px;
+  
+  img {
+    width: 20px;
+    height: 20px;
+    opacity: 0.7;
+  }
+  
+  &:hover img {
+    opacity: 1;
+  }
 `;
 
 const ForgotPassword = styled.button`
@@ -123,7 +148,6 @@ const LoginButton = styled.button`
   width: 100%;
   height: 48px;
   background: #FEECAA;
-  border-radius: ${theme.borderRadius.lg};
   border: none;
   cursor: pointer;
   display: flex;
@@ -170,29 +194,62 @@ const SignupLink = styled.button`
   }
 `;
 
+const SignupHighlight = styled.span`
+  color: #8B6852;
+  font-weight: bold;
+  transition: all 0.2s ease;
+  cursor: pointer;
+`;
+
 const LoginPage = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('example@example.com');
-  const [password, setPassword] = useState('example1234');
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [emailCleared, setEmailCleared] = useState(false);
   const [passwordCleared, setPasswordCleared] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     // 로그인 에러 초기화
     setLoginError('');
     
     // 기본 유효성 검사
     if (!email.trim() || !password.trim()) {
-      setLoginError('회원정보가 일치하지 않습니다.');
+      setLoginError('이메일과 비밀번호를 입력해주세요.');
       return;
     }
     
-    // 실제 로그인 로직 구현 (API 호출)
-    // 임시로 로그인 실패로 설정 (실제로는 API 응답에 따라 결정)
-    setLoginError('회원정보가 일치하지 않습니다.');
-    console.log('Login attempt:', { email, password });
+    // 로그인 API 호출
+    try {
+      const loginData = {
+        email: email.trim(),
+        password: password
+      };
+
+      const response = await loginApi(loginData);
+      
+      if (response.status === '201 CREATED') {
+        console.log('🎉 로그인 성공! 홈페이지로 이동합니다.');
+        // AuthContext 업데이트
+        await login(email.trim(), password);
+        // 로그인 성공 시 홈페이지로 이동
+        navigate('/');
+      } else {
+        console.error('⚠️ 로그인 실패:', response);
+        setLoginError('로그인에 실패했습니다.');
+      }
+    } catch (error: any) {
+      console.error('💥 로그인 중 에러 발생:', error);
+      
+      // 서버에서 받은 에러 메시지 처리
+      if (error.data && error.data.message) {
+        setLoginError(error.data.message);
+      } else {
+        setLoginError('로그인 중 오류가 발생했습니다.');
+      }
+    }
   };
 
   const handleForgotPassword = () => {
@@ -223,52 +280,62 @@ const LoginPage = () => {
     setLoginError('');
   };
 
+  const handleUserClick = () => {
+    navigate('/profile');
+  };
+
   return (
     <LoginContainer>
-      <Logo />
-      
-      <FormContainer>
-        <InputGroup>
-          <InputLabel>이메일</InputLabel>
-          <InputWrapper>
-            <StyledInput
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onFocus={handleEmailFocus}
-            />
-          </InputWrapper>
-        </InputGroup>
+      <HeaderNavigation showBackButton={false} showUserButton={false} />
+      <ContentContainer>
+        <Logo />
+        
+        <FormContainer>
+          <InputGroup>
+            <InputLabel>이메일</InputLabel>
+            <InputWrapper>
+              <StyledInput
+                type="email"
+                value={email}
+                placeholder="이메일을 입력하라냥"
+                onChange={(e) => setEmail(e.target.value)}
+                onFocus={handleEmailFocus}
+              />
+            </InputWrapper>
+          </InputGroup>
 
-        <InputGroup>
-          <InputLabel>비밀번호</InputLabel>
-          <InputWrapper>
-            <PasswordInput
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onFocus={handlePasswordFocus}
-            />
-            <EyeIcon onClick={() => setShowPassword(!showPassword)}>
-              {showPassword ? '👁️' : '👁️‍🗨️'}
-            </EyeIcon>
-          </InputWrapper>
-        </InputGroup>
+          <InputGroup>
+            <InputLabel>비밀번호</InputLabel>
+            <InputWrapper>
+              <PasswordInput
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                placeholder="비밀번호를 입력하라냥"
+                onChange={(e) => setPassword(e.target.value)}
+                onFocus={handlePasswordFocus}
+              />
+              <EyeIconButton onClick={() => setShowPassword(!showPassword)}>
+                <img src={showPassword ? EyeIcon : EyeOffIcon} alt="비밀번호 표시/숨김" />
+              </EyeIconButton>
+            </InputWrapper>
+          </InputGroup>
 
-        {loginError && <ErrorMessage>{loginError}</ErrorMessage>}
+          {loginError && <ErrorMessage>{loginError}</ErrorMessage>}
 
-        <ForgotPassword onClick={handleForgotPassword}>
-          비밀번호 잊어버렸냥?
-        </ForgotPassword>
+          <ForgotPassword onClick={handleForgotPassword}>
+            비밀번호 잊어버렸냥?
+          </ForgotPassword>
 
-        <LoginButton onClick={handleLogin}>
-          LOG IN
-        </LoginButton>
+          <LoginButton onClick={handleLogin}>
+            LOG IN
+          </LoginButton>
 
-        <SignupLink onClick={handleSignup}>
-          회원가입 안 했냥? 회원가입
-        </SignupLink>
-      </FormContainer>
+          <SignupLink onClick={handleSignup}>
+            회원가입 안 했냥?{' '}
+            <SignupHighlight>회원가입</SignupHighlight>
+          </SignupLink>
+        </FormContainer>
+      </ContentContainer>
     </LoginContainer>
   );
 };

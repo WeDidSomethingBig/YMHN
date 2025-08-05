@@ -2,7 +2,9 @@ package com.ssafy.YMHN.domain.ticket.entity;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.UpdateTicketRequestDto;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -45,6 +47,10 @@ public class Ticket extends BaseEntity {
     @JoinColumn(name = "session_id", nullable = false)
     private Session session;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
+
     public static Ticket of(TicketOCRResponseDto responseDto, String presignedUrl, Member member, Session session) {
         return Ticket.builder()
                 .seat(responseDto.getSeat())
@@ -58,5 +64,33 @@ public class Ticket extends BaseEntity {
                 .member(member)
                 .session(session)
                 .build();
+    }
+
+    public void update(UpdateTicketRequestDto requestDto) {
+        if(requestDto.getSeat() != null && ! requestDto.getSeat().trim().isEmpty()) {
+            this.seat = requestDto.getSeat();
+        }
+        if(requestDto.getCode() != null && ! requestDto.getCode().trim().isEmpty()) {
+            this.code = requestDto.getCode();
+        }
+        if(requestDto.getName() != null && ! requestDto.getName().trim().isEmpty()) {
+            this.name = requestDto.getName();
+        }
+        if(requestDto.getPhoneTail() != null && ! requestDto.getPhoneTail().trim().isEmpty()) {
+            this.phoneTail = requestDto.getPhoneTail();
+        }
+        if(requestDto.getDiscountType() != null && ! requestDto.getDiscountType().trim().isEmpty()) {
+            this.discountType = requestDto.getDiscountType();
+        }
+        if(requestDto.getTicketType() != null && ! requestDto.getTicketType().toString().trim().isEmpty()) {
+            this.ticketType = TicketType.valueOf(requestDto.getTicketType().toString());
+        }
+        if(requestDto.getNote() != null && ! requestDto.getNote().trim().isEmpty()) {
+            this.note = requestDto.getNote();
+        }
+    }
+    
+    public void updateSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 }

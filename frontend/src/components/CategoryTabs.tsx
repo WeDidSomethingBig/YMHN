@@ -12,7 +12,7 @@ const MainTabs = styled.div`
   justify-content: center;
   align-items: center;
   gap: 24px;
-  margin-bottom: 8px;
+  margin-top: 16px;
 `;
 
 const MainTab = styled.button<{ active?: boolean }>`
@@ -21,17 +21,28 @@ const MainTab = styled.button<{ active?: boolean }>`
   font-size: 20px;
   font-weight: 700;
   color: ${props => props.active ? '#8B6852' : '#BCA89B'};
-  border-bottom: ${props => props.active ? '2px solid #8B6852' : 'none'};
   padding: 0 8px 4px 8px;
   cursor: pointer;
+  outline: none;
+  
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const SubTabs = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 24px;
-  margin-bottom: 8px;
+  gap: 20px;
+  margin-bottom: 1px;
+  position: relative;
 `;
 
 const SubTab = styled.button<{ active?: boolean }>`
@@ -40,24 +51,26 @@ const SubTab = styled.button<{ active?: boolean }>`
   font-size: 14px;
   font-weight: ${props => props.active ? 700 : 600};
   color: ${props => props.active ? '#8B6852' : 'rgba(139, 104, 82, 0.6)'};
-  border-bottom: ${props => props.active ? '2px solid #EC5655' : 'none'};
-  padding: 0 8px 4px 8px;
   cursor: pointer;
   transition: color 0.2s;
+  outline: none;
+  
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const Line = styled.div`
-  width: 329px;
+  width: 100%;
   height: 0.5px;
   margin: 0 auto 0.5rem auto;
   border-bottom: 0.5px solid #DDDDDD;
-`;
-
-const RedLine = styled.div`
-  width: 72px;
-  height: 1px;
-  margin: -1.5rem 0 0 70px;
-  border-bottom: 1px solid #EC5655;
 `;
 
 const subTabList = [
@@ -74,6 +87,10 @@ interface CategoryTabsProps {
 }
 
 const CategoryTabs = ({ mainTab, setMainTab, subTab, setSubTab }: CategoryTabsProps) => {
+  const getActiveTabIndex = () => {
+    return subTabList.findIndex(tab => tab.key === subTab);
+  };
+
   return (
     <TabsContainer>
       <MainTabs>
@@ -93,7 +110,6 @@ const CategoryTabs = ({ mainTab, setMainTab, subTab, setSubTab }: CategoryTabsPr
         ))}
       </SubTabs>
       <Line />
-      {subTab === 'all' && <RedLine />}
     </TabsContainer>
   );
 };

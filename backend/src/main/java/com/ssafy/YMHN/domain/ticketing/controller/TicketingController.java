@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.ticketing.controller;
 
+import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.ticketing.dto.RoundDetailResponseDto;
 import com.ssafy.YMHN.domain.ticketing.dto.TicketingSearchResponseDto;
 import com.ssafy.YMHN.domain.ticketing.service.TicketingService;
@@ -7,6 +8,7 @@ import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.TicketingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +28,11 @@ public class TicketingController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Integer day,
-            @RequestParam(required = false) String name) {
+            @RequestParam(required = false) String name,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        
+        // 현재 로그인한 사용자 ID 가져오기
+        Long memberId = userDetails != null ? userDetails.getId() : null;
         
         TicketingSearchResponseDto response;
         
@@ -34,12 +40,12 @@ public class TicketingController {
             if (year == null || month == null || day == null) {
                 throw new TicketingException(ErrorCode.MISSING_REQUIRED_FIELD, "날짜 검색 시 year, month, day는 필수입니다.");
             }
-            response = ticketingService.findByDate(year, month, day);
+            response = ticketingService.findByDate(year, month, day, memberId);
         } else if ("name".equals(type)) {
             if (name == null || name.trim().isEmpty()) {
                 throw new TicketingException(ErrorCode.MISSING_REQUIRED_FIELD, "제목 검색 시 name은 필수입니다.");
             }
-            response = ticketingService.findByName(name);
+            response = ticketingService.findByName(name, memberId);
         } else {
             throw new TicketingException(ErrorCode.INVALID_TYPE_VALUE, "type은 'date' 또는 'name'이어야 합니다.");
         }
@@ -48,8 +54,14 @@ public class TicketingController {
     }
     
     @GetMapping("/{roundId}")
-    public ResponseEntity<RoundDetailResponseDto> getRoundDetail(@PathVariable Long roundId) {
-        RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId);
+    public ResponseEntity<RoundDetailResponseDto> getRoundDetail(
+            @PathVariable Long roundId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        
+        // 현재 로그인한 사용자 ID 가져오기
+        Long memberId = userDetails != null ? userDetails.getId() : null;
+        
+        RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId, memberId);
         return ResponseEntity.ok(response);
     }
 } 
