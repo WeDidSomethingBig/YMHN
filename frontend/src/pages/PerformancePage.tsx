@@ -13,6 +13,16 @@ const PerformancePage = () => {
   const [subTab, setSubTab] = useState("all");
   const navigate = useNavigate();
 
+  const handleSearch = (query: string) => {
+    // 공연 페이지에서 검색할 때는 source를 "performance"로 설정
+    navigate("/search", { 
+      state: { 
+        query: query, 
+        source: "performance" 
+      } 
+    });
+  };
+
   return (
     <PageContainer
       userName="OOO님"
@@ -21,7 +31,7 @@ const PerformancePage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
-      <SearchBar />
+      <SearchBar onSearch={handleSearch} source="performance" />
       <PickCarousel />
       <Top5List />
       <CategoryTabs

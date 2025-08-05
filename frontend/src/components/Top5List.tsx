@@ -19,82 +19,103 @@ const ScrollArea = styled.div`
   flex-direction: row;
   gap: 16px;
   overflow-x: auto;
-  padding: 0 16px;
+  padding: 0 24px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+  
+  /* 스크롤 스냅 기능 추가 */
+  scroll-snap-type: x mandatory;
 `;
 
 const Card = styled.div`
-  width: 100%;
-  background: #FFF;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px 8px 16px 8px;
+  min-width: 160px;
+  max-width: 160px;
+  height: 200px;
+  position: relative;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: transparent;
 `;
 
 const Poster = styled.img`
-  width: 100px;
-  height: 120px;
-  border-radius: 5px;
+  width: 140px;
+  height: 150px;
   object-fit: cover;
-  margin-bottom: 8px;
+  border-radius: 12px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+`;
+
+const InfoSection = styled.div`
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 140px;
+  height: 150px;
+  background: #FFF;
+  border-radius: 12px;
+  padding: 16px;
+  padding-top: 00px; /* 포스터 하단보다 더 아래쪽에 텍스트가 표시되도록 */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 1;
 `;
 
 const ShowTitle = styled.div`
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 600;
   color: #000;
-  margin-bottom: 4px;
-`;
-
-const Place = styled.div`
-  font-size: 12px;
-  color: rgba(0,0,0,0.7);
-  margin-bottom: 2px;
+  margin-bottom: 6px;
+  text-align: left;
+  line-height: 1.2;
 `;
 
 const DateRange = styled.div`
-  font-size: 11px;
-  color: rgba(0,0,0,0.4);
+  font-size: 8px;
+  color: rgba(0,0,0,0.6);
+  text-align: left;
+  line-height: 1.3;
 `;
 
-// 샘플 데이터
+// 샘플 데이터 - 실제 포스터 이미지로 업데이트
 const top5 = [
   {
     id: 1,
     title: '위키드',
-    poster: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.07.11 - 2025.10.07',
+    poster: '/wicked-poster.jpg',
+    dateRange: '2025.7.11(월) - 2025.10.7(수)',
   },
   {
     id: 2,
-    title: '레미제라블',
-    poster: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.07.11 - 2025.10.07',
+    title: '갓츠비',
+    poster: '/gatsby-poster.jpg',
+    dateRange: '2025.8.15(금) - 2025.11.20(목)',
   },
   {
     id: 3,
     title: '오페라의 유령',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.07.11 - 2025.10.07',
+    poster: '/wicked-poster.jpg', // 임시로 위키드 포스터 사용
+    dateRange: '2025.9.1(월) - 2025.12.15(월)',
   },
   {
     id: 4,
     title: '라이온킹',
-    poster: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.07.11 - 2025.10.07',
+    poster: '/gatsby-poster.jpg', // 임시로 갓츠비 포스터 사용
+    dateRange: '2025.7.20(일) - 2025.10.30(목)',
   },
   {
     id: 5,
     title: '노트르담 드 파리',
-    poster: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.07.11 - 2025.10.07',
+    poster: '/wicked-poster.jpg', // 임시로 위키드 포스터 사용
+    dateRange: '2025.8.5(화) - 2025.11.25(화)',
   },
 ];
 
@@ -106,9 +127,10 @@ const Top5List = () => {
         {top5.map(show => (
           <Card key={show.id}>
             <Poster src={show.poster} alt={show.title} />
-            <ShowTitle>{show.title}</ShowTitle>
-            <Place>{show.place}</Place>
-            <DateRange>{show.dateRange}</DateRange>
+            <InfoSection>
+              <ShowTitle>{show.title}</ShowTitle>
+              <DateRange>{show.dateRange}</DateRange>
+            </InfoSection>
           </Card>
         ))}
       </ScrollArea>

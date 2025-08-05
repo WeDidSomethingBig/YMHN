@@ -98,6 +98,41 @@ class ApiClient {
     return response.data.data;
   }
 
+  async getPerformanceDetail(performanceId: number): Promise<any> {
+    const response: AxiosResponse<ApiResponse<any>> = await this.client.get(`/performance/${performanceId}`);
+    return response.data.data;
+  }
+
+  async getPerformanceDetailWithFilter(
+    performanceId: number, 
+    filterParams?: { type?: string; character?: string; actor?: string }
+  ): Promise<any> {
+    let url = `/performance/${performanceId}`;
+    
+    if (filterParams) {
+      const params = new URLSearchParams();
+      
+      if (filterParams.type) {
+        params.append('type', filterParams.type);
+      }
+      
+      if (filterParams.character) {
+        params.append('character', filterParams.character);
+      }
+      
+      if (filterParams.actor) {
+        params.append('actor', filterParams.actor);
+      }
+      
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+    }
+
+    const response: AxiosResponse<any> = await this.client.get(url);
+    return response.data;
+  }
+
   async getRecommendedPerformances(): Promise<Performance[]> {
     const response: AxiosResponse<ApiResponse<Performance[]>> = await this.client.get('/performances/recommendation');
     return response.data.data;

@@ -17,7 +17,7 @@ const WaveCarousel = styled.div`
   overflow: hidden;
   position: relative;
   background: none;
-  margin: 2rem 0 1.5rem 0;
+  margin: 0.5rem 0 1.5rem 0; /* 상단 마진을 줄임 */
   padding: 32px 0;
 `;
 
@@ -63,6 +63,8 @@ const Title = styled.div`
   font-weight: 600;
   color: #8B6852;
   margin-bottom: 0.75rem;
+  margin-top: 10px;
+  margin-left: 20px; /* 좌측 여백 추가 */
   display: flex;
   align-items: center;
   gap: 0.5rem;
