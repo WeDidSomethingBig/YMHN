@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 @Getter
 @Builder
@@ -19,10 +21,15 @@ public class TicketResponseDto {
     private String phoneTail;
     private String ticketType;
     private String poster;
-    private LocalDateTime datetime;
+    private String datetime;
 
     public static TicketResponseDto of(Ticket ticket) {
         Performance performance = ticket.getSession().getPerformance();
+        LocalDateTime sessionDateTime = ticket.getSession().getDatetime();
+        
+        // 한국어 날짜 형식으로 포맷팅
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E) HH:mm", Locale.KOREAN);
+        String formattedDateTime = sessionDateTime.format(formatter);
 
         return TicketResponseDto.builder()
                 .ticketId(ticket.getId())
@@ -34,7 +41,7 @@ public class TicketResponseDto {
                 .phoneTail(ticket.getPhoneTail())
                 .ticketType(ticket.getTicketType().getLabel())
                 .poster(performance.getPoster())
-                .datetime(ticket.getSession().getDatetime())
+                .datetime(formattedDateTime)
                 .build();
     }
 }
