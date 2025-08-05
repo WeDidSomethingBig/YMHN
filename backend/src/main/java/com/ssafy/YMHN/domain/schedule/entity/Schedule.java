@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -43,7 +44,10 @@ public class Schedule extends BaseEntity {
     @JoinColumn(name = "round_id")
     private Round round;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ticket_id")
-    private Ticket ticket;
+    @OneToMany(mappedBy = "schedule", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<Ticket> tickets;
+    
+    public void updateTickets(List<Ticket> tickets) {
+        this.tickets = tickets;
+    }
 }

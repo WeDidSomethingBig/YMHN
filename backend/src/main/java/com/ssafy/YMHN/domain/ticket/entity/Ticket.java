@@ -2,6 +2,7 @@ package com.ssafy.YMHN.domain.ticket.entity;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
 import com.ssafy.YMHN.domain.ticket.dto.UpdateTicketRequestDto;
 import com.ssafy.YMHN.global.entity.BaseEntity;
@@ -46,6 +47,10 @@ public class Ticket extends BaseEntity {
     @JoinColumn(name = "session_id", nullable = false)
     private Session session;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
+
     public static Ticket of(TicketOCRResponseDto responseDto, String presignedUrl, Member member, Session session) {
         return Ticket.builder()
                 .seat(responseDto.getSeat())
@@ -83,5 +88,9 @@ public class Ticket extends BaseEntity {
         if(requestDto.getNote() != null && ! requestDto.getNote().trim().isEmpty()) {
             this.note = requestDto.getNote();
         }
+    }
+    
+    public void updateSchedule(Schedule schedule) {
+        this.schedule = schedule;
     }
 }
