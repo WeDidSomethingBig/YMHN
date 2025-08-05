@@ -11,6 +11,8 @@ from playwright.sync_api import sync_playwright
 from utils.db import MySQLConnection
 from utils.minio_util import MinioClient
 
+from config import AI_ENDPOINT
+
 
 @dataclass
 class CastingInfo:
@@ -31,7 +33,6 @@ class PerformanceInfo:
     ticketing_date: str
     open_start_date: str
     open_end_date: str
-    place: str
     info_images: List[str] = field(default_factory=list)
     sessions: List[SessionCasting] = field(default_factory=list)
 
@@ -44,6 +45,7 @@ class TicketlinkOngoingCrawler:
         self.minio_client = minio_client
         self.db = db_conn
         self.session = requests.Session()
+        self.AI_ENDPOINT = AI_ENDPOINT
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
         })
@@ -77,7 +79,11 @@ class TicketlinkOngoingCrawler:
             info_item = page.locator('.infoItem')
 
             infotext = info_item.nth(1).locator('.infoText').inner_text()
-            open_start_date, open_end_date = [s.strip() for s in infotext.split("~")]
+
+            if "~" in infotext:
+                open_start_date, open_end_date = [s.strip() for s in infotext.split("~")]
+            else:
+                open_start_date = open_end_date = infotext.strip()
 
             start_date_obj = datetime.strptime(open_start_date, "%Y.%m.%d")
             ticketing_date_obj = start_date_obj - timedelta(days=7)
@@ -100,34 +106,31 @@ class TicketlinkOngoingCrawler:
             img_tags = sibling.locator('p > strong > img')
             count = img_tags.count()
 
-            castings = []
+            sessions = []
             for i in range(count - 1, -1, -1):
                 src = img_tags.nth(i).get_attribute('src')
                 if src and src.startswith('//'):
                     object_name, is_casting = self.is_casting_image("https:" + src)
                     if not is_casting:
                         continue
-                    castings = self.extract_data(object_name)
+                    sessions = self.extract_data(object_name)
                     break
 
-            print(castings)
+            performance_info = PerformanceInfo(
+                title=title,
+                ticketing_date=ticketing_date,
+                open_start_date=open_start_date,
+                open_end_date=open_end_date,
+                info_images=info_images,
+                sessions=sessions
+            )
 
-            # performance_info = PerformanceInfo(
-            #     title=title,
-            #     ticketing_date=ticketing_date,
-            #     open_start_date=open_start_date,
-            #     open_end_date=open_end_date,
-            #     info_images=info_images,
-            #     castings=castings
-            # )
-            #
-            # print(performance_info)
-            # self.insert_to_database(performance_info)
+            self.insert_to_database(performance_info)
 
             browser.close()
 
     def extract_title(self, title: str):
-        api_url = f"http://localhost:3710/title?title={title}"
+        api_url = f"{self.AI_ENDPOINT}/title?title={title}"
 
         res = requests.get(api_url)
         res.raise_for_status()
@@ -136,13 +139,41 @@ class TicketlinkOngoingCrawler:
         return response.get("title")
 
     def extract_data(self, object_name: str):
-        api_url = f"http://localhost:3710/ocr/casting?object_name={object_name}"
+        print("추출 시작")
 
+        api_url = f"{AI_ENDPOINT}/ocr/casting/?object_name={object_name}"
         res = requests.get(api_url)
         res.raise_for_status()
-        response = res.json()
-        print(response)
-        return response
+        response = json.loads(res.json())
+
+        sessions = []
+        result = response.get("result")
+        character_name = result.get("characterName")
+        sessions_data = result.get("sessions", [])
+        for session in sessions_data:
+            datetime = session.get("datetime", "")
+            actor_name = session.get("actorName", [])
+
+            castings_list = []
+
+            for idx, actor in enumerate(actor_name):
+                role_index = idx if idx < len(character_name) else len(character_name) - 1
+                casting = CastingInfo(
+                    actor=actor,
+                    role=character_name[role_index],
+                    priority=idx + 1
+                )
+                castings_list.append(casting)
+
+            session_casting = SessionCasting(
+                datetime=datetime,
+                castings=castings_list
+            )
+
+            sessions.append(session_casting)
+
+        print("추출 종료")
+        return sessions
 
     def is_casting_image(self, src: str):
         object_name = f"{uuid.uuid4()}.jpg"
@@ -150,7 +181,7 @@ class TicketlinkOngoingCrawler:
         if response.status_code == 200:
             image_data = BytesIO(response.content)
             self.minio_client.upload_file("ymhn", object_name, image_data)
-        api_url = f"http://localhost:3710/ocr/image?object_name={object_name}"
+        api_url = f"{AI_ENDPOINT}/ocr/image/?object_name={object_name}"
 
         res = requests.get(api_url)
         res.raise_for_status()
@@ -158,8 +189,6 @@ class TicketlinkOngoingCrawler:
 
         is_casting = response.get("is_casting")
         return object_name, is_casting
-
-
 
     def run(self):
         soup = self.fetch_ranking_page()
@@ -169,6 +198,7 @@ class TicketlinkOngoingCrawler:
 
     def insert_to_database(self, performance_info: PerformanceInfo):
         title = "%" + self.extract_title(performance_info.title) + "%"
+        print("삽입 시작: " + title)
         start_date = performance_info.open_start_date.replace('.', '-') + "%"
 
         select_query = """
@@ -183,7 +213,6 @@ class TicketlinkOngoingCrawler:
 
         if result:
             performance_id = result[0]
-            print(performance_id)
 
             select_max_round_query = """
                 SELECT IFNULL(MAX(round_num), 0)
@@ -228,22 +257,30 @@ class TicketlinkOngoingCrawler:
             """
 
             casting_insert_query = """
-                INSERT INTO casting (
+                INSERT INTO cast (
                     priority,
                     created_at,
                     session_id,
                     updated_at,
                     actor,
-                    role_name,
+                    role_name
                 ) VALUES (%s, NOW(), %s, NOW(), %s, %s)
             """
 
-            for casting in performance_info.castings:
-                session_datetime = casting.date.replace('.', '-')
+            for session in performance_info.sessions:
+                session_datetime = session.datetime
                 self.db.cursor.execute(session_insert_query, (performance_id, round_id, session_datetime))
                 self.db.conn.commit()
 
                 session_id = self.db.cursor.lastrowid
+
+                for casting in session.castings:
+                    self.db.cursor.execute(casting_insert_query,
+                                           (casting.priority, session_id, casting.actor, casting.role))
+
+                self.db.conn.commit()
+
+        print("삽입 완료")
 
 
 if __name__ == "__main__":
