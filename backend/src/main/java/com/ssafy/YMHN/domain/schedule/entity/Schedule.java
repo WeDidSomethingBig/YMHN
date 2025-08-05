@@ -3,6 +3,7 @@ package com.ssafy.YMHN.domain.schedule.entity;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -41,4 +42,8 @@ public class Schedule extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "round_id")
     private Round round;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ticket_id")
+    private Ticket ticket;
 }
