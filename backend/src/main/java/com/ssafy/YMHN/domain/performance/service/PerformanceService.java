@@ -247,4 +247,13 @@ public class PerformanceService {
 
         preferredPerformanceRepository.save(preferredPerformance);
     }
+
+    // 선호 공연 삭제
+    public void deletePreferencePerformance(Member member, Long performanceId) {
+        PreferredPerformance preferredPerformance = preferredPerformanceRepository.findByMemberIdAndPerformanceId(member.getId(), performanceId)
+                        .orElseThrow(() ->  new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
+
+        preferredPerformanceRepository.delete(preferredPerformance);
+
+    }
 }
