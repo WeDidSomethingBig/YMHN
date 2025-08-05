@@ -269,6 +269,52 @@ const PerformanceDetailPage = () => {
     );
   }
 
+  // 세션을 달별로 그룹화하는 함수
+  const groupSessionsByMonth = (sessions: any[]) => {
+    const grouped: { [key: string]: { title: string; sessions: any[] } } = {};
+    
+    sessions.forEach(session => {
+      // date와 time을 결합하여 날짜 객체 생성
+      const dateTimeStr = `${session.time}`;
+      const date = new Date(dateTimeStr);
+      
+      if (isNaN(date.getTime())) {
+        // 날짜 파싱에 실패한 경우 기본 그룹에 추가
+        const defaultKey = 'default';
+        if (!grouped[defaultKey]) {
+          grouped[defaultKey] = {
+            title: '기타',
+            sessions: []
+          };
+        }
+        grouped[defaultKey].sessions.push(session);
+        return;
+      }
+      
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthTitle = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+      
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = {
+          title: monthTitle,
+          sessions: []
+        };
+      }
+      
+      grouped[monthKey].sessions.push(session);
+    });
+    
+    // 날짜순으로 정렬
+    return Object.values(grouped).sort((a, b) => {
+      if (a.title === '기타') return 1;
+      if (b.title === '기타') return -1;
+      
+      const dateA = new Date(a.sessions[0].time);
+      const dateB = new Date(b.sessions[0].time);
+      return dateA.getTime() - dateB.getTime();
+    });
+  };
+
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
     title: performanceData.result.performance.name,
@@ -288,6 +334,9 @@ const PerformanceDetailPage = () => {
     })),
     roles: performanceData.result.roleList,
   };
+
+  // 날짜별 필터링 시 달별로 그룹화된 세션
+  const groupedSessions = activeFilter === 'date' ? groupSessionsByMonth(show.sessions) : [];
 
   const handleFilterChange = (filter: 'date' | 'cast') => {
     setActiveFilter(filter);
@@ -401,18 +450,52 @@ const PerformanceDetailPage = () => {
                 </RoleFilterButtons>
               </RoleFilterContainer>
             )}
-            
-            <SessionList>
-              {show.sessions.map(session => (
-                <SessionCard
-                  key={session.id}
-                  time={session.time}
-                  cast={session.cast.join(', ')}
-                  status={session.status}
-                  isSelected={session.isSelected}
-                />
-              ))}
-            </SessionList>
+
+            {activeFilter === 'date' ? (
+              // 날짜별 필터링 시 달별로 그룹화하여 표시
+              groupedSessions.length === 0 ? (
+                <div style={{ 
+                  textAlign: 'center', 
+                  color: '#8b6852', 
+                  padding: '40px 20px',
+                  fontSize: '14px'
+                }}>
+                  회차 정보가 없습니다.
+                </div>
+              ) : (
+                groupedSessions.map((monthGroup, monthIndex) => (
+                  <div key={monthIndex}>
+                    <MonthHeader>
+                      <MonthTitle>{monthGroup.title}</MonthTitle>
+                    </MonthHeader>
+                    <SessionList>
+                      {monthGroup.sessions.map((session: any) => (
+                        <SessionCard
+                          key={session.id}
+                          time={session.time}
+                          cast={session.cast.join(', ')}
+                          status={session.status}
+                          isSelected={session.isSelected}
+                        />
+                      ))}
+                    </SessionList>
+                  </div>
+                ))
+              )
+            ) : (
+              // 배우별 필터링 시 기존 방식으로 표시
+              <SessionList>
+                {show.sessions.map(session => (
+                  <SessionCard
+                    key={session.id}
+                    time={session.time}
+                    cast={session.cast.join(', ')}
+                    status={session.status}
+                    isSelected={session.isSelected}
+                  />
+                ))}
+              </SessionList>
+            )}
           </SectionContainer>
         )}
         
@@ -420,7 +503,12 @@ const PerformanceDetailPage = () => {
           <SectionContainer>
             <div style={{ padding: '20px' }}>
               <div style={{ marginBottom: '20px' }}>
-                <h3 style={{ color: '#8B6852', marginBottom: '10px' }}>상세 정보</h3>
+                <h3 style={{ 
+                  color: '#8B6852', 
+                  marginBottom: '10px',
+                  marginLeft: '0',
+                  paddingLeft: '0'
+                }}>상세 정보</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {show.infoImages && show.infoImages.length > 0 ? (
                     show.infoImages.map((imageUrl, index) => (

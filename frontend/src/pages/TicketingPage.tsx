@@ -308,7 +308,7 @@ const TicketingPage = () => {
       //   // 성공적으로 좋아요 상태가 변경되면 스케줄 목록 업데이트
       //   setSchedules((prevSchedules) =>
       //     prevSchedules.map((s) =>
-      //       s.roundId === schedule.roundId ? { ...s, isLiked: !s.isLiked } : s
+      //       s.roundId === schedule.roundId ? { ...s, isPreferred: !s.isPreferred } : s
       //     )
       //   );
       // }
@@ -457,7 +457,7 @@ const TicketingPage = () => {
                     <EventTitle>{schedule.name}</EventTitle>
                   </EventDetails>
                   <HeartIcon
-                    src="/heart-menu.svg"
+                    src={schedule.isPreferred ? "/heart-menu.svg" : "/heart-menu2.svg"}
                     alt="Like"
                     onClick={(e) => handleHeartClick(schedule, e)}
                   />

@@ -147,7 +147,6 @@ const MonthTitle = styled.div`
   color: #8B6852;
 `;
 
-
 const FilterContainer = styled.div`
   display: flex;
   background: #F5F5F5;
@@ -214,6 +213,8 @@ const TicketingDetailPage = () => {
         setLoading(true);
         const data = await TicketingDetailService.getTicketingDetail(parseInt(ticketingId));
         setTicketingData(data);
+        // API에서 받은 isPreferred 상태로 초기화
+        setIsLiked(data.performanceInfo.isPreferred);
       } catch (err) {
         console.error('Error fetching ticketing detail:', err);
         setError('티켓팅 정보를 불러오는데 실패했습니다.');
@@ -255,6 +256,50 @@ const TicketingDetailPage = () => {
     );
   }
 
+  // 필터링된 세션 데이터 생성
+  const getFilteredSessions = () => {
+    if (!ticketingData) return [];
+    
+    const sessions = ticketingData.sessions;
+    
+    if (activeFilter === 'selected') {
+      // WISH와 OWNED 상태의 세션만 필터링
+      return sessions.filter(session => 
+        session.ticketingState === 'WISH' || session.ticketingState === 'OWNED'
+      );
+    }
+    
+    // '전체' 필터일 때는 모든 세션 반환
+    return sessions;
+  };
+
+  // 세션을 달별로 그룹화하는 함수
+  const groupSessionsByMonth = (sessions: any[]) => {
+    const grouped: { [key: string]: { title: string; sessions: any[] } } = {};
+    
+    sessions.forEach(session => {
+      const date = new Date(session.datetime);
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthTitle = `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+      
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = {
+          title: monthTitle,
+          sessions: []
+        };
+      }
+      
+      grouped[monthKey].sessions.push(session);
+    });
+    
+    // 날짜순으로 정렬
+    return Object.values(grouped).sort((a, b) => {
+      const dateA = new Date(a.sessions[0].datetime);
+      const dateB = new Date(b.sessions[0].datetime);
+      return dateA.getTime() - dateB.getTime();
+    });
+  };
+
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
     title: ticketingData.performanceInfo.name,
@@ -269,21 +314,8 @@ const TicketingDetailPage = () => {
     }),
     openRound: `${ticketingData.roundInfo.roundNum}차 티켓팅`,
     openPeriod: `${new Date(ticketingData.roundInfo.openStart).toLocaleDateString('ko-KR')} ~ ${new Date(ticketingData.roundInfo.openEnd).toLocaleDateString('ko-KR')}`,
-         ticketLinks: [],
-    sessions: ticketingData.sessions.map((session, index) => ({
-      id: session.sessionId,
-      time: new Date(session.datetime).toLocaleString('ko-KR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        weekday: 'long',
-        hour: 'numeric',
-        minute: 'numeric'
-      }),
-      cast: session.actorList,
-      status: (index === 0 ? 'liked' : index === 1 ? 'owned' : 'normal') as SessionStatus,
-      isSelected: index === 0,
-    })),
+    ticketLinks: ticketingData.performanceInfo.platforms,
+    groupedSessions: groupSessionsByMonth(getFilteredSessions()),
   };
 
   return (
@@ -295,9 +327,17 @@ const TicketingDetailPage = () => {
           <InfoCol>
             <Status>{show.status}</Status>
             <ShowTitle>{show.title}</ShowTitle>
-                         <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
-             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
-             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
+            <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
+            <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
+            <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
+            {show.ticketLinks && show.ticketLinks.length > 0 && (
+              <TicketLink>
+                <LabelText>티켓링크 :</LabelText>
+                <LinkText>
+                  {show.ticketLinks.map(platform => platform.name).join(', ')}
+                </LinkText>
+              </TicketLink>
+            )}
             <HeartIcon 
               src={isLiked ? heartIcon : emptyHeartIcon} 
               alt="좋아요" 
@@ -334,35 +374,94 @@ const TicketingDetailPage = () => {
         
         {activeTab === 'sessions' && (
           <SectionContainer>
-                         <MonthHeader>
-               <MonthTitle>2025년 7월</MonthTitle>
-               <FilterContainer>
-                 <FilterButton 
-                   isActive={activeFilter === 'all'}
-                   onClick={() => setActiveFilter('all')}
-                 >
-                   전체
-                 </FilterButton>
-                 <FilterButton 
-                   isActive={activeFilter === 'selected'}
-                   onClick={() => setActiveFilter('selected')}
-                 >
-                   선택
-                 </FilterButton>
-               </FilterContainer>
-             </MonthHeader>
-            
-            <SessionList>
-              {show.sessions.map(session => (
-                <SessionCard
-                  key={session.id}
-                  time={session.time}
-                  cast={session.cast}
-                  status={session.status}
-                  isSelected={session.isSelected}
-                />
-              ))}
-            </SessionList>
+            {show.groupedSessions.length === 0 ? (
+              <div>
+                <MonthHeader>
+                  <FilterContainer>
+                    <FilterButton 
+                      isActive={activeFilter === 'all'}
+                      onClick={() => setActiveFilter('all')}
+                    >
+                      전체
+                    </FilterButton>
+                    <FilterButton 
+                      isActive={activeFilter === 'selected'}
+                      onClick={() => setActiveFilter('selected')}
+                    >
+                      선택
+                    </FilterButton>
+                  </FilterContainer>
+                </MonthHeader>
+                <div style={{ 
+                  textAlign: 'center', 
+                  color: '#8b6852', 
+                  padding: '40px 20px',
+                  fontSize: '14px'
+                }}>
+                  {activeFilter === 'selected' ? '선호하는 회차가 없습니다.' : '회차 정보가 없습니다.'}
+                </div>
+              </div>
+            ) : (
+              show.groupedSessions.map((monthGroup, monthIndex) => (
+                <div key={monthIndex}>
+                  <MonthHeader>
+                    <FilterContainer>
+                      <FilterButton 
+                        isActive={activeFilter === 'all'}
+                        onClick={() => setActiveFilter('all')}
+                      >
+                        전체
+                      </FilterButton>
+                      <FilterButton 
+                        isActive={activeFilter === 'selected'}
+                        onClick={() => setActiveFilter('selected')}
+                      >
+                        선택
+                      </FilterButton>
+                    </FilterContainer>
+                    <MonthTitle>{monthGroup.title}</MonthTitle>
+                  </MonthHeader>
+                  <SessionList>
+                    {monthGroup.sessions.map((session: any) => {
+                      const sessionData = {
+                        id: session.sessionId,
+                        time: new Date(session.datetime).toLocaleString('ko-KR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          weekday: 'long',
+                          hour: 'numeric',
+                          minute: 'numeric'
+                        }),
+                        cast: session.actorList,
+                        status: (() => {
+                          switch (session.ticketingState) {
+                            case 'WISH':
+                              return 'liked' as SessionStatus;
+                            case 'OWNED':
+                              return 'owned' as SessionStatus;
+                            case 'NONE':
+                            default:
+                              return 'normal' as SessionStatus;
+                          }
+                        })(),
+                        isSelected: session.ticketingState === 'WISH',
+                      };
+
+                      return (
+                        <SessionCard
+                          key={session.sessionId}
+                          time={sessionData.time}
+                          cast={sessionData.cast}
+                          status={sessionData.status}
+                          isSelected={sessionData.isSelected}
+                        />
+                      );
+                    })}
+                  </SessionList>
+                </div>
+              ))
+            )}
           </SectionContainer>
         )}
         
@@ -370,7 +469,6 @@ const TicketingDetailPage = () => {
           <SectionContainer>
             <div style={{ padding: '20px' }}>
               <div style={{ marginBottom: '20px' }}>
-                <h3 style={{ color: '#8B6852', marginBottom: '10px' }}>상세 정보</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {ticketingData.performanceInfo.infoImages && ticketingData.performanceInfo.infoImages.length > 0 ? (
                     ticketingData.performanceInfo.infoImages.map((imageUrl, index) => (

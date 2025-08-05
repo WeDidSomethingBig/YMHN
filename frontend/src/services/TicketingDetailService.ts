@@ -1,5 +1,11 @@
 import axios from 'axios';
 
+export interface PlatformRO {
+  platformId: number;
+  name: string;
+  link: string;
+}
+
 export interface RoundInfoRO {
   roundId: number;
   roundNum: number;
@@ -24,6 +30,8 @@ export interface PerformanceInfoRO {
   state: string;
   performanceRank: number;
   infoImages: string[];
+  isPreferred: boolean;
+  platforms: PlatformRO[];
 }
 
 export interface SessionRO {
@@ -31,6 +39,7 @@ export interface SessionRO {
   datetime: string;
   performanceId: number;
   actorList: string;
+  ticketingState: 'WISH' | 'OWNED' | 'NONE';
 }
 
 export interface TicketingDetailResponseRO {
