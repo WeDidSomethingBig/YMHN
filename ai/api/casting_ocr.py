@@ -1,10 +1,9 @@
 from fastapi import APIRouter
-from service.ocr_service import process_ocr
-from models.schema import casting_schema
+from service.ocr_service import process_casting_image
 
 router = APIRouter()
 
 
 @router.get("/")
-async def receipt_ocr(object_name: str):
-    return await process_ocr(object_name, casting_schema)
+async def casting_ocr(object_name: str):
+    return await process_casting_image(object_name)

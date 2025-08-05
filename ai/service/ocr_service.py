@@ -28,7 +28,7 @@ async def image_ocr_upstage(object_name: str):
     data = {"model": "ocr"}
 
     response = requests.post(url, headers=headers, files=files, data=data)
-    return is_casting_image(response.json().get("text"))
+    return response.json().get("text")
 
 
 async def title_processing(title: str):
@@ -127,8 +127,7 @@ def is_casting_image(text: str) -> bool:
 
 
 async def process_casting_image(object_name: str):
-    text = image_ocr_upstage(object_name)
-
+    text = await image_ocr_upstage(object_name)
     messages = [
         {
             "role": "system",

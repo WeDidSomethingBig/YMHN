@@ -156,7 +156,6 @@ class TicketlinkOngoingCrawler:
         res.raise_for_status()
         response = json.loads(res.json())
 
-        print(response)
         is_casting = response.get("is_casting")
         return object_name, is_casting
 
