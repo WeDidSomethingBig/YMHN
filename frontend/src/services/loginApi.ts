@@ -13,7 +13,6 @@ interface LoginResponse {
 const API_BASE_URL = 'http://i13a308.p.ssafy.io:8000';
 
 export const loginApi = async (loginData: LoginRequest): Promise<LoginResponse> => {
-  console.log('🔐 로그인 API 호출 시작:', loginData);
   
   try {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -22,9 +21,8 @@ export const loginApi = async (loginData: LoginRequest): Promise<LoginResponse> 
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(loginData),
+      credentials: 'include', // 쿠키를 포함하여 요청
     });
-
-    console.log('📡 로그인 API 응답 상태:', response.status, response.statusText);
 
     const data: LoginResponse = await response.json();
     
@@ -33,7 +31,20 @@ export const loginApi = async (loginData: LoginRequest): Promise<LoginResponse> 
       throw { status: response.status, data };
     }
 
-    console.log('✅ 로그인 성공:', data);
+    // 헤더에서 accessToken 추출
+    const authorizationHeader = response.headers.get('Authorization');
+    if (authorizationHeader && authorizationHeader.startsWith('Bearer ')) {
+      const accessToken = authorizationHeader.substring(7);
+      localStorage.setItem('accessToken', accessToken);
+      console.log('AccessToken 저장 완료');
+    } else {
+      console.warn('⚠️ Authorization 헤더를 찾을 수 없습니다.');
+    }
+
+    // 쿠키에서 refreshToken은 자동으로 브라우저가 관리
+    console.log('RefreshToken은 쿠키로 자동 관리됨');
+
+    console.log('로그인 성공:', data);
     return data;
   } catch (error) {
     console.error('❌ 로그인 API 에러:', error);

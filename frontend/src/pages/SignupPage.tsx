@@ -195,9 +195,9 @@ const SignupPage = () => {
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
   
-  const [name, setName] = useState('example');
-  const [email, setEmail] = useState('example@example.com');
-  const [phone, setPhone] = useState('example1234');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   
@@ -250,13 +250,18 @@ const SignupPage = () => {
     // 휴대번호 검사
     if (!phone.trim()) {
       newErrors.phone = '반드시 입력해야 하는 필수 사항입니다.';
+    } else {
+      const phoneRegex = /^010-\d{4}-\d{4}$/;
+      if (!phoneRegex.test(phone)) {
+        newErrors.phone = '휴대번호 형식이 올바르지 않습니다. (010-xxxx-xxxx)';
+      }
     }
 
     // 비밀번호 검사
     if (!password.trim()) {
       newErrors.password = '반드시 입력해야 하는 필수 사항입니다.';
-    } else if (password.length < 4) {
-      newErrors.password = '비밀번호는 최소 4자리 이상입니다.';
+    } else if (password.length < 8) {
+      newErrors.password = '비밀번호는 최소 8자리 이상입니다.';
     }
 
     // 비밀번호 확인 검사
@@ -381,6 +386,40 @@ const SignupPage = () => {
     }
   };
 
+  const formatPhoneNumber = (value: string) => {
+    // 숫자만 추출
+    const numbers = value.replace(/[^0-9]/g, '');
+    
+    // 길이에 따라 포맷팅
+    if (numbers.length <= 3) {
+      return numbers;
+    } else if (numbers.length <= 7) {
+      return `${numbers.slice(0, 3)}-${numbers.slice(3)}`;
+    } else {
+      return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7, 11)}`;
+    }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = e.target.value;
+    
+    // 숫자와 하이픈만 허용하는 정규식
+    const numericValue = inputValue.replace(/[^0-9-]/g, '');
+    
+    // 원본 값과 정제된 값이 다르면 (숫자가 아닌 문자가 포함된 경우)
+    if (inputValue !== numericValue) {
+      // alert 대신 에러 메시지 표시
+      setErrors(prev => ({ ...prev, phone: '숫자만 입력 가능합니다.' }));
+      return;
+    }
+    
+    // 에러 메시지 초기화
+    setErrors(prev => ({ ...prev, phone: '' }));
+    
+    const formattedValue = formatPhoneNumber(inputValue);
+    setPhone(formattedValue);
+  };
+
   const handlePhoneFocus = () => {
     if (!phoneCleared) {
       setPhone('');
@@ -435,6 +474,7 @@ const SignupPage = () => {
                 ref={nameRef}
                 type="text"
                 value={name}
+                placeholder="이름을 입력하라냥"
                 onChange={(e) => setName(e.target.value)}
                 onFocus={() => {
                   handleNameFocus();
@@ -452,6 +492,7 @@ const SignupPage = () => {
                 ref={emailRef}
                 type="email"
                 value={email}
+                placeholder="이메일을 입력하라냥"
                 onChange={handleEmailChange}
                 onFocus={() => {
                   handleEmailFocus();
@@ -477,7 +518,8 @@ const SignupPage = () => {
                 ref={phoneRef}
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                placeholder="휴대번호를 입력하라냥"
+                onChange={handlePhoneChange}
                 onFocus={() => {
                   handlePhoneFocus();
                   scrollToInput(phoneRef);
@@ -494,6 +536,7 @@ const SignupPage = () => {
                 ref={passwordRef}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
+                placeholder="비밀번호를 입력하라냥 (8자리 이상)"
                 onChange={(e) => setPassword(e.target.value)}
                 onFocus={() => {
                   handlePasswordFocus();
@@ -514,6 +557,7 @@ const SignupPage = () => {
                 ref={confirmPasswordRef}
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
+                placeholder="비밀번호를 다시 입력하라냥"
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 onFocus={() => {
                   handleConfirmPasswordFocus();
