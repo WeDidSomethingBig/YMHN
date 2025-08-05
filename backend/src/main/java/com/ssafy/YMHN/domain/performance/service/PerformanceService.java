@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.performance.service;
 
+import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.dto.*;
 import com.ssafy.YMHN.domain.performance.entity.*;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
@@ -228,5 +229,22 @@ public class PerformanceService {
                 .collect(Collectors.toList());
 
         return new PerformancePreferenceResponseDto(preferredPerformanceList);
+    }
+
+    // 선호 공연 등록
+    public void insertPreferencePerformance(Member member, Long performanceId) {
+        Performance performance = performanceRepository.findById(performanceId)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
+
+        if(preferredPerformanceRepository.existsByMemberIdAndPerformanceId(member.getId(), performanceId)) {
+            throw new PerformanceException(ErrorCode.PERFORMANCE_ALREADY_EXISTS);
+        }
+
+        PreferredPerformance preferredPerformance = PreferredPerformance.builder()
+                .member(member)
+                .performance(performance)
+                .build();
+
+        preferredPerformanceRepository.save(preferredPerformance);
     }
 }
