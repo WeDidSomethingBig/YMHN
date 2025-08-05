@@ -403,13 +403,18 @@ const SignupPage = () => {
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
     
-    // 숫자가 아닌 문자가 포함되어 있는지 확인
-    const hasNonNumeric = /[^0-9-]/.test(inputValue);
+    // 숫자와 하이픈만 허용하는 정규식
+    const numericValue = inputValue.replace(/[^0-9-]/g, '');
     
-    if (hasNonNumeric) {
-      alert('숫자만 입력 가능합니다.');
+    // 원본 값과 정제된 값이 다르면 (숫자가 아닌 문자가 포함된 경우)
+    if (inputValue !== numericValue) {
+      // alert 대신 에러 메시지 표시
+      setErrors(prev => ({ ...prev, phone: '숫자만 입력 가능합니다.' }));
       return;
     }
+    
+    // 에러 메시지 초기화
+    setErrors(prev => ({ ...prev, phone: '' }));
     
     const formattedValue = formatPhoneNumber(inputValue);
     setPhone(formattedValue);
