@@ -96,6 +96,24 @@ public class PerformanceController {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(ApiResponse.success(ErrorCode.LIKE_REGISTERED));
+                .body(ApiResponse.success(ErrorCode.LIKE_REGISTERED, null));
+    }
+
+    /* 선호 공연 삭제 */
+    @DeleteMapping("/preference")
+    public ResponseEntity<ApiResponse<?>> deletePreferencePerformance(
+            @RequestBody PerformanceIdRequestDto requestDto,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        if(userDetails == null) {
+            throw new PerformanceException(ErrorCode.PERFORMANCE_UNAUTHORIZED);
+        }
+
+        Member member = userDetails.getMember();
+        performanceService.deletePreferencePerformance(member, requestDto.getPerformanceId());
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.LIKE_DELETED, null));
     }
 } 
