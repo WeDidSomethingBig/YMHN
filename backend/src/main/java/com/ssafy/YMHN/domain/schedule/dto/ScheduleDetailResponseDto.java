@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @Builder
 @NoArgsConstructor
@@ -23,14 +25,6 @@ public class ScheduleDetailResponseDto {
     private String casts;
     private String performanceId;
     
-    // 티켓 정보
-    private String ticketId;
-    private String seat;
-    private String code;
-    private String ticketName;
-    private String phoneTail;
-    private String ticketType;
-    private String discountType;
-    private String ticketNote;
-    private String ticketImg;
+    // 티켓 정보 리스트
+    private List<TicketInfoDto> tickets;
 } 
