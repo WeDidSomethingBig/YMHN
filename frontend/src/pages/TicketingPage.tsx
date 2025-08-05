@@ -280,6 +280,16 @@ const TicketingPage = () => {
     navigate("/ticketing/" + schedule.roundId);
   };
 
+  const handleSearch = (query: string) => {
+    // 티켓팅 페이지에서 검색할 때는 source를 "ticketing"으로 설정
+    navigate("/search", { 
+      state: { 
+        query: query, 
+        source: "ticketing" 
+      } 
+    });
+  };
+
   const handleHeartClick = async (schedule: TicketingPerformanceRO, e: React.MouseEvent) => {
     e.stopPropagation(); // 부모 요소의 클릭 이벤트 방지
 
@@ -348,12 +358,10 @@ const TicketingPage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
-      {/* SearchBar */}
       <SearchBar
-        onSearch={(query) => {
-          // TODO: 검색 기능 구현
-          console.log('Search query:', query);
-        }}
+        placeholder="티켓팅 검색어를 입력해보라냥"
+        onSearch={handleSearch}
+        source="ticketing"
       />
       
       {/* Month Navigation */}

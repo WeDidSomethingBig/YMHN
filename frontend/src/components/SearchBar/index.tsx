@@ -32,11 +32,13 @@ const SearchInputWrapper = styled.div`
 interface SearchBarProps {
   onSearch?: (query: string) => void;
   placeholder?: string;
+  source?: "ticketing" | "performance";
 }
 
 const SearchBar = ({ 
   onSearch, 
-  placeholder = "제목으로 검색해보라냥" 
+  placeholder = "제목으로 검색해보라냥",
+  source
 }: SearchBarProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
@@ -53,7 +55,13 @@ const SearchBar = ({
   const handleSearch = () => {
     if (searchQuery.trim()) {
       onSearch?.(searchQuery);
-      navigate('/search', { state: { query: searchQuery } });
+      // source 정보를 포함하여 검색 페이지로 이동
+      navigate('/search', { 
+        state: { 
+          query: searchQuery,
+          source: source 
+        } 
+      });
     }
   };
 
@@ -66,7 +74,12 @@ const SearchBar = ({
   const handleInputClick = () => {
     // 검색 결과 페이지에서는 클릭 시 아무것도 하지 않음
     if (location.pathname !== '/search') {
-      navigate('/search', { state: { query: searchQuery } });
+      navigate('/search', { 
+        state: { 
+          query: searchQuery,
+          source: source 
+        } 
+      });
     }
   };
 

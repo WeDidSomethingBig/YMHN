@@ -5,7 +5,7 @@ import PageContainer from "../components/Layout/PageContainer";
 import SearchBar from "../components/SearchBar";
 import SearchTabs from "../components/SearchTabs";
 import SearchResultCard from "../components/SearchResultCard";
-import { searchPerformances, testServerConnection, type SearchQuery } from "../services/api";
+import { TicketingService, type TicketingPerformanceRO } from "../services/TicketingService";
 
 const SeparatorLine = styled.div`
   width: 100%;
@@ -18,17 +18,22 @@ const SeparatorLine = styled.div`
 const SearchResultPage = () => {
   const [activeTab, setActiveTab] = useState<"공연" | "공연 종료">("공연");
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any>(null);
+  const [searchResults, setSearchResults] = useState<TicketingPerformanceRO[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchSource, setSearchSource] = useState<"ticketing" | "performance">("performance");
   const navigate = useNavigate();
   const location = useLocation();
 
-  // URL state에서 검색어 가져오기
+  // URL state에서 검색어와 검색 소스 가져오기
   useEffect(() => {
-    const state = location.state as { query?: string };
+    const state = location.state as { query?: string; source?: "ticketing" | "performance" };
+    
     if (state?.query) {
       setSearchQuery(state.query);
+    }
+    if (state?.source) {
+      setSearchSource(state.source);
     }
   }, [location.state]);
 
@@ -44,23 +49,9 @@ const SearchResultPage = () => {
     setError(null);
 
     try {
-      // 서버 연결 테스트
-      const isConnected = await testServerConnection();
-      if (!isConnected) {
-        throw new Error('서버에 연결할 수 없습니다. 서버 상태를 확인해주세요.');
-      }
-
-      const query: SearchQuery = {
-        type: 'name',
-        page: 0,
-        size: 10,
-        genre: 'all',
-        state: activeTab === "공연" ? 'active' : 'inactive',
-        query: searchQuery.trim()
-      };
-
-      console.log('🔍 Performing search with query:', query);
-      const response = await searchPerformances(query);
+      const state = activeTab === "공연" ? 'active' : 'inactive';
+      
+      const response = await TicketingService.getTicketingByName(searchQuery.trim(), state);
       setSearchResults(response);
     } catch (err) {
       console.error('Search failed:', err);
@@ -89,6 +80,7 @@ const SearchResultPage = () => {
       <SearchBar
         placeholder="검색어를 입력해보라냥"
         onSearch={handleSearch}
+        source={searchSource}
       />
       <SearchTabs activeTab={activeTab} onTabChange={handleTabChange} />
       <SeparatorLine />
@@ -96,6 +88,7 @@ const SearchResultPage = () => {
         searchResults={searchResults}
         isLoading={isLoading}
         error={error || undefined}
+        searchSource={searchSource}
       />
     </PageContainer>
   );

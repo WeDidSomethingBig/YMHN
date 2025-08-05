@@ -48,6 +48,7 @@ function App() {
             <Route path="/ticketing" element={<TicketingPage />} />
             <Route path="/performances" element={<PerformancePage />} />
             <Route path="/performances/:id" element={<PerformanceDetailPage />} />
+            <Route path="/performance/:id" element={<PerformanceDetailPage />} />
             <Route path="/tickets" element={<TicketPage />} />
             <Route path="/ticket-detail/:id" element={<TicketDetailPage />} />
             <Route path="/register-ticket" element={<RegisterTicketPage />} />
