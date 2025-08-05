@@ -3,11 +3,13 @@ package com.ssafy.YMHN.domain.schedule.entity;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -41,4 +43,11 @@ public class Schedule extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "round_id")
     private Round round;
+
+    @OneToMany(mappedBy = "schedule", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<Ticket> tickets;
+    
+    public void updateTickets(List<Ticket> tickets) {
+        this.tickets = tickets;
+    }
 }
