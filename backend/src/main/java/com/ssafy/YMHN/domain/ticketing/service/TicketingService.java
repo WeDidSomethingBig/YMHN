@@ -2,9 +2,11 @@ package com.ssafy.YMHN.domain.ticketing.service;
 
 import com.ssafy.YMHN.domain.performance.entity.Cast;
 import com.ssafy.YMHN.domain.performance.entity.Performance;
+import com.ssafy.YMHN.domain.performance.entity.Platform;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
+import com.ssafy.YMHN.domain.performance.repository.PlatformRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
@@ -28,6 +30,7 @@ public class TicketingService {
     private final SessionRepository sessionRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PreferredSessionRepository preferredSessionRepository;
+    private final PlatformRepository platformRepository;
     
     public TicketingSearchResponseDto findByDate(int year, int month, int day, Long memberId) {
         LocalDate searchDate = LocalDate.of(year, month, day);
@@ -121,6 +124,12 @@ public class TicketingService {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
         }
         
+        // 예매처 정보 조회
+        List<Platform> platforms = platformRepository.findByPerformanceId(performance.getId());
+        List<PlatformDto> platformDtos = platforms.stream()
+                .map(this::convertToPlatformDto)
+                .collect(Collectors.toList());
+        
         return PerformanceDetailDto.builder()
                 .performanceId(performance.getId())
                 .name(performance.getName())
@@ -138,6 +147,15 @@ public class TicketingService {
                 .performanceRank(performance.getPerformanceRank())
                 .infoImages(performance.getInfoImg())
                 .isPreferred(isPreferred)
+                .platforms(platformDtos)
+                .build();
+    }
+    
+    private PlatformDto convertToPlatformDto(Platform platform) {
+        return PlatformDto.builder()
+                .platformId(platform.getId())
+                .name(platform.getName())
+                .link(platform.getLink())
                 .build();
     }
     

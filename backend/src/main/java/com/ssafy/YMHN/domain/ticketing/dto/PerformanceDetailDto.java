@@ -26,4 +26,5 @@ public class PerformanceDetailDto {
     private Integer performanceRank;
     private List<String> infoImages;
     private Boolean isPreferred;
+    private List<PlatformDto> platforms;
 } 
