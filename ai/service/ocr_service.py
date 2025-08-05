@@ -85,9 +85,15 @@ def is_casting_image(text: str) -> bool:
             "content": (
                 "You are a document classifier. "
                 "Your task is to determine whether the given OCR text is from a 'casting schedule image'. "
-                "A casting schedule image typically contains actor names, performance dates, and showtimes. "
-                "It may repeat dates or actor names, and often includes terms such as 'casting schedule', '캐스팅', or similar. "
-                "Return a single JSON object with one field:\n\n"
+                "A casting schedule image is a **highly structured table format** used in performing arts. "
+                "It typically satisfies the following conditions:\n"
+                "1. The **top row** contains **role names** (e.g., guest, host, chorus, 주연, 조연 등).\n"
+                "2. The **leftmost column** contains **dates**, **times**, and/or **days of the week**.\n"
+                "3. The **cell values** in the table consist of **actor names**, often repeated for multiple rows.\n"
+                "4. The format resembles a calendar or spreadsheet with consistent alignment.\n\n"
+                "Simply listing actor names or having casting-related keywords is **not enough**.\n"
+                "Only classify as a casting schedule image if the text strongly matches the **table-like structure** described above.\n\n"
+                "Return a single JSON object with one field:\n"
                 "{\"is_casting\": true}\n"
                 "or\n"
                 "{\"is_casting\": false}"
@@ -136,11 +142,9 @@ async def process_casting_image(object_name: str):
                 "extract structured casting information and respond with a JSON object containing 'result' with the following structure:\n"
                 "- 'characterName': an array of character names in the order they appear.\n"
                 "- 'sessions': an array of session objects, each containing:\n"
-                "    - 'datetime': performance datetime in ISO 8601 format (e.g., 'YYYY-MM-DDTHH:MM:SS').\n"
-                "    - 'castings': an array of casting objects, each with:\n"
-                "        - 'actorName': the actor's name.\n"
-                "        - 'role': the character name.\n"
-                "        - 'priority': the order of the actor within the session (integer).\n\n"
+                "    - 'datetime': performance datetime in ISO 8601 format in 2025(e.g., '2025-MM-DDTHH:MM:SS').\n"
+                "    - 'actorName': the actor's name.\n"
+                "If any extra words such as '막공', '스페셜 커튼콜', or similar appear alongside the actor's name, remove those words and extract only the actual actor's name.\n"
                 "Return only a single JSON object matching this schema exactly without any extra text."
             )
         },
@@ -174,32 +178,15 @@ async def process_casting_image(object_name: str):
                                     "properties": {
                                         "datetime": {
                                             "type": "string",
-                                            "description": "Date and time of the performance in ISO 8601 format, e.g., 'YYYY-MM-DDTHH:MM:SS'"
+                                            "description": "Date and time of the performance in 2025, e.g., '2025-MM-DD HH:MM:SS'"
                                         },
-                                        "castings": {
+                                        "actorName": {
                                             "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "actorName": {
-                                                        "type": "string",
-                                                        "description": "Actor name"
-                                                    },
-                                                    "role": {
-                                                        "type": "string",
-                                                        "description": "Role name"
-                                                    },
-                                                    "priority": {
-                                                        "type": "integer",
-                                                        "description": "Priority order"
-                                                    }
-                                                },
-                                                "required": ["actorName", "role", "priority"]
-                                            },
-                                            "description": "List of castings for this session."
+                                            "items": {"type": "string"},
+                                            "description": "List of actor's name in order."
                                         }
                                     },
-                                    "required": ["datetime", "castings"]
+                                    "required": ["datetime", "actorName"]
                                 },
                                 "description": "List of performance sessions with casting details."
                             }
