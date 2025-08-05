@@ -2,8 +2,10 @@ package com.ssafy.YMHN.domain.schedule.service;
 
 import com.ssafy.YMHN.domain.schedule.dto.DayScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
+import com.ssafy.YMHN.domain.schedule.dto.ScheduleDetailResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.ScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
+import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.schedule.repository.ScheduleRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -69,5 +71,67 @@ public class ScheduleService {
         return MonthlyScheduleResponseDto.builder()
                 .dayList(dayList)
                 .build();
+    }
+    
+    public ScheduleDetailResponseDto getPersonalScheduleDetail(Long memberId, Long scheduleId) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberIdAndType(scheduleId, memberId, ScheduleType.PERSONAL)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        return convertToDetailResponseDto(schedule);
+    }
+    
+    public ScheduleDetailResponseDto getPerformanceScheduleDetail(Long memberId, Long scheduleId) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberIdAndType(scheduleId, memberId, ScheduleType.PERFORMANCE)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        return convertToDetailResponseDto(schedule);
+    }
+    
+    public ScheduleDetailResponseDto getScheduleDetail(Long memberId, Long scheduleId) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberId(scheduleId, memberId)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        return convertToDetailResponseDto(schedule);
+    }
+    
+    private ScheduleDetailResponseDto convertToDetailResponseDto(Schedule schedule) {
+        String time = schedule.getDatetime().format(DateTimeFormatter.ofPattern("HH:mm"));
+        String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy.M.d"));
+        String type = schedule.getType().getLabel();
+        
+        ScheduleDetailResponseDto.ScheduleDetailResponseDtoBuilder builder = ScheduleDetailResponseDto.builder()
+                .scheduleId(schedule.getId().toString())
+                .type(type)
+                .date(date)
+                .time(time)
+                .content(schedule.getContent())
+                .note(schedule.getNote());
+
+        // round_id가 있는 경우
+        if (schedule.getRound() != null) {
+            builder.roundId(schedule.getRound().getId().toString());
+        }
+
+        // session_id가 있는 경우 (관람 타입)
+        if (schedule.getSession() != null) {
+            builder.sessionId(schedule.getSession().getId().toString());
+            
+            // 관람 타입인 경우 추가 정보
+            if (schedule.getType() == ScheduleType.PERFORMANCE) {
+                String casts = schedule.getSession().getCasts().stream()
+                        .map(cast -> cast.getActor())
+                        .collect(Collectors.joining(", "));
+                builder.casts(casts);
+                
+                // 공연 정보 추가
+                if (schedule.getSession().getPerformance() != null) {
+                    builder.performanceTitle(schedule.getSession().getPerformance().getName());
+                    builder.venue(schedule.getSession().getPerformance().getPlace());
+                    builder.performanceId(schedule.getSession().getPerformance().getId().toString());
+                }
+            }
+        }
+
+        return builder.build();
     }
 } 
