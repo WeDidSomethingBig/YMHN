@@ -36,6 +36,7 @@ public class PreferredSessionService {
     private final SessionRepository sessionRepository;
     private final MemberRepository memberRepository;
 
+    /* 예매 예정 티켓 목록 조회 */
     public TicketWishlistResponseDto getPreferredSession(Long memberId, PreferredSessionRequestDto requestDto) {
         Pageable pageable = PageRequest.of(requestDto.getPage(), requestDto.getSize());
 
