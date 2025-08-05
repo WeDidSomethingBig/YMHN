@@ -5,6 +5,8 @@ import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Builder
 public class TicketResponseDto {
@@ -17,6 +19,7 @@ public class TicketResponseDto {
     private String phoneTail;
     private String ticketType;
     private String poster;
+    private LocalDateTime datetime;
 
     public static TicketResponseDto of(Ticket ticket) {
         Performance performance = ticket.getSession().getPerformance();
@@ -31,6 +34,7 @@ public class TicketResponseDto {
                 .phoneTail(ticket.getPhoneTail())
                 .ticketType(ticket.getTicketType().getLabel())
                 .poster(performance.getPoster())
+                .datetime(ticket.getSession().getDatetime())
                 .build();
     }
 }
