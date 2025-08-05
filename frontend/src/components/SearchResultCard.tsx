@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { useNavigate } from "react-router-dom";
 import type { TicketingPerformanceRO } from "../services/TicketingService";
+import { apiClient } from "../services/api";
 
 const CardList = styled.div`
   display: flex;
@@ -97,14 +98,24 @@ const SearchResultCard = ({ searchResults, isLoading, error, searchSource = "per
     }
   };
 
-  const handleCardClick = (performance: TicketingPerformanceRO) => {
+  const handleCardClick = async (performance: TicketingPerformanceRO) => {
     // 검색 소스에 따라 다른 페이지로 이동
     if (searchSource === "ticketing") {
       // 티켓팅 페이지에서 검색한 경우 roundId를 사용하여 티켓팅 상세 페이지로 이동
       navigate(`/ticketing/${performance.roundId}`);
     } else {
       // 공연 페이지에서 검색한 경우 performanceId를 사용하여 공연 상세 페이지로 이동
-      navigate(`/performance/${performance.performanceId}`);
+      try {
+        // 공연 상세 정보를 가져와서 PerformanceDetailPage로 전달
+        const performanceDetail = await apiClient.getPerformanceDetail(performance.performanceId);
+        navigate(`/performance/${performance.performanceId}`, { 
+          state: { performanceDetail } 
+        });
+      } catch (error) {
+        console.error('공연 상세 정보를 가져오는데 실패했습니다:', error);
+        // 에러가 발생해도 기본 페이지로 이동
+        navigate(`/performance/${performance.performanceId}`);
+      }
     }
   };
 
