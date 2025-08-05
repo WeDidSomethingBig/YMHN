@@ -5,5 +5,5 @@ router = APIRouter()
 
 
 @router.get("/")
-async def image_ocr(file_path: str):
-    return await image_ocr_upstage(file_path)
+async def image_ocr(object_name: str):
+    return await image_ocr_upstage(object_name)
