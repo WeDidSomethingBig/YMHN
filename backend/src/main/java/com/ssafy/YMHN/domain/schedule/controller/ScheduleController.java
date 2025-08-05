@@ -23,7 +23,7 @@ public class ScheduleController {
     private final ScheduleService scheduleService;
     
     @GetMapping
-    public ApiResponse<MonthlyScheduleResponseDto> getMonthlySchedules(
+    public ResponseEntity<ApiResponse<MonthlyScheduleResponseDto>> getMonthlySchedules(
             @RequestParam String date,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         
@@ -33,11 +33,11 @@ public class ScheduleController {
         
         Long memberId = userDetails.getId();
         MonthlyScheduleResponseDto response = scheduleService.getMonthlySchedules(memberId, date);
-        return ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response));
     }
     
     @GetMapping("/personal/{scheduleId}")
-    public ApiResponse<ScheduleDetailResponseDto> getPersonalScheduleDetail(
+    public ResponseEntity<ApiResponse<ScheduleDetailResponseDto>> getPersonalScheduleDetail(
             @PathVariable Long scheduleId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         
@@ -47,11 +47,11 @@ public class ScheduleController {
         
         Long memberId = userDetails.getId();
         ScheduleDetailResponseDto response = scheduleService.getPersonalScheduleDetail(memberId, scheduleId);
-        return ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response));
     }
     
     @GetMapping("/performance/{scheduleId}")
-    public ApiResponse<ScheduleDetailResponseDto> getPerformanceScheduleDetail(
+    public ResponseEntity<ApiResponse<ScheduleDetailResponseDto>> getPerformanceScheduleDetail(
             @PathVariable Long scheduleId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         
@@ -61,6 +61,6 @@ public class ScheduleController {
         
         Long memberId = userDetails.getId();
         ScheduleDetailResponseDto response = scheduleService.getPerformanceScheduleDetail(memberId, scheduleId);
-        return ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response);
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success(ErrorCode.SCHEDULE_READ_SUCCESS, response));
     }
 } 
