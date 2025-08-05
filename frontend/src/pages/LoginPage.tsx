@@ -204,8 +204,8 @@ const SignupHighlight = styled.span`
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [email, setEmail] = useState('example@example.com');
-  const [password, setPassword] = useState('example1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [emailCleared, setEmailCleared] = useState(false);
   const [passwordCleared, setPasswordCleared] = useState(false);
@@ -228,7 +228,6 @@ const LoginPage = () => {
         password: password
       };
 
-      console.log('📝 로그인 데이터 준비 완료:', loginData);
       const response = await loginApi(loginData);
       
       if (response.status === '201 CREATED') {
@@ -298,6 +297,7 @@ const LoginPage = () => {
               <StyledInput
                 type="email"
                 value={email}
+                placeholder="이메일을 입력하라냥"
                 onChange={(e) => setEmail(e.target.value)}
                 onFocus={handleEmailFocus}
               />
@@ -310,6 +310,7 @@ const LoginPage = () => {
               <PasswordInput
                 type={showPassword ? 'text' : 'password'}
                 value={password}
+                placeholder="비밀번호를 입력하라냥"
                 onChange={(e) => setPassword(e.target.value)}
                 onFocus={handlePasswordFocus}
               />
