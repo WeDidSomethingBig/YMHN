@@ -22,4 +22,15 @@ public class ScheduleDetailResponseDto {
     private String venue;
     private String casts;
     private String performanceId;
+    
+    // 티켓 정보
+    private String ticketId;
+    private String seat;
+    private String code;
+    private String ticketName;
+    private String phoneTail;
+    private String ticketType;
+    private String discountType;
+    private String ticketNote;
+    private String ticketImg;
 } 

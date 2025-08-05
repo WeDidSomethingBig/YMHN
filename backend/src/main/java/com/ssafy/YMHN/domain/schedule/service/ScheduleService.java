@@ -132,6 +132,19 @@ public class ScheduleService {
             }
         }
 
+        // 티켓 정보가 있는 경우
+        if (schedule.getTicket() != null) {
+            builder.ticketId(schedule.getTicket().getId().toString())
+                    .seat(schedule.getTicket().getSeat())
+                    .code(schedule.getTicket().getCode())
+                    .ticketName(schedule.getTicket().getName())
+                    .phoneTail(schedule.getTicket().getPhoneTail())
+                    .ticketType(schedule.getTicket().getTicketType().toString())
+                    .discountType(schedule.getTicket().getDiscountType())
+                    .ticketNote(schedule.getTicket().getNote())
+                    .ticketImg(schedule.getTicket().getImg());
+        }
+
         return builder.build();
     }
 } 
