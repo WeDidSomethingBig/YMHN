@@ -12,6 +12,7 @@ export interface RawTicketingPerformanceRO {
   place: string;
   startDatetime: string;
   endDatetime: string;
+  isPreferred: boolean;
 }
 
 // 화면 구성에 필요한 가공된 데이터 인터페이스
@@ -23,6 +24,7 @@ export interface TicketingPerformanceRO {
   name: string;
   poster: string;
   place: string;
+  isPreferred: boolean;
 }
 
 export interface TicketingResponse {
@@ -58,6 +60,7 @@ export class TicketingService {
       name: item.name,
       poster: item.poster,
       place: item.place,
+      isPreferred: item.isPreferred,
     }));
   }
 
