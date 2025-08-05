@@ -24,7 +24,11 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             @Param("endDate") LocalDateTime endDate
     );
     
-    @Query("SELECT s FROM Schedule s WHERE s.id = :scheduleId " +
+    @Query("SELECT DISTINCT s FROM Schedule s " +
+           "LEFT JOIN FETCH s.tickets " +
+           "LEFT JOIN FETCH s.session " +
+           "LEFT JOIN FETCH s.round " +
+           "WHERE s.id = :scheduleId " +
            "AND s.member.id = :memberId " +
            "AND s.type = :type " +
            "AND s.isDeleted = false")
@@ -34,11 +38,23 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             @Param("type") ScheduleType type
     );
     
-    @Query("SELECT s FROM Schedule s WHERE s.id = :scheduleId " +
+    @Query("SELECT DISTINCT s FROM Schedule s " +
+           "LEFT JOIN FETCH s.tickets " +
+           "LEFT JOIN FETCH s.session " +
+           "LEFT JOIN FETCH s.round " +
+           "WHERE s.id = :scheduleId " +
            "AND s.member.id = :memberId " +
            "AND s.isDeleted = false")
     Optional<Schedule> findByIdAndMemberId(
             @Param("scheduleId") Long scheduleId,
+            @Param("memberId") Long memberId
+    );
+    
+    @Query("SELECT s FROM Schedule s WHERE s.type = :type " +
+           "AND s.member.id = :memberId " +
+           "AND s.isDeleted = false")
+    List<Schedule> findByTypeAndMemberId(
+            @Param("type") ScheduleType type,
             @Param("memberId") Long memberId
     );
 } 

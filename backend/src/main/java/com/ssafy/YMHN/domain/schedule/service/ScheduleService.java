@@ -4,13 +4,17 @@ import com.ssafy.YMHN.domain.schedule.dto.DayScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.ScheduleDetailResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.ScheduleResponseDto;
+import com.ssafy.YMHN.domain.schedule.dto.TicketInfoDto;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.schedule.repository.ScheduleRepository;
+import com.ssafy.YMHN.domain.ticket.entity.Ticket;
+import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,6 +30,7 @@ import java.util.stream.Collectors;
 public class ScheduleService {
     
     private final ScheduleRepository scheduleRepository;
+    private final TicketRepository ticketRepository;
     
     public MonthlyScheduleResponseDto getMonthlySchedules(Long memberId, String dateParam) {
         // dateParam 파싱 (YYYYMM 형식)
@@ -94,6 +99,28 @@ public class ScheduleService {
         return convertToDetailResponseDto(schedule);
     }
     
+    @Transactional
+    public void linkTicketsToSchedules() {
+        // 모든 관람 스케줄 조회
+        List<Schedule> performanceSchedules = scheduleRepository.findByTypeAndMemberId(ScheduleType.PERFORMANCE, 1L);
+        
+        for (Schedule schedule : performanceSchedules) {
+            if (schedule.getSession() != null) {
+                // 해당 session_id를 가진 티켓들 조회
+                List<Ticket> tickets = ticketRepository.findBySessionIdAndMemberId(
+                    schedule.getSession().getId(), schedule.getMember().getId());
+                
+                // 티켓들을 스케줄과 연결
+                for (Ticket ticket : tickets) {
+                    ticket.updateSchedule(schedule);
+                }
+                
+                // 스케줄에 티켓 리스트 설정
+                schedule.updateTickets(tickets);
+            }
+        }
+    }
+    
     private ScheduleDetailResponseDto convertToDetailResponseDto(Schedule schedule) {
         String time = schedule.getDatetime().format(DateTimeFormatter.ofPattern("HH:mm"));
         String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy.M.d"));
@@ -133,16 +160,11 @@ public class ScheduleService {
         }
 
         // 티켓 정보가 있는 경우
-        if (schedule.getTicket() != null) {
-            builder.ticketId(schedule.getTicket().getId().toString())
-                    .seat(schedule.getTicket().getSeat())
-                    .code(schedule.getTicket().getCode())
-                    .ticketName(schedule.getTicket().getName())
-                    .phoneTail(schedule.getTicket().getPhoneTail())
-                    .ticketType(schedule.getTicket().getTicketType().toString())
-                    .discountType(schedule.getTicket().getDiscountType())
-                    .ticketNote(schedule.getTicket().getNote())
-                    .ticketImg(schedule.getTicket().getImg());
+        if (schedule.getTickets() != null && !schedule.getTickets().isEmpty()) {
+            List<TicketInfoDto> ticketDtos = schedule.getTickets().stream()
+                    .map(TicketInfoDto::from)
+                    .collect(Collectors.toList());
+            builder.tickets(ticketDtos);
         }
 
         return builder.build();
