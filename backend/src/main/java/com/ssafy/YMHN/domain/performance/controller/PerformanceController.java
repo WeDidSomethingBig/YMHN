@@ -14,6 +14,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.ssafy.YMHN.domain.performance.dto.SessionListResponse;
 
 @RestController
 @RequestMapping("/performance")
@@ -47,20 +48,15 @@ public class PerformanceController {
     }
     
     @GetMapping("/{performanceId}")
-    public ApiResponse<PerformanceDetailListResponse> getPerformanceDetail(
+    public ApiResponse<SessionListResponse> getPerformanceSessions(
             @PathVariable Long performanceId,
             @RequestParam(required = false) String type,
-            @RequestParam(required = false) List<String> actor,
-            @RequestParam(required = false) List<String> character) {
-        
-        PerformanceDetailRequest request = PerformanceDetailRequest.builder()
-                .type(type)
-                .actor(actor)
-                .character(character)
-                .build();
-        
-        PerformanceDetailListResponse response = performanceService.getPerformanceDetail(performanceId, request);
-        return ApiResponse.success("조회 성공", response);
+            @RequestParam(required = false) String character,
+            @RequestParam(required = false) String actor,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        Long memberId = (userDetails != null) ? userDetails.getId() : null;
+        SessionListResponse response = performanceService.getPerformanceSessions(performanceId, memberId, type, character, actor);
+        return ApiResponse.success("세션 조회 성공", response);
     }
     
     @GetMapping("/recommendation")
