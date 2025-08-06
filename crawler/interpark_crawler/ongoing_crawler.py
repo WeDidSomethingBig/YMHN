@@ -93,7 +93,10 @@ class InterparkOngoingCrawler:
             for i in range(count):
                 src = img_tags.nth(i).get_attribute('src')
                 if src:
-                    info_images.append(src)
+                    if src.startswith('//'):
+                        info_images.append('https:' + src)
+                    else:
+                        info_images.append(src)
 
             target = page.locator('.contentTitle.false', has_text="공연상세 / 캐스팅일정")
             sibling = target.locator('xpath=following-sibling::*[1]')
@@ -230,8 +233,9 @@ class InterparkOngoingCrawler:
                         round_num,
                         ticketing_datetime,
                         created_at,
-                        updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, NOW(), NOW())
+                        updated_at,
+                        is_deleted
+                    ) VALUES (%s, %s, %s, %s, %s, NOW(), NOW(), False)
                 """
 
             self.db.cursor.execute(insert_query, (
@@ -246,14 +250,30 @@ class InterparkOngoingCrawler:
 
             round_id = self.db.cursor.lastrowid
 
+            round_info_img_insert_query = """
+                INSERT INTO round_open_images (
+                    round_id,
+                    open_info_img
+                ) VALUES (%s, %s)
+            """
+
+            for img in performance_info.info_images:
+                self.db.cursor.execute(round_info_img_insert_query, (
+                    round_id,
+                    img
+                ))
+
+            self.db.conn.commit()
+
             session_insert_query = """
                 INSERT INTO session (
                     performance_id,
                     round_id,
                     datetime,
                     created_at,
-                    updated_at
-                ) VALUES (%s, %s, %s, NOW(), NOW())
+                    updated_at,
+                    is_deleted    
+                ) VALUES (%s, %s, %s, NOW(), NOW(), False)
             """
 
             casting_insert_query = """
@@ -263,8 +283,9 @@ class InterparkOngoingCrawler:
                     session_id,
                     updated_at,
                     actor,
-                    role_name
-                ) VALUES (%s, NOW(), %s, NOW(), %s, %s)
+                    role_name,
+                    is_deleted
+                ) VALUES (%s, NOW(), %s, NOW(), %s, %s, False)
             """
 
             for session in performance_info.sessions:
