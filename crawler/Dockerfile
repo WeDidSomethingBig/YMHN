@@ -1,5 +1,10 @@
 FROM mcr.microsoft.com/playwright/python:v1.44.0-jammy as builder
 
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
 RUN playwright install --with-deps
 
 FROM python:3.10-slim
@@ -22,8 +27,8 @@ WORKDIR /app
 
 COPY . /app
 
-RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+COPY --from=builder /usr/local/lib/python3.10/site-packages /usr/local/lib/python3.10/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 
 COPY --from=builder /root/.cache/ms-playwright /root/.cache/ms-playwright
 ENV PLAYWRIGHT_BROWSERS_PATH=/root/.cache/ms-playwright
