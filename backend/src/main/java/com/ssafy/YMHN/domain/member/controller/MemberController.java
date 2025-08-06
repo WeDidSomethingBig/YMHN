@@ -1,10 +1,13 @@
 package com.ssafy.YMHN.domain.member.controller;
 
+import com.ssafy.YMHN.auth.util.JwtUtil;
 import com.ssafy.YMHN.domain.member.dto.EmailDuplicationResponseDto;
 import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
+import com.ssafy.YMHN.domain.member.dto.MemberResponseDto;
 import com.ssafy.YMHN.domain.member.service.MemberService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MemberController {
     private final MemberService memberService;
+    private final JwtUtil jwtUtil;
 
     @PostMapping("/me")
     private ResponseEntity<ApiResponse<?>> registerMember(@RequestBody MemberRequestDto memberRequestDto) {
@@ -22,6 +26,18 @@ public class MemberController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(ErrorCode.CREATED));
+    }
+
+    @GetMapping("/me")
+    private ResponseEntity<ApiResponse<MemberResponseDto>> getMemberInfo(HttpServletRequest request) {
+        // JWT 토큰에서 이메일 추출
+        String token = jwtUtil.resolveToken(request);
+        String email = jwtUtil.getSubject(token);
+        
+        MemberResponseDto response = memberService.getMemberInfo(email);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.MEMBER_INFO_SUCCESS, response));
     }
 
     @GetMapping("/duplication")
