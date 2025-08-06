@@ -4,6 +4,7 @@ import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
 import com.ssafy.YMHN.domain.schedule.dto.PersonalScheduleRequestDto;
+import com.ssafy.YMHN.domain.schedule.dto.PersonalScheduleUpdateRequestDto;
 import com.ssafy.YMHN.domain.schedule.dto.ScheduleDetailResponseDto;
 import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
 import com.ssafy.YMHN.global.common.ApiResponse;
@@ -87,5 +88,26 @@ public class ScheduleController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.SCHEDULE_ADD_SUCCESS, null));
+    }
+    
+    /* 개인 일정 수정 */
+    @PatchMapping("/personal/{scheduleId}")
+    public ResponseEntity<ApiResponse<?>> updatePersonalSchedule(
+            @PathVariable Long scheduleId,
+            @Valid @RequestBody PersonalScheduleUpdateRequestDto requestDto,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        log.info("개인 일정 수정 요청 시작. 일정 ID: {}, 날짜: {}, 시간: {}, 내용: {}",
+                scheduleId, requestDto.getDate(), requestDto.getTime(), requestDto.getContent());
+
+        if (userDetails == null) {
+            throw new MemberException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Long memberId = userDetails.getId();
+        scheduleService.updatePersonalSchedule(memberId, scheduleId, requestDto);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SCHEDULE_UPDATE_SUCCESS, null));
     }
 } 

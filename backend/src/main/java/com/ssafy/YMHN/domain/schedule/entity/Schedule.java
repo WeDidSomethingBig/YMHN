@@ -50,4 +50,10 @@ public class Schedule extends BaseEntity {
     public void updateTickets(List<Ticket> tickets) {
         this.tickets = tickets;
     }
+    
+    public void updatePersonalSchedule(LocalDateTime datetime, String content, String note) {
+        this.datetime = datetime;
+        this.content = content;
+        this.note = note;
+    }
 }
