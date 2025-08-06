@@ -40,7 +40,6 @@ build_project:
       - frontend/dist/
     expire_in: 1 hour
 
-# 'deploy' 스테이지: 빌드된 결과물을 Netlify에 배포.
 deploy_to_netlify:
   stage: deploy
   script:
