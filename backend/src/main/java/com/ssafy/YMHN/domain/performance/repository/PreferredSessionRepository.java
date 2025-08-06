@@ -42,4 +42,10 @@ public interface PreferredSessionRepository extends JpaRepository<PreferredSessi
      */
     Optional<PreferredSession> findByMemberIdAndSessionIdAndTicketingState(
             Long memberId, Long sessionId, TicketingState ticketingState);
+
+
+    /**
+     * 특정 회원과 세션에 대한 PreferredSession 조회
+     */
+    Optional<PreferredSession> findByMemberIdAndSessionId(Long memberId, Long sessionId);
 }

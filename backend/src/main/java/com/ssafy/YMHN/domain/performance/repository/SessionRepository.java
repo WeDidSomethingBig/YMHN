@@ -21,4 +21,9 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
               AND s.datetime = :datetime
             """)
     Optional<Session> findByPerformanceNameAndStartTime(@Param("name") String name, @Param("datetime") LocalDateTime datetime);
+
+
+    @Query("SELECT s FROM Session s WHERE s.performance.id = :performanceId AND s.isDeleted = false ORDER BY s.datetime")
+    List<Session> findByPerformanceId(@Param("performanceId") Long performanceId);
+
 }
