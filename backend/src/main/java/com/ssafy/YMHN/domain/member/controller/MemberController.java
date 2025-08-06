@@ -1,6 +1,6 @@
 package com.ssafy.YMHN.domain.member.controller;
 
-import com.ssafy.YMHN.auth.util.JwtUtil;
+import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.member.dto.EmailDuplicationResponseDto;
 import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
 import com.ssafy.YMHN.domain.member.dto.MemberResponseDto;
@@ -8,10 +8,10 @@ import com.ssafy.YMHN.domain.member.dto.MemberUpdateRequestDto;
 import com.ssafy.YMHN.domain.member.service.MemberService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MemberController {
     private final MemberService memberService;
-    private final JwtUtil jwtUtil;
 
     @PostMapping("/me")
     private ResponseEntity<ApiResponse<?>> registerMember(@RequestBody MemberRequestDto memberRequestDto) {
@@ -30,12 +29,9 @@ public class MemberController {
     }
 
     @GetMapping("/me")
-    private ResponseEntity<ApiResponse<MemberResponseDto>> getMemberInfo(HttpServletRequest request) {
-        // JWT 토큰에서 이메일 추출
-        String token = jwtUtil.resolveToken(request);
-        String email = jwtUtil.getSubject(token);
-        
-        MemberResponseDto response = memberService.getMemberInfo(email);
+    private ResponseEntity<ApiResponse<MemberResponseDto>> getMemberInfo(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        MemberResponseDto response = memberService.getMemberInfo(userDetails.getId());
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.MEMBER_INFO_SUCCESS, response));
@@ -43,13 +39,9 @@ public class MemberController {
 
     @PutMapping("/me")
     private ResponseEntity<ApiResponse<?>> updateMemberInfo(
-            HttpServletRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody MemberUpdateRequestDto memberUpdateRequestDto) {
-        // JWT 토큰에서 이메일 추출
-        String token = jwtUtil.resolveToken(request);
-        String email = jwtUtil.getSubject(token);
-        
-        memberService.updateMemberInfo(email, memberUpdateRequestDto);
+        memberService.updateMemberInfo(userDetails.getId(), memberUpdateRequestDto);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.MEMBER_UPDATE_SUCCESS));

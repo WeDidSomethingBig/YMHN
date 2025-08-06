@@ -51,16 +51,16 @@ public class MemberService {
 
     // 내 정보 조회
     @Transactional(readOnly = true)
-    public MemberResponseDto getMemberInfo(String email) {
-        Member member = memberRepository.findByEmail(email)
+    public MemberResponseDto getMemberInfo(Long memberId) {
+        Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new MemberException(ErrorCode.INVALID_INPUT));
         return MemberResponseDto.from(member);
     }
 
     // 내 정보 수정 (name, phone만 수정 가능)
     @Transactional
-    public void updateMemberInfo(String email, MemberUpdateRequestDto memberUpdateRequestDto) {
-        Member member = memberRepository.findByEmail(email)
+    public void updateMemberInfo(Long memberId, MemberUpdateRequestDto memberUpdateRequestDto) {
+        Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new MemberException(ErrorCode.INVALID_INPUT));
         member.updateInfo(memberUpdateRequestDto);
     }
