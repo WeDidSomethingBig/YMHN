@@ -20,8 +20,9 @@ class InterparkOngoingCrawler:
         self.minio_client = minio_client
         self.db = db_conn
         self.session = requests.Session()
+        self.genre = genre
         self.AI_ENDPOINT = AI_ENDPOINT
-        self.RANKING_URL = f"{self.BASE_URL}/contents/ranking?genre={genre}"
+        self.RANKING_URL = f"{self.BASE_URL}/contents/ranking?genre={self.genre}"
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
         })
@@ -31,7 +32,18 @@ class InterparkOngoingCrawler:
         response.raise_for_status()
         return BeautifulSoup(response.text, 'html.parser')
 
-    def extract_goods_ids(self, soup):
+    def extract_drama_goods_id(self, soup):
+        goods_id = []
+        json_text = soup.select_one('#__NEXT_DATA__').text
+        data = json.loads(json_text)["props"]["pageProps"]["fallback"][
+            "@\"/ranking\",\"?period=D&page=1&pageSize=50&rankingTypes=DRAMA\","]
+
+        for drama in data:
+            goods_id.append(drama["goodsCode"])
+
+        return goods_id
+
+    def extract_musical_goods_ids(self, soup):
         goods_ids = []
         items = soup.select(".responsive-ranking-list_rankingItemInner__mMLxe")
         for item in items:
@@ -171,7 +183,13 @@ class InterparkOngoingCrawler:
 
     def run(self):
         soup = self.fetch_ranking_page()
-        goods_ids = self.extract_goods_ids(soup)
+
+        goods_id = []
+        if self.genre == "MUSICAL":
+            goods_ids = self.extract_musical_goods_ids(soup)
+        else:
+            goods_ids = self.extract_drama_goods_id(soup)
+
         for goods_id in goods_ids:
             self.parse_detail_page(goods_id)
 
