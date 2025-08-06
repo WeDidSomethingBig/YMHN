@@ -1,4 +1,4 @@
-EXTRACT_TITLE_RESPONSE_FORMAT = {
+TITLE_PROCESSING_RESPONSE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "musical_title_extraction",
@@ -16,7 +16,7 @@ EXTRACT_TITLE_RESPONSE_FORMAT = {
     }
 }
 
-CHECK_CASTING_RESPONSE_FORMAT = {
+IS_CASTING_RESPONSE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "casting_image_check",
@@ -34,7 +34,7 @@ CHECK_CASTING_RESPONSE_FORMAT = {
     }
 }
 
-EXTRACT_CASTING_RESPONSE_FORMAT = {
+CASTING_IMAGE_PROCESSING_RESPONSE_FORMAT = {
     "type": "json_schema",
     "json_schema": {
         "name": "casting_image_and_info",

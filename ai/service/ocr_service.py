@@ -3,7 +3,10 @@ from openai import OpenAI
 from utils.minio_util import get_presigned_url
 from utils.image_util import encode_image_from_url_to_base64, image_from_url_to_bytes
 from core.config import settings
-from models.response_format import EXTRACT_TITLE_RESPONSE_FORMAT, CHECK_CASTING_RESPONSE_FORMAT, EXTRACT_CASTING_RESPONSE_FORMAT
+from models.response_format import TITLE_PROCESSING_RESPONSE_FORMAT, IS_CASTING_RESPONSE_FORMAT, \
+    CASTING_IMAGE_PROCESSING_RESPONSE_FORMAT
+from models.prompt import TITLE_PROCESSING_SYSTEM_PROMPT, IS_CASTING_IMAGE_SYSTEM_PROMPT, \
+    CASTING_IMAGE_PROCESSING_SYSTEM_PROMPT
 
 UPSTAGE_API_KEY = settings.UPSTAGE_API_KEY
 BASE_URL = settings.BASE_URL
@@ -20,6 +23,19 @@ chat_client = OpenAI(
 )
 
 
+async def call_chat_client(system_prompt: str, user_input: str, response_format: dict) -> str:
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_input}
+    ]
+    response = chat_client.chat.completions.create(
+        model="solar-pro2",
+        messages=messages,
+        response_format=response_format
+    )
+    return response.choices[0].message.content
+
+
 async def image_ocr_upstage(object_name: str):
     presigned_url = get_presigned_url(settings.BUCKET_NAME, object_name)
     image_bytes = image_from_url_to_bytes(presigned_url)
@@ -33,99 +49,17 @@ async def image_ocr_upstage(object_name: str):
 
 
 async def title_processing(title: str):
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are an AI that extracts the title of a musical or play "
-                "from a given input string. The input string may include additional information such as the location, schedule, episode, or generic words like '뮤지컬' or '연극'.\n\n"
-                "Your task is to extract the **most likely performance title** from the text.\n"
-                "If a part of the title is enclosed in angle brackets (<>), consider that as a strong clue, but the title may also appear without brackets.\n\n"
-                "Ignore genre words like '뮤지컬', '연극', '콘서트' etc.\n"
-                "Also ignore venue names, date/time, performance rounds, or seat info.\n\n"
-                "Only return the title as a single line of plain text, with no explanation or extra formatting.\n"
-            )
-        },
-        {
-            "role": "user",
-            "content": f"{title}"
-        }
-    ]
-
-    response = chat_client.chat.completions.create(
-        model="solar-pro2",
-        messages=messages,
-        response_format=EXTRACT_TITLE_RESPONSE_FORMAT
-    )
-
-    return response.choices[0].message.content
+    return call_chat_client(TITLE_PROCESSING_SYSTEM_PROMPT, title, TITLE_PROCESSING_RESPONSE_FORMAT)
 
 
 def is_casting_image(text: str) -> bool:
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are a document classifier. "
-                "Your task is to determine whether the given OCR text is from a 'casting schedule image'. "
-                "A casting schedule image is a **highly structured table format** used in performing arts. "
-                "It typically satisfies the following conditions:\n"
-                "1. The **top row** contains **role names** (e.g., guest, host, chorus, 주연, 조연 등).\n"
-                "2. The **leftmost column** contains **dates**, **times**, and/or **days of the week**.\n"
-                "3. The **cell values** in the table consist of **actor names**, often repeated for multiple rows.\n"
-                "4. The format resembles a calendar or spreadsheet with consistent alignment.\n\n"
-                "Simply listing actor names or having casting-related keywords is **not enough**.\n"
-                "Only classify as a casting schedule image if the text strongly matches the **table-like structure** described above.\n\n"
-                "Return a single JSON object with one field:\n"
-                "{\"is_casting\": true}\n"
-                "or\n"
-                "{\"is_casting\": false}"
-            )
-        },
-        {
-            "role": "user",
-            "content": f"OCR text:\n{text}"
-        }
-    ]
-
-    response = chat_client.chat.completions.create(
-        model="solar-pro2",
-        messages=messages,
-        response_format=CHECK_CASTING_RESPONSE_FORMAT
-    )
-
-    return response.choices[0].message.content
+    return call_chat_client(IS_CASTING_IMAGE_SYSTEM_PROMPT, f"OCR text:\n{text}", IS_CASTING_RESPONSE_FORMAT)
 
 
-async def process_casting_image(object_name: str):
+async def casting_image_processing(object_name: str):
     text = await image_ocr_upstage(object_name)
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are a document classifier and extractor.\n"
-                "extract structured casting information and respond with a JSON object containing 'result' with the following structure:\n"
-                "- 'characterName': an array of character names in the order they appear.\n"
-                "- 'sessions': an array of session objects, each containing:\n"
-                "    - 'datetime': performance datetime in ISO 8601 format in 2025(e.g., '2025-MM-DDTHH:MM:SS').\n"
-                "    - 'actorName': the actor's name.\n"
-                "If any extra words such as '막공', '스페셜 커튼콜', or similar appear alongside the actor's name, remove those words and extract only the actual actor's name.\n"
-                "Return only a single JSON object matching this schema exactly without any extra text."
-            )
-        },
-        {
-            "role": "user",
-            "content": f"OCR text:\n{text}"
-        }
-    ]
-
-    response = chat_client.chat.completions.create(
-        model="solar-pro2",
-        messages=messages,
-        response_format=EXTRACT_CASTING_RESPONSE_FORMAT
-    )
-
-    return response.choices[0].message.content
+    return call_chat_client(CASTING_IMAGE_PROCESSING_SYSTEM_PROMPT, f"OCR text:\n{text}",
+                            CASTING_IMAGE_PROCESSING_RESPONSE_FORMAT)
 
 
 async def process_ocr(object_name: str, json_schema: dict):
