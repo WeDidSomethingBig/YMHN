@@ -121,7 +121,7 @@ public class ScheduleService {
     
     private ScheduleDetailResponseDto convertToDetailResponseDto(Schedule schedule) {
         String time = schedule.getDatetime().format(DateTimeFormatter.ofPattern("HH:mm"));
-        String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy.M.d"));
+        String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E)"));
         String type = schedule.getType().getLabel();
         
         ScheduleDetailResponseDto.ScheduleDetailResponseDtoBuilder builder = ScheduleDetailResponseDto.builder()
