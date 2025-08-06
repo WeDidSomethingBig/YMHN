@@ -107,7 +107,6 @@ class InterparkOngoingCrawler:
 
     def extract_title(self, title: str):
         api_url = f"{self.AI_ENDPOINT}/title?title={title}"
-
         res = requests.get(api_url)
         res.raise_for_status()
         response = json.loads(res.json())
@@ -126,27 +125,31 @@ class InterparkOngoingCrawler:
         result = response.get("result")
         character_name = result.get("characterName")
         sessions_data = result.get("sessions", [])
-        for session in sessions_data:
-            datetime = session.get("datetime", "")
-            actor_name = session.get("actorName", [])
+        try:
+            for session in sessions_data:
+                datetime = session.get("datetime", "")
+                actor_name = session.get("actorName", [])
 
-            castings_list = []
+                castings_list = []
 
-            for idx, actor in enumerate(actor_name):
-                role_index = idx if idx < len(character_name) else len(character_name) - 1
-                casting = CastingInfo(
-                    actor=actor,
-                    role=character_name[role_index],
-                    priority=idx + 1
+                for idx, actor in enumerate(actor_name):
+                    role_index = idx if idx < len(character_name) else len(character_name) - 1
+                    casting = CastingInfo(
+                        actor=actor,
+                        role=character_name[role_index],
+                        priority=idx + 1
+                    )
+                    castings_list.append(casting)
+
+                session_casting = SessionCasting(
+                    datetime=datetime,
+                    castings=castings_list
                 )
-                castings_list.append(casting)
 
-            session_casting = SessionCasting(
-                datetime=datetime,
-                castings=castings_list
-            )
-
-            sessions.append(session_casting)
+                sessions.append(session_casting)
+        except Exception as err:
+            print("파싱 오류")
+            return []
 
         print("추출 종료")
         return sessions
