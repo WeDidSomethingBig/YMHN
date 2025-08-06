@@ -18,7 +18,8 @@ public interface PreferredSessionRepository extends JpaRepository<PreferredSessi
      * Session, Performance, Cast 엔티티를 JOIN FETCH하여 N+1 문제를 방지하고
      * 모든 관련 데이터를 한 번의 쿼리로 즉시 로드.
      */
-    @Query("SELECT ps FROM PreferredSession ps " +
+    @Query(
+            value = "SELECT ps FROM PreferredSession ps " +
             "JOIN FETCH ps.session s " +         // Session 엔티티 즉시 로드
             "JOIN FETCH s.performance p " +      // Performance 엔티티 즉시 로드
             "LEFT JOIN FETCH s.casts c " +       // Cast 엔티티 즉시 로드 (N+1 방지를 위해 LEFT JOIN FETCH)
@@ -27,7 +28,12 @@ public interface PreferredSessionRepository extends JpaRepository<PreferredSessi
             "ORDER BY " +
             "CASE WHEN :sortByPerformanceName = true THEN p.name END ASC, " +
             "CASE WHEN :sortByDatetime = true THEN s.datetime END ASC, " +
-            "CASE WHEN :sortByPerformanceName = false AND :sortByDatetime = false THEN s.datetime END ASC"
+            "CASE WHEN :sortByPerformanceName = false AND :sortByDatetime = false THEN s.datetime END ASC",
+
+            // **COUNT 쿼리 수정:** JOIN FETCH가 없는 간단한 COUNT 쿼리
+            countQuery = "SELECT COUNT(ps) FROM PreferredSession ps " +
+                    "WHERE ps.member.id = :memberId AND ps.ticketingState = :ticketingState " +
+                    "AND ps.isDeleted = false"
     )
     Page<PreferredSession> findByMemberIdAndTicketingState(
             @Param("memberId") Long memberId,
