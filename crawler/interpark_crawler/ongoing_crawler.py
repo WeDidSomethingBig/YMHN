@@ -1,9 +1,8 @@
 import re, uuid
 from datetime import datetime, timedelta
-from dataclasses import field, dataclass
 from io import BytesIO
 import json
-from typing import List
+from models.performance_info import PerformanceInfo, SessionCasting, CastingInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -14,38 +13,16 @@ from utils.minio_util import MinioClient
 from config import AI_ENDPOINT
 
 
-@dataclass
-class CastingInfo:
-    actor: str
-    role: str
-    priority: int
-
-
-@dataclass
-class SessionCasting:
-    datetime: str
-    castings: List[CastingInfo] = field(default_factory=list)
-
-
-@dataclass
-class PerformanceInfo:
-    title: str
-    ticketing_date: str
-    open_start_date: str
-    open_end_date: str
-    info_images: List[str] = field(default_factory=list)
-    sessions: List[SessionCasting] = field(default_factory=list)
-
-
-class TicketlinkOngoingCrawler:
+class InterparkOngoingCrawler:
     BASE_URL = "https://tickets.interpark.com"
-    RANKING_URL = f"{BASE_URL}/contents/ranking?genre=MUSICAL"
 
-    def __init__(self, minio_client: MinioClient, db_conn: MySQLConnection):
+    def __init__(self, minio_client: MinioClient, db_conn: MySQLConnection, genre: str):
         self.minio_client = minio_client
         self.db = db_conn
         self.session = requests.Session()
+        self.genre = genre
         self.AI_ENDPOINT = AI_ENDPOINT
+        self.RANKING_URL = f"{self.BASE_URL}/contents/ranking?genre={self.genre}"
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
         })
@@ -55,7 +32,18 @@ class TicketlinkOngoingCrawler:
         response.raise_for_status()
         return BeautifulSoup(response.text, 'html.parser')
 
-    def extract_goods_ids(self, soup):
+    def extract_drama_goods_id(self, soup):
+        goods_id = []
+        json_text = soup.select_one('#__NEXT_DATA__').text
+        data = json.loads(json_text)["props"]["pageProps"]["fallback"][
+            "@\"/ranking\",\"?period=D&page=1&pageSize=50&rankingTypes=DRAMA\","]
+
+        for drama in data:
+            goods_id.append(drama["goodsCode"])
+
+        return goods_id
+
+    def extract_musical_goods_ids(self, soup):
         goods_ids = []
         items = soup.select(".responsive-ranking-list_rankingItemInner__mMLxe")
         for item in items:
@@ -69,11 +57,15 @@ class TicketlinkOngoingCrawler:
         detail_url = f"{self.BASE_URL}/goods/{goods_id}"
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=False)
-            page = browser.new_page()
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)...")
+            page = context.new_page()
+            page.set_viewport_size({"width": 1280, "height": 800})
+
             page.goto(detail_url)
             page.wait_for_timeout(5000)
 
+            page.wait_for_selector('.prdTitle', timeout=15000)
             title = page.locator('.prdTitle').inner_text()
 
             info_item = page.locator('.infoItem')
@@ -131,7 +123,6 @@ class TicketlinkOngoingCrawler:
 
     def extract_title(self, title: str):
         api_url = f"{self.AI_ENDPOINT}/title?title={title}"
-
         res = requests.get(api_url)
         res.raise_for_status()
         response = json.loads(res.json())
@@ -139,40 +130,42 @@ class TicketlinkOngoingCrawler:
         return response.get("title")
 
     def extract_data(self, object_name: str):
-        print("추출 시작")
-
         api_url = f"{AI_ENDPOINT}/ocr/casting/?object_name={object_name}"
         res = requests.get(api_url)
         res.raise_for_status()
         response = json.loads(res.json())
 
         sessions = []
-        result = response.get("result")
-        character_name = result.get("characterName")
-        sessions_data = result.get("sessions", [])
-        for session in sessions_data:
-            datetime = session.get("datetime", "")
-            actor_name = session.get("actorName", [])
+        try:
+            result = response.get("result")
+            character_name = result.get("characterName")
+            sessions_data = result.get("sessions", [])
 
-            castings_list = []
+            for session in sessions_data:
+                datetime = session.get("datetime", "")
+                actor_name = session.get("actorName", [])
 
-            for idx, actor in enumerate(actor_name):
-                role_index = idx if idx < len(character_name) else len(character_name) - 1
-                casting = CastingInfo(
-                    actor=actor,
-                    role=character_name[role_index],
-                    priority=idx + 1
+                castings_list = []
+
+                for idx, actor in enumerate(actor_name):
+                    role_index = idx if idx < len(character_name) else len(character_name) - 1
+                    casting = CastingInfo(
+                        actor=actor,
+                        role=character_name[role_index],
+                        priority=idx + 1
+                    )
+                    castings_list.append(casting)
+
+                session_casting = SessionCasting(
+                    datetime=datetime,
+                    castings=castings_list
                 )
-                castings_list.append(casting)
 
-            session_casting = SessionCasting(
-                datetime=datetime,
-                castings=castings_list
-            )
+                sessions.append(session_casting)
+        except Exception as err:
+            print(f"[{object_name}]파싱 오류: " + err)
+            return []
 
-            sessions.append(session_casting)
-
-        print("추출 종료")
         return sessions
 
     def is_casting_image(self, src: str):
@@ -192,13 +185,18 @@ class TicketlinkOngoingCrawler:
 
     def run(self):
         soup = self.fetch_ranking_page()
-        goods_ids = self.extract_goods_ids(soup)
+
+        goods_id = []
+        if self.genre == "MUSICAL":
+            goods_ids = self.extract_musical_goods_ids(soup)
+        else:
+            goods_ids = self.extract_drama_goods_id(soup)
+
         for goods_id in goods_ids:
             self.parse_detail_page(goods_id)
 
     def insert_to_database(self, performance_info: PerformanceInfo):
-        title = "%" + self.extract_title(performance_info.title) + "%"
-        print("삽입 시작: " + title)
+        title = self.extract_title(performance_info.title)
         start_date = performance_info.open_start_date.replace('.', '-') + "%"
 
         select_query = """
@@ -208,7 +206,7 @@ class TicketlinkOngoingCrawler:
             LIMIT 1
         """
 
-        self.db.cursor.execute(select_query, (title, start_date))
+        self.db.cursor.execute(select_query, (f"%{title}%", start_date))
         result = self.db.cursor.fetchone()
 
         if result:
@@ -280,9 +278,4 @@ class TicketlinkOngoingCrawler:
 
                 self.db.conn.commit()
 
-        print("삽입 완료")
-
-
-if __name__ == "__main__":
-    crawler = TicketlinkOngoingCrawler()
-    crawler.run()
+        print(f"{title} 삽입 완료")

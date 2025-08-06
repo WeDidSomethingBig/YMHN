@@ -1,21 +1,14 @@
-import os
-from dotenv import load_dotenv
 from utils.db import MySQLConnection
 from kopis_crawler.crawler import KopisCrawler
+from config import DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
+
 
 def main():
-    load_dotenv()
-
-    db_host = os.getenv('DB_HOST')
-    db_user = os.getenv('DB_USER')
-    db_password = os.getenv('DB_PASSWORD')
-    db_name = os.getenv('DB_NAME')
-
     db_conn = MySQLConnection(
-        host=db_host,
-        user=db_user,
-        password=db_password,
-        database=db_name
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME,
     )
 
     crawler = KopisCrawler(db_conn)
@@ -25,6 +18,7 @@ def main():
     crawler.fetch_performance_rank('AAAA')
 
     db_conn.close()
+
 
 if __name__ == "__main__":
     main()
