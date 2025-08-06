@@ -1,9 +1,8 @@
 import re, uuid
 from datetime import datetime, timedelta
-from dataclasses import field, dataclass
 from io import BytesIO
 import json
-from typing import List
+from models.performance_info import PerformanceInfo, SessionCasting, CastingInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -14,38 +13,15 @@ from utils.minio_util import MinioClient
 from config import AI_ENDPOINT
 
 
-@dataclass
-class CastingInfo:
-    actor: str
-    role: str
-    priority: int
-
-
-@dataclass
-class SessionCasting:
-    datetime: str
-    castings: List[CastingInfo] = field(default_factory=list)
-
-
-@dataclass
-class PerformanceInfo:
-    title: str
-    ticketing_date: str
-    open_start_date: str
-    open_end_date: str
-    info_images: List[str] = field(default_factory=list)
-    sessions: List[SessionCasting] = field(default_factory=list)
-
-
 class InterparkOngoingCrawler:
     BASE_URL = "https://tickets.interpark.com"
-    RANKING_URL = f"{BASE_URL}/contents/ranking?genre=MUSICAL"
 
-    def __init__(self, minio_client: MinioClient, db_conn: MySQLConnection):
+    def __init__(self, minio_client: MinioClient, db_conn: MySQLConnection, genre: str):
         self.minio_client = minio_client
         self.db = db_conn
         self.session = requests.Session()
         self.AI_ENDPOINT = AI_ENDPOINT
+        self.RANKING_URL = f"{self.BASE_URL}/contents/ranking?genre={genre}"
         self.session.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
         })
@@ -281,8 +257,3 @@ class InterparkOngoingCrawler:
                 self.db.conn.commit()
 
         print("삽입 완료")
-
-
-if __name__ == "__main__":
-    crawler = InterparkOngoingCrawler()
-    crawler.run()
