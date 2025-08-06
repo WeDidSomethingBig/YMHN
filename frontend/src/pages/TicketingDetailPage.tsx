@@ -244,10 +244,13 @@ const TicketingDetailPage = () => {
 
   // 세션 클릭 핸들러
   const handleSessionClick = async (sessionId: number, currentStatus: SessionStatus) => {
-    // NONE 상태일 때만 위시리스트에 추가
-    if (currentStatus === 'normal' && ticketingData) {
-      try {
-        setUpdatingSession(sessionId);
+    if (!ticketingData) return;
+
+    try {
+      setUpdatingSession(sessionId);
+
+      if (currentStatus === 'normal') {
+        // NONE 상태일 때 위시리스트에 추가
         await wishlistService.addToWishlist(sessionId);
         
         // 성공적으로 등록되면 로컬 상태 업데이트
@@ -271,41 +274,66 @@ const TicketingDetailPage = () => {
           message: '선택한 회차가 위시리스트에 추가되었습니다.',
           type: 'success'
         });
-      } catch (error: any) {
-        console.error('위시리스트 추가 실패:', error);
+      } else if (currentStatus === 'liked') {
+        // LIKED 상태일 때 위시리스트에서 삭제
+        await wishlistService.removeFromWishlist(sessionId);
         
-        // 에러 코드에 따른 모달 메시지 설정
-        let title = '오류 발생';
-        let message = '위시리스트 추가 중 오류가 발생했습니다.';
-        let type: 'success' | 'error' | 'warning' = 'error';
-
-        if (error.response?.data) {
-          const { status, code, message: errorMessage } = error.response.data;
+        // 성공적으로 삭제되면 로컬 상태 업데이트
+        setTicketingData(prevData => {
+          if (!prevData) return prevData;
           
-          if (status === 409 && code === 5001) {
-            title = '이미 등록된 회차';
-            message = '이미 위시리스트에 등록된 회차입니다.';
-            type = 'warning';
-          } else if (status === 401 && code === 3006) {
-            title = '로그인이 필요합니다';
-            message = '위시리스트 기능을 사용하려면 로그인이 필요합니다.';
-            type = 'error';
-          } else {
-            title = '오류 발생';
-            message = errorMessage || '위시리스트 추가 중 오류가 발생했습니다.';
-            type = 'error';
-          }
-        }
+          return {
+            ...prevData,
+            sessions: prevData.sessions.map(session => 
+              session.sessionId === sessionId 
+                ? { ...session, ticketingState: 'NONE' }
+                : session
+            )
+          };
+        });
 
+        // 성공 모달 표시
         setModalConfig({
           isOpen: true,
-          title,
-          message,
-          type
+          title: '위시리스트 삭제 완료',
+          message: '선택한 회차가 위시리스트에서 삭제되었습니다.',
+          type: 'success'
         });
-      } finally {
-        setUpdatingSession(null);
       }
+    } catch (error: any) {
+      console.error('위시리스트 작업 실패:', error);
+      
+      // 에러 코드에 따른 모달 메시지 설정
+      let title = '오류 발생';
+      let message = '위시리스트 작업 중 오류가 발생했습니다.';
+      let type: 'success' | 'error' | 'warning' = 'error';
+
+      if (error.response?.data) {
+        const { status, code, message: errorMessage } = error.response.data;
+        
+        if (status === 409 && code === 5001) {
+          title = '이미 등록된 회차';
+          message = '이미 위시리스트에 등록된 회차입니다.';
+          type = 'warning';
+        } else if (status === 401 && code === 3006) {
+          title = '로그인이 필요합니다';
+          message = '위시리스트 기능을 사용하려면 로그인이 필요합니다.';
+          type = 'error';
+        } else {
+          title = '오류 발생';
+          message = errorMessage || '위시리스트 작업 중 오류가 발생했습니다.';
+          type = 'error';
+        }
+      }
+
+      setModalConfig({
+        isOpen: true,
+        title,
+        message,
+        type
+      });
+    } finally {
+      setUpdatingSession(null);
     }
   };
 
