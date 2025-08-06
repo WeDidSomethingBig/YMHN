@@ -110,4 +110,23 @@ public class ScheduleController {
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.SCHEDULE_UPDATE_SUCCESS, null));
     }
+    
+    /* 일정 삭제 */
+    @DeleteMapping("/{scheduleId}")
+    public ResponseEntity<ApiResponse<?>> deleteSchedule(
+            @PathVariable Long scheduleId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        log.info("일정 삭제 요청 시작. 일정 ID: {}", scheduleId);
+
+        if (userDetails == null) {
+            throw new MemberException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Long memberId = userDetails.getId();
+        scheduleService.deleteSchedule(memberId, scheduleId);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SCHEDULE_DELETE_SUCCESS, null));
+    }
 } 

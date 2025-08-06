@@ -202,4 +202,13 @@ public class ScheduleService {
         
         scheduleRepository.save(schedule);
     }
+    
+    // 일정 삭제
+    @Transactional
+    public void deleteSchedule(Long memberId, Long scheduleId) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberId(scheduleId, memberId)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        scheduleRepository.delete(schedule);
+    }
 }
