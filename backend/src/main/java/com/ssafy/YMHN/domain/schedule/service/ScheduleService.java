@@ -184,4 +184,16 @@ public class ScheduleService {
 
         scheduleRepository.save(schedule);
     }
+    
+    // 개인 일정 수정
+    @Transactional
+    public void updatePersonalSchedule(Long memberId, Long scheduleId, PersonalScheduleUpdateRequestDto requestDto) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberIdAndType(scheduleId, memberId, ScheduleType.PERSONAL)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        LocalDateTime scheduleDateTime = LocalDateTime.of(requestDto.getDate(), requestDto.getTime());
+        schedule.updatePersonalSchedule(scheduleDateTime, requestDto.getContent(), requestDto.getNote());
+        
+        scheduleRepository.save(schedule);
+    }
 }
