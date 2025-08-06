@@ -10,7 +10,7 @@ def main():
         MINIO_ENDPOINT,
         MINIO_ACCESS_KEY,
         MINIO_SECRET_KEY,
-        MINIO_SECURE,
+        MINIO_SECURE.lower() == 'true'
     )
 
     db_conn = MySQLConnection(
@@ -20,7 +20,7 @@ def main():
         database=DB_NAME,
     )
 
-    interpark_ongoing_crawler = InterparkOngoingCrawler(minio_client, db_conn)
+    interpark_ongoing_crawler = InterparkOngoingCrawler(minio_client, db_conn, "MUSICAL")
     interpark_ongoing_crawler.run()
 
 
