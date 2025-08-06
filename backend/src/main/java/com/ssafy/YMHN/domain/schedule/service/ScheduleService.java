@@ -171,15 +171,8 @@ public class ScheduleService {
     // 개인 일정 추가
     @Transactional
     public void createPersonalSchedule(Member member, PersonalScheduleRequestDto requestDto) {
-        // 1. date 문자열 파싱
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy.M.d (E)");
-        LocalDate localDate = LocalDate.parse(requestDto.getDate(), dateFormatter);
 
-        // 2. time 문자열 파싱
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
-        LocalTime localTime = LocalTime.parse(requestDto.getTime(), timeFormatter);
-
-        LocalDateTime scheduleDateTime = LocalDateTime.of(localDate, localTime);
+        LocalDateTime scheduleDateTime = LocalDateTime.of(requestDto.getDate(), requestDto.getTime());
 
         Schedule schedule = Schedule.builder()
                 .content(requestDto.getContent())
