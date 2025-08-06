@@ -1,7 +1,8 @@
 import styled, { css } from 'styled-components';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { getTicketDetail, updateTicket } from '../services/ticketApi';
 import detailTicketGray from '/detail_ticket_gray.svg';
 import detailTicketYellow from '/detail_ticket_yellow.svg';
 import detailTicketPink from '/detail_ticket_pink.svg';
@@ -73,7 +74,7 @@ const FieldSelect = styled.select.attrs<{ readOnly?: boolean }>(props => ({
   }
 `;
 
-const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접예매' }>`
+const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접 예매' }>`
   width: 368px;
   height: 670px;
   margin: 2rem auto;
@@ -81,7 +82,7 @@ const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접예매' 
     switch (type) {
       case '양도': return `url(${detailTicketGray}) no-repeat center/contain`;
       case '양수': return `url(${detailTicketYellow}) no-repeat center/contain`;
-      case '직접예매': return `url(${detailTicketPink}) no-repeat center/contain`;
+      case '직접 예매': return `url(${detailTicketPink}) no-repeat center/contain`;
       default: return `url(${detailTicketYellow}) no-repeat center/contain`;
     }
   }};
@@ -194,12 +195,17 @@ const ActionButton = styled.button<{ variant: 'delete' | 'modify' | 'save' }>`
   justify-content: center;
   transition: transform 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     transform: scale(1.02);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 `;
 
@@ -258,93 +264,176 @@ const ModalImage = styled.img`
   border-radius: 8px;
 `;
 
-// 샘플 데이터 - 실제 티켓 데이터와 매칭
-const getTicketData = (id: string) => {
-  const ticketId = parseInt(id);
-  
-  // 실제 티켓 데이터에서 찾기
-  const tickets = [
-    {
-      id: 1,
-      type: '양수' as const,
-      eventTitle: '마하고니',
-      eventDate: '2025년 7월 12일 (토)',
-      eventCast: '이아름솔, 홍나현, 김한결',
-      seatInfo: 'R석 1층 B열 9번',
-      reservationNumber: '1000000000',
-      reservatorName: '이유리',
-      phoneLastDigits: '1401',
-      discountType: '재관람 할인',
-      notes: '',
-      hasImage: true
-    },
-    {
-      id: 2,
-      type: '양도' as const,
-      eventTitle: '마하고니',
-      eventDate: '2025년 7월 12일 (토)',
-      eventCast: '이아름솔, 홍나현, 김한결',
-      seatInfo: 'R석 1층 B열 9번',
-      reservationNumber: '1000000000',
-      reservatorName: '이유리',
-      phoneLastDigits: '1401',
-      discountType: '재관람 할인',
-      notes: '',
-      hasImage: true
-    },
-    {
-      id: 3,
-      type: '직접예매' as const,
-      eventTitle: '마하고니',
-      eventDate: '2025년 7월 13일 (일)',
-      eventCast: '이아름솔, 홍나현, 김한결',
-      seatInfo: 'R석 1층 B열 9번',
-      reservationNumber: '1000000000',
-      reservatorName: '이유리',
-      phoneLastDigits: '1401',
-      discountType: '재관람 할인',
-      notes: '',
-      hasImage: true
-    }
-  ];
-  
-  return tickets.find(ticket => ticket.id === ticketId) || tickets[0];
-};
+// API 응답 데이터 타입
+interface TicketDetailData {
+  ticketId: number;
+  seat: string;
+  code: string;
+  name: string;
+  phoneTail: string;
+  discountType: string;
+  ticketType: string;
+  receiptImg: string;
+  note: string;
+  session: {
+    sessionId: number;
+    poster: string;
+    name: string;
+    actorList: string;
+    datetime: string;
+  };
+}
 
 const TicketDetailPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState(() => getTicketData(id || '1'));
+  const [ticketData, setTicketData] = useState<TicketDetailData | null>(null);
+  const [originalTicketData, setOriginalTicketData] = useState<TicketDetailData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // API에서 티켓 상세 데이터 가져오기
+  useEffect(() => {
+    const fetchTicketDetail = async () => {
+      if (!id) return;
+      
+      setLoading(true);
+      setError(null);
+      
+             try {
+         const response = await getTicketDetail(parseInt(id));
+         setTicketData(response.result);
+         setOriginalTicketData(response.result); // 원본 데이터 저장
+       } catch (error: any) {
+        console.error('티켓 상세 조회 실패:', error);
+        
+        // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
+        if (error.status === 401) {
+          console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+          window.location.href = 'http://localhost:5173/login';
+          return;
+        }
+        
+        setError('티켓 상세 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTicketDetail();
+  }, [id]);
 
   const handleDelete = () => {
     console.log('티켓 삭제');
     navigate('/ticket');
   };
 
-  const handleModify = () => setIsEditing(true);
+  const handleModify = () => {
+    setIsEditing(true);
+  };
 
-  const handleSave = () => {
-    console.log('티켓 저장', formData);
+  const handleSave = async () => {
+    if (!ticketData || !originalTicketData) return;
+    
+    setIsSaving(true);
+    
+    try {
+      // 변경된 필드만 찾아서 업데이트 요청
+      const updateData: any = {};
+      
+      if (ticketData.seat !== originalTicketData.seat) updateData.seat = ticketData.seat;
+      if (ticketData.code !== originalTicketData.code) updateData.code = ticketData.code;
+      if (ticketData.name !== originalTicketData.name) updateData.name = ticketData.name;
+      if (ticketData.phoneTail !== originalTicketData.phoneTail) updateData.phoneTail = ticketData.phoneTail;
+      if (ticketData.discountType !== originalTicketData.discountType) updateData.discountType = ticketData.discountType;
+      if (ticketData.ticketType !== originalTicketData.ticketType) updateData.ticketType = ticketData.ticketType;
+      if (ticketData.note !== originalTicketData.note) updateData.note = ticketData.note;
+      
+      // 변경된 데이터가 있는 경우에만 API 호출
+      if (Object.keys(updateData).length > 0) {
+        await updateTicket(ticketData.ticketId, updateData);
+        
+        // 수정 성공 후 최신 데이터 다시 조회
+        const response = await getTicketDetail(ticketData.ticketId);
+        setTicketData(response.result);
+        setOriginalTicketData(response.result);
+        
+        alert('티켓이 성공적으로 수정되었습니다.');
+      }
+      
+      setIsEditing(false);
+    } catch (error: any) {
+      console.error('티켓 수정 실패:', error);
+      
+      // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401) {
+        console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+        window.location.href = 'http://localhost:5173/login';
+        return;
+      }
+      
+      alert('티켓 수정에 실패했습니다.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    // 원본 데이터로 되돌리기
+    if (originalTicketData) {
+      setTicketData(originalTicketData);
+    }
     setIsEditing(false);
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    if (!ticketData) return;
+    setTicketData(prev => prev ? { ...prev, [field]: value } : null);
   };
 
-  const handleImageClick = () => setIsImageModalOpen(true);
+  const handleImageClick = () => {
+    if (ticketData?.receiptImg) {
+      setIsImageModalOpen(true);
+    } else {
+      alert('이미지가 없습니다.');
+    }
+  };
   const handleCloseModal = () => setIsImageModalOpen(false);
+
+  // 로딩 중이거나 에러가 있거나 데이터가 없으면 처리
+  if (loading) {
+    return (
+      <>
+        <HeaderNavigation />
+        <div style={{ textAlign: 'center', padding: '2rem', color: '#8B6852' }}>
+          로딩 중...
+        </div>
+      </>
+    );
+  }
+
+  if (error || !ticketData) {
+    return (
+      <>
+        <HeaderNavigation />
+        <div style={{ textAlign: 'center', padding: '2rem', color: '#DC3545' }}>
+          {error || '티켓 정보를 찾을 수 없습니다.'}
+        </div>
+      </>
+    );
+  }
 
   return (
     <>  
       <HeaderNavigation />
-      <TicketContainer type={formData.type}>
+      <TicketContainer type={ticketData.ticketType as '양도' | '양수' | '직접 예매'}>
         <TicketHeader>
-          <EventTitle>{formData.eventTitle}</EventTitle>
-          <EventDate>{formData.eventDate}</EventDate>
-          <EventCast>{formData.eventCast}</EventCast>
+          <EventTitle>{ticketData.session.name}</EventTitle>
+          <EventDate>{ticketData.session.datetime}</EventDate>
+          <EventCast>{ticketData.session.actorList}</EventCast>
         </TicketHeader>
 
         <TicketContent>
@@ -353,9 +442,9 @@ const TicketDetailPage = () => {
               <Label>좌석 정보</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.seatInfo}
-                data-value={formData.seatInfo}
-                onChange={e => handleInputChange('seatInfo', e.target.value)}
+                value={ticketData.seat}
+                data-value={ticketData.seat}
+                onChange={e => handleInputChange('seat', e.target.value)}
                 placeholder={isEditing ? '좌석 정보를 입력하세요.' : ''}
               />
             </InfoField>
@@ -363,9 +452,9 @@ const TicketDetailPage = () => {
               <Label>예매 번호</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.reservationNumber}
-                data-value={formData.reservationNumber}
-                onChange={e => handleInputChange('reservationNumber', e.target.value)}
+                value={ticketData.code}
+                data-value={ticketData.code}
+                onChange={e => handleInputChange('code', e.target.value)}
                 placeholder={isEditing ? '예매 번호를 입력하세요.' : ''}
               />
             </InfoField>
@@ -373,9 +462,9 @@ const TicketDetailPage = () => {
               <Label>예매자 명</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.reservatorName}
-                data-value={formData.reservatorName}
-                onChange={e => handleInputChange('reservatorName', e.target.value)}
+                value={ticketData.name}
+                data-value={ticketData.name}
+                onChange={e => handleInputChange('name', e.target.value)}
                 placeholder={isEditing ? '예매자명을 입력하세요.' : ''}
               />
             </InfoField>
@@ -383,9 +472,9 @@ const TicketDetailPage = () => {
               <Label>전화번호 뒷자리</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.phoneLastDigits}
-                data-value={formData.phoneLastDigits}
-                onChange={e => handleInputChange('phoneLastDigits', e.target.value)}
+                value={ticketData.phoneTail}
+                data-value={ticketData.phoneTail}
+                onChange={e => handleInputChange('phoneTail', e.target.value)}
                 placeholder={isEditing ? '뒷자리를 입력하세요.' : ''}
               />
             </InfoField>
@@ -394,8 +483,8 @@ const TicketDetailPage = () => {
               <Label>할인권종</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.discountType}
-                data-value={formData.discountType}
+                value={ticketData.discountType}
+                data-value={ticketData.discountType}
                 onChange={e => handleInputChange('discountType', e.target.value)}
                 placeholder={isEditing ? '할인권종을 입력하세요.' : ''}
               />
@@ -405,10 +494,10 @@ const TicketDetailPage = () => {
               <Label>티켓 유형</Label>
               <FieldSelect
                 readOnly={!isEditing}
-                value={formData.type}
-                onChange={e => handleInputChange('type', e.target.value)}
+                value={ticketData.ticketType}
+                onChange={e => handleInputChange('ticketType', e.target.value)}
               >
-                <option value="직접예매">직접예매</option>
+                <option value="직접 예매">직접 예매</option>
                 <option value="양수">양수</option>
                 <option value="양도">양도</option>
               </FieldSelect>
@@ -416,16 +505,18 @@ const TicketDetailPage = () => {
 
             <InfoField>
               <Label>예매 이미지</Label>
-              <ImageButton onClick={handleImageClick}>이미지 보기</ImageButton>
+              <ImageButton onClick={handleImageClick}>
+                {ticketData.receiptImg ? '이미지 보기' : '이미지 없음'}
+              </ImageButton>
             </InfoField>
 
             <InfoField>
               <Label>비고</Label>
               <Field
                 readOnly={!isEditing}
-                value={formData.notes}
-                data-value={formData.notes}
-                onChange={e => handleInputChange('notes', e.target.value)}
+                value={ticketData.note}
+                data-value={ticketData.note}
+                onChange={e => handleInputChange('note', e.target.value)}
                 placeholder={isEditing ? '비고를 입력하세요.' : ''}
               />
             </InfoField>
@@ -433,26 +524,43 @@ const TicketDetailPage = () => {
         </TicketContent>
       </TicketContainer>
 
-      <ActionButtons>
-        {isEditing ? (
-          <ActionButton variant="save" onClick={handleSave}>저장</ActionButton>
-        ) : (
-          <>  
-            <ActionButton variant="delete" onClick={handleDelete}>삭제</ActionButton>
-            <ActionButton variant="modify" onClick={handleModify}>수정</ActionButton>
-          </>
-        )}
-      </ActionButtons>
+             <ActionButtons>
+         {isEditing ? (
+           <>
+             <ActionButton variant="save" onClick={handleSave} disabled={isSaving}>
+               {isSaving ? '저장 중...' : '저장'}
+             </ActionButton>
+             <ActionButton variant="delete" onClick={handleCancel} disabled={isSaving}>
+               취소
+             </ActionButton>
+           </>
+         ) : (
+           <>  
+             <ActionButton variant="delete" onClick={handleDelete}>삭제</ActionButton>
+             <ActionButton variant="modify" onClick={handleModify}>수정</ActionButton>
+           </>
+         )}
+       </ActionButtons>
 
-      {isImageModalOpen && (
-        <ModalOverlay onClick={handleCloseModal}>
-          <ModalContent onClick={e => e.stopPropagation()}>
-            <CloseButton onClick={handleCloseModal}>×</CloseButton>
-            <ModalTitle>예매 이미지</ModalTitle>
-            <ModalImage src="/Booking_statement.jpg" alt="예매 이미지" />
-          </ModalContent>
-        </ModalOverlay>
-      )}
+             {isImageModalOpen && ticketData?.receiptImg && (
+         <ModalOverlay onClick={handleCloseModal}>
+           <ModalContent onClick={e => e.stopPropagation()}>
+             <CloseButton onClick={handleCloseModal}>×</CloseButton>
+             <ModalTitle>예매 이미지</ModalTitle>
+             <ModalImage 
+               src={ticketData.receiptImg.startsWith('http') 
+                 ? ticketData.receiptImg 
+                 : `http://i13a308.p.ssafy.io:8000/images/${ticketData.receiptImg}`
+               } 
+               alt="예매 이미지" 
+               onError={(e) => {
+                 console.error('이미지 로드 실패:', ticketData.receiptImg);
+                 e.currentTarget.src = '/Booking_statement.jpg'; // 기본 이미지로 대체
+               }}
+             />
+           </ModalContent>
+         </ModalOverlay>
+       )}
     </>
   );
 };
