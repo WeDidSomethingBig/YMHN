@@ -7,6 +7,8 @@ import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
 import com.ssafy.YMHN.domain.performance.repository.CastRepository;
+import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,8 @@ public class PerformanceService {
     private final RoundRepository roundRepository;
     private final CastRepository castRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
+    private final SessionRepository sessionRepository;
+    private final PreferredSessionRepository preferredSessionRepository;
     
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
         if ("name".equals(request.getType())) {
@@ -255,5 +259,66 @@ public class PerformanceService {
 
         preferredPerformanceRepository.delete(preferredPerformance);
 
+    }
+
+    // 공연의 세션 리스트 조회
+    public SessionListResponse getPerformanceSessions(Long performanceId, Long memberId, String type, String character, String actor) {
+        // 공연 정보 조회
+        Performance performance = performanceRepository.findByIdAndNotDeleted(performanceId)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
+
+        // 해당 공연의 모든 세션 조회
+        List<Session> sessions = sessionRepository.findByPerformanceId(performanceId);
+
+        // 해당 공연의 모든 배우 정보 조회
+        List<Cast> casts = castRepository.findByPerformanceId(performanceId);
+
+        // 필터링 적용
+        List<Session> filteredSessions = filterSessions(sessions, casts, type, character, actor);
+
+        // 관심 공연 여부 확인
+        boolean isPreferred = false;
+        if (memberId != null) {
+            isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performanceId);
+        }
+
+        return SessionListResponse.from(performance, filteredSessions, casts, isPreferred, memberId, preferredSessionRepository);
+    }
+
+    // 세션 필터링 로직
+    private List<Session> filterSessions(List<Session> sessions, List<Cast> casts, String type, String character, String actor) {
+        if (type == null) {
+            return sessions; // 필터링 없음
+        }
+
+        switch (type) {
+            case "date":
+                // 날짜 순 정렬 (이미 Repository에서 정렬되어 옴)
+                return sessions;
+
+            case "cast":
+                return filterSessionsByCast(sessions, casts, character, actor);
+
+            default:
+                return sessions;
+        }
+    }
+
+    // 배역/배우별 세션 필터링
+    private List<Session> filterSessionsByCast(List<Session> sessions, List<Cast> casts, String character, String actor) {
+        // 필터링 조건에 맞는 세션 ID들 찾기
+        Set<Long> filteredSessionIds = casts.stream()
+                .filter(cast -> {
+                    boolean characterMatch = character == null || cast.getRoleName().equals(character);
+                    boolean actorMatch = actor == null || cast.getActor().equals(actor);
+                    return characterMatch && actorMatch;
+                })
+                .map(cast -> cast.getSession().getId())
+                .collect(Collectors.toSet());
+
+        // 필터링된 세션만 반환
+        return sessions.stream()
+                .filter(session -> filteredSessionIds.contains(session.getId()))
+                .collect(Collectors.toList());
     }
 }
