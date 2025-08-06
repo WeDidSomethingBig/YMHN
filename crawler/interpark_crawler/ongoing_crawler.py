@@ -74,6 +74,8 @@ class InterparkOngoingCrawler:
 
             if "~" in infotext:
                 open_start_date, open_end_date = [s.strip() for s in infotext.split("~")]
+                if open_end_date == "오픈런":
+                    open_end_date = "2099.12.31"
             else:
                 open_start_date = open_end_date = infotext.strip()
 
