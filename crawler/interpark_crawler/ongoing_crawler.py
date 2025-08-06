@@ -37,7 +37,7 @@ class PerformanceInfo:
     sessions: List[SessionCasting] = field(default_factory=list)
 
 
-class TicketlinkOngoingCrawler:
+class InterparkOngoingCrawler:
     BASE_URL = "https://tickets.interpark.com"
     RANKING_URL = f"{BASE_URL}/contents/ranking?genre=MUSICAL"
 
@@ -284,5 +284,5 @@ class TicketlinkOngoingCrawler:
 
 
 if __name__ == "__main__":
-    crawler = TicketlinkOngoingCrawler()
+    crawler = InterparkOngoingCrawler()
     crawler.run()

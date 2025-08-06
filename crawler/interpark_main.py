@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 
-from ticketlink_crawler.ongoing_crawler import TicketlinkOngoingCrawler
+from interpark_crawler.ongoing_crawler import InterparkOngoingCrawler
 from utils.minio_util import MinioClient
 from utils.db import MySQLConnection
 
@@ -34,8 +34,8 @@ def main():
         database=db_name
     )
 
-    ticketlink_ongoing_crawler = TicketlinkOngoingCrawler(minio_client, db_conn)
-    ticketlink_ongoing_crawler.run()
+    interpark_ongoing_crawler = InterparkOngoingCrawler(minio_client, db_conn)
+    interpark_ongoing_crawler.run()
 
 
 if __name__ == "__main__":
