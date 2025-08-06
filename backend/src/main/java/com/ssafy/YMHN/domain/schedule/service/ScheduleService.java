@@ -1,10 +1,7 @@
 package com.ssafy.YMHN.domain.schedule.service;
 
-import com.ssafy.YMHN.domain.schedule.dto.DayScheduleResponseDto;
-import com.ssafy.YMHN.domain.schedule.dto.MonthlyScheduleResponseDto;
-import com.ssafy.YMHN.domain.schedule.dto.ScheduleDetailResponseDto;
-import com.ssafy.YMHN.domain.schedule.dto.ScheduleResponseDto;
-import com.ssafy.YMHN.domain.schedule.dto.TicketInfoDto;
+import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.schedule.dto.*;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.schedule.repository.ScheduleRepository;
@@ -18,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -169,4 +167,21 @@ public class ScheduleService {
 
         return builder.build();
     }
-} 
+
+    // 개인 일정 추가
+    @Transactional
+    public void createPersonalSchedule(Member member, PersonalScheduleRequestDto requestDto) {
+
+        LocalDateTime scheduleDateTime = LocalDateTime.of(requestDto.getDate(), requestDto.getTime());
+
+        Schedule schedule = Schedule.builder()
+                .content(requestDto.getContent())
+                .datetime(scheduleDateTime)
+                .note(requestDto.getNote())
+                .member(member)
+                .type(ScheduleType.PERSONAL)
+                .build();
+
+        scheduleRepository.save(schedule);
+    }
+}
