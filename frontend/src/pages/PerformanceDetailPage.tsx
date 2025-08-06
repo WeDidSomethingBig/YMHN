@@ -196,7 +196,7 @@ const PerformanceDetailPage = () => {
   const { id } = useParams();
   const performanceId = id; // id를 performanceId로 사용
   const [activeTab, setActiveTab] = useState<'sessions' | 'details'>('sessions');
-  const [isLiked, setIsLiked] = useState(true);
+  const [isLiked, setIsLiked] = useState(false);
   const [activeFilter, setActiveFilter] = useState<'date' | 'cast'>('date');
   const [selectedRole, setSelectedRole] = useState<string>('');
   const [selectedActor, setSelectedActor] = useState<string>('');
@@ -229,7 +229,9 @@ const PerformanceDetailPage = () => {
           );
         }
 
+        console.log('API Response:', data);
         setPerformanceData(data);
+        setIsLiked(data.result.performance.is_preferred);
       } catch (err) {
         console.error('Error fetching performance detail:', err);
         setError('공연 정보를 불러오는데 실패했습니다.');
@@ -325,14 +327,16 @@ const PerformanceDetailPage = () => {
     runTime: performanceData.result.performance.runTime,
     genre: performanceData.result.performance.genre,
     infoImages: performanceData.result.performance.infoImg,
-    sessions: performanceData.result.roundList.map((round, index) => ({
-      id: index,
-      time: `${round.date} ${round.time}`,
-      cast: round.actorList,
-      status: (index === 0 ? 'liked' : index === 1 ? 'owned' : 'normal') as SessionStatus,
-      isSelected: index === 0,
+    isPreferred: performanceData.result.performance.is_preferred,
+    sessions: performanceData.result.sessions.map((session) => ({
+      id: session.sessionId,
+      time: `${session.date} ${session.time}`,
+      cast: session.actors.replace(/^,\s*/, '').trim(), // 앞의 쉼표 제거
+      status: session.sessionStatus === 'WISH' ? 'liked' : 
+              session.sessionStatus === 'OWNED' ? 'owned' : 'normal' as SessionStatus,
+      isSelected: session.sessionStatus === 'WISH',
     })),
-    roles: performanceData.result.roleList,
+    roles: performanceData.result.roles.filter(role => role.roleName.trim() !== ''), // 빈 역할명 필터링
   };
 
   // 날짜별 필터링 시 달별로 그룹화된 세션
@@ -469,15 +473,15 @@ const PerformanceDetailPage = () => {
                       <MonthTitle>{monthGroup.title}</MonthTitle>
                     </MonthHeader>
                     <SessionList>
-                      {monthGroup.sessions.map((session: any) => (
-                        <SessionCard
-                          key={session.id}
-                          time={session.time}
-                          cast={session.cast.join(', ')}
-                          status={session.status}
-                          isSelected={session.isSelected}
-                        />
-                      ))}
+                                             {monthGroup.sessions.map((session: any) => (
+                         <SessionCard
+                           key={session.id}
+                           time={session.time}
+                           cast={session.cast}
+                           status={session.status}
+                           isSelected={session.isSelected}
+                         />
+                       ))}
                     </SessionList>
                   </div>
                 ))
@@ -489,7 +493,7 @@ const PerformanceDetailPage = () => {
                   <SessionCard
                     key={session.id}
                     time={session.time}
-                    cast={session.cast.join(', ')}
+                    cast={session.cast}
                     status={session.status}
                     isSelected={session.isSelected}
                   />

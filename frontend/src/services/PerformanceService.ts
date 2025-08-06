@@ -1,8 +1,8 @@
 import { apiClient } from './api';
 
 export interface PerformanceDetailResponse {
-  status: number;
-  code: number;
+  status: string;
+  code: string;
   message: string;
   result: {
     performance: {
@@ -14,16 +14,17 @@ export interface PerformanceDetailResponse {
       runTime: string;
       genre: string;
       poster: string;
-      preferenceId: number;
+      is_preferred: boolean;
       infoImg: string[];
     };
-    roundList: Array<{
-      actorList: string[];
+    sessions: Array<{
+      sessionId: number;
       date: string;
       time: string;
-      preferenceId: number;
+      actors: string;
+      sessionStatus: 'WISH' | 'OWNED' | 'NONE';
     }>;
-    roleList: Array<{
+    roles: Array<{
       roleName: string;
       actorList: string[];
     }>;
