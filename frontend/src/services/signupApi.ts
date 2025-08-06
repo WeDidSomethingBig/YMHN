@@ -5,6 +5,8 @@ interface SignupRequest {
   password: string;
 }
 
+
+
 interface SignupResponse {
   status: string;
   code: string;
