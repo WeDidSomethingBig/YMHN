@@ -7,6 +7,8 @@ import heartIcon from '../assets/heartIcon.svg';
 import emptyHeartIcon from '../assets/emptyHeart.svg';
 import { useState, useEffect } from 'react';
 import { TicketingDetailService, type TicketingDetailResponseRO } from '../services/TicketingDetailService';
+import { wishlistService } from '../services/wishlistService';
+import Modal from '../components/Modal';
 
 const Container = styled.div`
   max-width: 412px;
@@ -199,6 +201,18 @@ const TicketingDetailPage = () => {
   const [ticketingData, setTicketingData] = useState<TicketingDetailResponseRO | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingSession, setUpdatingSession] = useState<number | null>(null);
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success'
+  });
 
   // API에서 데이터 가져오기
   useEffect(() => {
@@ -227,6 +241,78 @@ const TicketingDetailPage = () => {
   }, [ticketingId]);
 
   const navigate = useNavigate();
+
+  // 세션 클릭 핸들러
+  const handleSessionClick = async (sessionId: number, currentStatus: SessionStatus) => {
+    // NONE 상태일 때만 위시리스트에 추가
+    if (currentStatus === 'normal' && ticketingData) {
+      try {
+        setUpdatingSession(sessionId);
+        await wishlistService.addToWishlist(sessionId);
+        
+        // 성공적으로 등록되면 로컬 상태 업데이트
+        setTicketingData(prevData => {
+          if (!prevData) return prevData;
+          
+          return {
+            ...prevData,
+            sessions: prevData.sessions.map(session => 
+              session.sessionId === sessionId 
+                ? { ...session, ticketingState: 'WISH' }
+                : session
+            )
+          };
+        });
+
+        // 성공 모달 표시
+        setModalConfig({
+          isOpen: true,
+          title: '위시리스트 추가 완료',
+          message: '선택한 회차가 위시리스트에 추가되었습니다.',
+          type: 'success'
+        });
+      } catch (error: any) {
+        console.error('위시리스트 추가 실패:', error);
+        
+        // 에러 코드에 따른 모달 메시지 설정
+        let title = '오류 발생';
+        let message = '위시리스트 추가 중 오류가 발생했습니다.';
+        let type: 'success' | 'error' | 'warning' = 'error';
+
+        if (error.response?.data) {
+          const { status, code, message: errorMessage } = error.response.data;
+          
+          if (status === 409 && code === 5001) {
+            title = '이미 등록된 회차';
+            message = '이미 위시리스트에 등록된 회차입니다.';
+            type = 'warning';
+          } else if (status === 401 && code === 3006) {
+            title = '로그인이 필요합니다';
+            message = '위시리스트 기능을 사용하려면 로그인이 필요합니다.';
+            type = 'error';
+          } else {
+            title = '오류 발생';
+            message = errorMessage || '위시리스트 추가 중 오류가 발생했습니다.';
+            type = 'error';
+          }
+        }
+
+        setModalConfig({
+          isOpen: true,
+          title,
+          message,
+          type
+        });
+      } finally {
+        setUpdatingSession(null);
+      }
+    }
+  };
+
+  // 모달 닫기 핸들러
+  const handleCloseModal = () => {
+    setModalConfig(prev => ({ ...prev, isOpen: false }));
+  };
 
   // 로딩 중일 때 표시
   if (loading) {
@@ -322,6 +408,13 @@ const TicketingDetailPage = () => {
     <>
       <HeaderNavigation onBack={() => navigate(-1)} />
       <Container>
+        <Modal
+          isOpen={modalConfig.isOpen}
+          onClose={handleCloseModal}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          type={modalConfig.type}
+        />
         <TopInfo>
           <Poster src={show.poster} alt={show.title} />
           <InfoCol>
@@ -455,6 +548,8 @@ const TicketingDetailPage = () => {
                           cast={sessionData.cast}
                           status={sessionData.status}
                           isSelected={sessionData.isSelected}
+                          sessionId={session.sessionId}
+                          onSessionClick={handleSessionClick}
                         />
                       );
                     })}
