@@ -23,7 +23,7 @@ chat_client = OpenAI(
 )
 
 
-async def call_chat_client(system_prompt: str, user_input: str, response_format: dict) -> str:
+def call_chat_client(system_prompt: str, user_input: str, response_format: dict) -> str:
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_input}
