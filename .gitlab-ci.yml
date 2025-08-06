@@ -43,6 +43,7 @@ build_project:
 deploy_to_netlify:
   stage: deploy
   script:
-    - npx netlify-cli deploy --dir=frontend/build --prod --site=$NETLIFY_SITE_ID --auth=$NETLIFY_AUTH_TOKEN
+    - npx netlify-cli deploy --dir=dist --prod --site=$NETLIFY_SITE_ID --auth=$NETLIFY_AUTH_TOKEN
+
   only:
     - dev
