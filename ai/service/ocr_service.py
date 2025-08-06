@@ -3,6 +3,7 @@ from openai import OpenAI
 from utils.minio_util import get_presigned_url
 from utils.image_util import encode_image_from_url_to_base64, image_from_url_to_bytes
 from core.config import settings
+from models.response_format import EXTRACT_TITLE_RESPONSE_FORMAT, CHECK_CASTING_RESPONSE_FORMAT, EXTRACT_CASTING_RESPONSE_FORMAT
 
 UPSTAGE_API_KEY = settings.UPSTAGE_API_KEY
 BASE_URL = settings.BASE_URL
@@ -32,24 +33,6 @@ async def image_ocr_upstage(object_name: str):
 
 
 async def title_processing(title: str):
-    response_format = {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "musical_title_extraction",
-            "strict": True,
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "title": {
-                        "type": "string",
-                        "description": "The most likely musical or play title extracted from the input text."
-                    }
-                },
-                "required": ["title"]
-            }
-        }
-    }
-
     messages = [
         {
             "role": "system",
@@ -72,7 +55,7 @@ async def title_processing(title: str):
     response = chat_client.chat.completions.create(
         model="solar-pro2",
         messages=messages,
-        response_format=response_format
+        response_format=EXTRACT_TITLE_RESPONSE_FORMAT
     )
 
     return response.choices[0].message.content
@@ -105,28 +88,10 @@ def is_casting_image(text: str) -> bool:
         }
     ]
 
-    response_format = {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "casting_image_check",
-            "strict": True,
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "is_casting": {
-                        "type": "boolean",
-                        "description": "Whether the text is from a casting schedule image."
-                    }
-                },
-                "required": ["is_casting"]
-            }
-        }
-    }
-
     response = chat_client.chat.completions.create(
         model="solar-pro2",
         messages=messages,
-        response_format=response_format
+        response_format=CHECK_CASTING_RESPONSE_FORMAT
     )
 
     return response.choices[0].message.content
@@ -154,55 +119,10 @@ async def process_casting_image(object_name: str):
         }
     ]
 
-    response_format = {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "casting_image_and_info",
-            "strict": True,
-            "schema": {
-                "type": "object",
-                "properties": {
-                    "result": {
-                        "type": "object",
-                        "description": "Casting information extracted from the image.",
-                        "properties": {
-                            "characterName": {
-                                "type": "array",
-                                "items": {"type": "string"},
-                                "description": "List of character names in order."
-                            },
-                            "sessions": {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "datetime": {
-                                            "type": "string",
-                                            "description": "Date and time of the performance in 2025, e.g., '2025-MM-DD HH:MM:SS'"
-                                        },
-                                        "actorName": {
-                                            "type": "array",
-                                            "items": {"type": "string"},
-                                            "description": "List of actor's name in order."
-                                        }
-                                    },
-                                    "required": ["datetime", "actorName"]
-                                },
-                                "description": "List of performance sessions with casting details."
-                            }
-                        },
-                        "required": ["characterName", "sessions"]
-                    }
-                },
-                "required": ["result"]
-            }
-        }
-    }
-
     response = chat_client.chat.completions.create(
         model="solar-pro2",
         messages=messages,
-        response_format=response_format
+        response_format=EXTRACT_CASTING_RESPONSE_FORMAT
     )
 
     return response.choices[0].message.content
