@@ -153,6 +153,12 @@ public class ScheduleService {
                     builder.performanceTitle(schedule.getSession().getPerformance().getName());
                     builder.venue(schedule.getSession().getPerformance().getPlace());
                     builder.performanceId(schedule.getSession().getPerformance().getId().toString());
+                    
+                    // poster 정보 추가 (infoImg의 첫 번째 이미지를 poster로 사용)
+                    List<String> infoImages = schedule.getSession().getPerformance().getInfoImg();
+                    if (infoImages != null && !infoImages.isEmpty()) {
+                        builder.poster(infoImages.get(0));
+                    }
                 }
             }
         }
