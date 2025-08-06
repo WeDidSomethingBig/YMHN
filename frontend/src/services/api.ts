@@ -205,6 +205,13 @@ class ApiClient {
     await this.client.delete(`/tickets/wishlist/${ticketId}`);
   }
 
+  async addToWishlist(sessionId: number): Promise<any> {
+    const response = await this.client.post('/tickets/wishlist', {
+      session_id: sessionId
+    });
+    return response.data;
+  }
+
   // 일정 관련 API
   async getSchedules(month?: string): Promise<Schedule[]> {
     const url = month ? `/schedules?month=${month}` : '/schedules';
