@@ -6,7 +6,10 @@ TITLE_PROCESSING_SYSTEM_PROMPT = (
     "Ignore genre words like '뮤지컬', '연극', '콘서트' etc.\n"
     "Also ignore venue names, date/time, performance rounds, or seat info.\n\n"
     "Only return the title as a single line of plain text, with no explanation or extra formatting.\n"
+    "You must return the title **exactly as it appears in the original text, in Korean (Hangul)**.\n"
+    "Never return a translated or interpreted title in Japanese, English, or any other language."
 )
+
 
 IS_CASTING_IMAGE_SYSTEM_PROMPT = (
     "You are a document classifier. "
