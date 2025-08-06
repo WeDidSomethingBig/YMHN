@@ -57,11 +57,15 @@ class InterparkOngoingCrawler:
         detail_url = f"{self.BASE_URL}/goods/{goods_id}"
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=False)
-            page = browser.new_page()
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)...")
+            page = context.new_page()
+            page.set_viewport_size({"width": 1280, "height": 800})
+
             page.goto(detail_url)
             page.wait_for_timeout(5000)
 
+            page.wait_for_selector('.prdTitle', timeout=15000)
             title = page.locator('.prdTitle').inner_text()
 
             info_item = page.locator('.infoItem')
@@ -126,18 +130,17 @@ class InterparkOngoingCrawler:
         return response.get("title")
 
     def extract_data(self, object_name: str):
-        print("추출 시작")
-
         api_url = f"{AI_ENDPOINT}/ocr/casting/?object_name={object_name}"
         res = requests.get(api_url)
         res.raise_for_status()
         response = json.loads(res.json())
 
         sessions = []
-        result = response.get("result")
-        character_name = result.get("characterName")
-        sessions_data = result.get("sessions", [])
         try:
+            result = response.get("result")
+            character_name = result.get("characterName")
+            sessions_data = result.get("sessions", [])
+
             for session in sessions_data:
                 datetime = session.get("datetime", "")
                 actor_name = session.get("actorName", [])
@@ -160,10 +163,9 @@ class InterparkOngoingCrawler:
 
                 sessions.append(session_casting)
         except Exception as err:
-            print("파싱 오류")
+            print(f"[{object_name}]파싱 오류: " + err)
             return []
 
-        print("추출 종료")
         return sessions
 
     def is_casting_image(self, src: str):
@@ -194,8 +196,7 @@ class InterparkOngoingCrawler:
             self.parse_detail_page(goods_id)
 
     def insert_to_database(self, performance_info: PerformanceInfo):
-        title = "%" + self.extract_title(performance_info.title) + "%"
-        print("삽입 시작: " + title)
+        title = self.extract_title(performance_info.title)
         start_date = performance_info.open_start_date.replace('.', '-') + "%"
 
         select_query = """
@@ -205,7 +206,7 @@ class InterparkOngoingCrawler:
             LIMIT 1
         """
 
-        self.db.cursor.execute(select_query, (title, start_date))
+        self.db.cursor.execute(select_query, (f"%{title}%", start_date))
         result = self.db.cursor.fetchone()
 
         if result:
@@ -277,4 +278,4 @@ class InterparkOngoingCrawler:
 
                 self.db.conn.commit()
 
-        print("삽입 완료")
+        print(f"{title} 삽입 완료")
