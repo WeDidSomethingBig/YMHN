@@ -1,7 +1,9 @@
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import PageContainer from "../components/Layout/PageContainer";
+import PageContainer from "../components/Layout/PageContainerNav";
+import myCalApiClient from "../services/MyCalendarApi";
+import type { PerformanceSchedule, ticket } from "../services/MyCalendarApi";
 
 const ViewingTitle = styled.div`
   font-size: 24px;
@@ -88,7 +90,7 @@ const TicketCard = styled.div<{ type: string }>`
       case "양수":
         return 'url("/viewing_ticket2.svg")';
       default:
-        return "none";
+        return 'url("/viewing_ticket1.svg")'; // 기본값
     }
   }};
   background-size: 100% 100%;
@@ -188,17 +190,71 @@ const initialTicketData = [
   },
 ];
 
+// 컴포넌트에서 사용할 티켓 타입
+interface TicketData {
+  id: number;
+  type: string;
+  seatInfo: string;
+  reservationNumber: string;
+  bookerName: string;
+  phoneLastDigits: string;
+}
+
+// 컴포넌트에서 사용할 이벤트 데이터 타입
+interface EventData {
+  performanceTitle: string;
+  dateTime: string;
+  casts: string;
+  poster: string;
+}
+
 const ViewingDetailPage = () => {
   const navigate = useNavigate();
   const { viewingId } = useParams();
 
-  const [ticketData, setTicketData] = useState(initialTicketData);
-  const [eventData, setEventData] = useState({
-    title: "와일드 그레이",
+  const [ticketData, setTicketData] = useState<TicketData[]>(initialTicketData);
+  const [eventData, setEventData] = useState<EventData>({
+    performanceTitle: "와일드 그레이",
     dateTime: "2025.07.23 (수) 20:00",
-    performers: "주민진, 김리현, 박준형",
+    casts: "주민진, 김리현, 박준형",
     poster: "/image 22.jpg",
   });
+  const [isLoading, setIsLoading] = useState(true);
+
+  // API 응답을 컴포넌트에서 사용할 형태로 변환하는 함수
+  const transformTicketData = (tickets: ticket[]): TicketData[] => {
+    return tickets.map((ticket) => ({
+      id: ticket.ticketId,
+      type: ticket.ticketType,
+      seatInfo: ticket.seat,
+      reservationNumber: ticket.code,
+      bookerName: ticket.ticketName,
+      phoneLastDigits: ticket.phoneTail,
+    }));
+  };
+
+  const transformEventData = (schedule: PerformanceSchedule): EventData => {
+    return {
+      performanceTitle: schedule.performanceTitle,
+      dateTime: `${schedule.date} ${schedule.time}`,
+      casts: schedule.casts,
+      poster: schedule.poster || "/image 22.jpg", // API에서 받은 포스터 이미지 사용, 없으면 기본 이미지
+    };
+  };
+
+  // 티켓 타입을 한글로 변환하는 함수
+  const getTicketTypeDisplayName = (type: string): string => {
+    switch (type) {
+      case "DIRECT":
+        return "직접 예매";
+      case "TRANSFER":
+        return "양도";
+      case "PURCHASE":
+        return "양수";
+      default:
+        return type; // 알 수 없는 타입은 그대로 표시
+    }
+  };
 
   // 페이지 로드 시 데이터 가져오기
   useEffect(() => {
@@ -206,105 +262,122 @@ const ViewingDetailPage = () => {
   }, [viewingId]);
 
   const fetchViewingData = async () => {
-    // TODO: 데이터 가져오기
+    setIsLoading(true);
     try {
-      const response = await fetch(`URL?id=${viewingId}`);
+      const performanceSchedule = await myCalApiClient.getPerformanceSchedule(
+        Number(viewingId)
+      );
 
-      if (response.ok) {
-        const data = await response.json();
-        setTicketData(data.tickets || initialTicketData);
-        setEventData(
-          data.event || {
-            title: "와일드 그레이",
-            dateTime: "2025.07.23 (수) 20:00",
-            performers: "주민진, 김리현, 박준형",
-            poster: "/image 22.jpg",
-          }
-        );
-      } else {
-        console.error("데이터 가져오기 실패");
-        // 실패 시 기본 데이터 사용
+      console.log("API 응답 데이터:", performanceSchedule);
+
+      // API에서 받은 실제 데이터로 화면 구성
+      if (
+        performanceSchedule.tickets &&
+        performanceSchedule.tickets.length > 0
+      ) {
+        setTicketData(transformTicketData(performanceSchedule.tickets));
       }
+
+      setEventData(transformEventData(performanceSchedule));
     } catch (error) {
       console.error("API 요청 오류:", error);
       // 오류 시 기본 데이터 사용
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleTicketClick = (ticket: any) => {
-    // 티켓 상세 페이지로 이동
-    // console.log(ticket);
+  const handleTicketClick = (ticket: TicketData) => {
     navigate("/ticket-detail/" + ticket.id);
   };
 
   return (
     <PageContainer
-      userName="OOO님"
-      hasNotification={false}
-      onNotificationClick={() => navigate("/notifications")}
-      onInfoManagementClick={() => navigate("/info-edit")}
-      onFavoriteWorksClick={() => navigate("/favorite-works")}
+      showBackButton={true}
+      showUserButton={true}
+      onBack={() => navigate(-1)}
+      onUserClick={() => navigate("/profile")}
     >
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
         <ViewingTitle>관람 일정 상세</ViewingTitle>
-        {/* Event Information */}
-        <EventSection>
-          <EventHeader>
-            <EventPoster
-              src={eventData.poster}
-              alt={`${eventData.title} 포스터`}
-            />
-            <EventInfo>
-              <EventTitle>{eventData.title}</EventTitle>
-              <EventDateTime>{eventData.dateTime}</EventDateTime>
-              <EventPerformers>{eventData.performers}</EventPerformers>
-            </EventInfo>
-          </EventHeader>
-        </EventSection>
 
-        {/* Ticket List */}
-        <TicketSection>
-          <TicketListHeader>
-            <TicketListTitle>티켓 목록</TicketListTitle>
-          </TicketListHeader>
-          <TicketList>
-            {ticketData.map((ticket) => (
-              <TicketCard
-                key={ticket.id}
-                type={ticket.type}
-                onClick={() => handleTicketClick(ticket)}
-              >
-                <TicketCardContent>
-                  <TicketTypeLabel type={ticket.type}>
-                    <TicketTypeLabelText>{ticket.type}</TicketTypeLabelText>
-                  </TicketTypeLabel>
-                  <TicketInfo>
-                    <TicketInfoRow>
-                      <TicketInfoLabel>좌석정보</TicketInfoLabel>
-                      <TicketInfoValue>{ticket.seatInfo}</TicketInfoValue>
-                    </TicketInfoRow>
-                    <TicketInfoRow>
-                      <TicketInfoLabel>예매번호</TicketInfoLabel>
-                      <TicketInfoValue>
-                        {ticket.reservationNumber}
-                      </TicketInfoValue>
-                    </TicketInfoRow>
-                    <TicketInfoRow>
-                      <TicketInfoLabel>예매자명</TicketInfoLabel>
-                      <TicketInfoValue>{ticket.bookerName}</TicketInfoValue>
-                    </TicketInfoRow>
-                    <TicketInfoRow>
-                      <TicketInfoLabel>전화번호 뒷자리</TicketInfoLabel>
-                      <TicketInfoValue>
-                        {ticket.phoneLastDigits}
-                      </TicketInfoValue>
-                    </TicketInfoRow>
-                  </TicketInfo>
-                </TicketCardContent>
-              </TicketCard>
-            ))}
-          </TicketList>
-        </TicketSection>
+        {isLoading ? (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              height: "200px",
+              color: "#8b6852",
+              fontSize: "16px",
+            }}
+          >
+            데이터를 불러오는 중...
+          </div>
+        ) : (
+          <>
+            {/* Event Information */}
+            <EventSection>
+              <EventHeader>
+                <EventPoster
+                  src={eventData.poster}
+                  alt={`${eventData.performanceTitle} 포스터`}
+                />
+                <EventInfo>
+                  <EventTitle>{eventData.performanceTitle}</EventTitle>
+                  <EventDateTime>{eventData.dateTime}</EventDateTime>
+                  <EventPerformers>{eventData.casts}</EventPerformers>
+                </EventInfo>
+              </EventHeader>
+            </EventSection>
+
+            {/* Ticket List */}
+            <TicketSection>
+              <TicketListHeader>
+                <TicketListTitle>티켓 목록</TicketListTitle>
+              </TicketListHeader>
+              <TicketList>
+                {ticketData.map((ticket) => (
+                  <TicketCard
+                    key={ticket.id}
+                    type={ticket.type}
+                    onClick={() => handleTicketClick(ticket)}
+                  >
+                    <TicketCardContent>
+                      <TicketTypeLabel type={ticket.type}>
+                        <TicketTypeLabelText>
+                          {getTicketTypeDisplayName(ticket.type)}
+                        </TicketTypeLabelText>
+                      </TicketTypeLabel>
+                      <TicketInfo>
+                        <TicketInfoRow>
+                          <TicketInfoLabel>좌석정보</TicketInfoLabel>
+                          <TicketInfoValue>{ticket.seatInfo}</TicketInfoValue>
+                        </TicketInfoRow>
+                        <TicketInfoRow>
+                          <TicketInfoLabel>예매번호</TicketInfoLabel>
+                          <TicketInfoValue>
+                            {ticket.reservationNumber}
+                          </TicketInfoValue>
+                        </TicketInfoRow>
+                        <TicketInfoRow>
+                          <TicketInfoLabel>예매자명</TicketInfoLabel>
+                          <TicketInfoValue>{ticket.bookerName}</TicketInfoValue>
+                        </TicketInfoRow>
+                        <TicketInfoRow>
+                          <TicketInfoLabel>전화번호 뒷자리</TicketInfoLabel>
+                          <TicketInfoValue>
+                            {ticket.phoneLastDigits}
+                          </TicketInfoValue>
+                        </TicketInfoRow>
+                      </TicketInfo>
+                    </TicketCardContent>
+                  </TicketCard>
+                ))}
+              </TicketList>
+            </TicketSection>
+          </>
+        )}
       </div>
     </PageContainer>
   );
