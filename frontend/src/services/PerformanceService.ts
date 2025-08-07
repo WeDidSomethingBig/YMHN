@@ -48,6 +48,35 @@ export interface PerformanceRecommendationResponse {
   };
 }
 
+export interface PerformanceSearchResponse {
+  status: string;
+  code: string;
+  message: string;
+  result: {
+    nextPage: number;
+    size: number;
+    performanceList: Array<{
+      id: number;
+      name: string;
+      poster: string;
+      place: string;
+      startDateTime: string;
+      endDateTime: string;
+      genre: string;
+    }>;
+  };
+}
+
+export interface PerformanceSearchParams {
+  order?: 'latest' | 'rank';
+  page?: number;
+  size?: number;
+  genre?: 'musical' | 'play' | 'all';
+  type?: 'page' | 'name';
+  state?: 'active' | 'inactive';
+  query?: string;
+}
+
 export interface PerformanceFilterParams {
   type?: 'date' | 'cast';
   character?: string;
@@ -95,6 +124,31 @@ class PerformanceService {
       return data;
     } catch (error) {
       console.error('Error fetching performance recommendation:', error);
+      throw error;
+    }
+  }
+
+  async searchPerformances(params?: PerformanceSearchParams): Promise<PerformanceSearchResponse> {
+    try {
+      const data = await apiClient.searchPerformances(params);
+      return data;
+    } catch (error) {
+      console.error('Error searching performances:', error);
+      throw error;
+    }
+  }
+
+  async getTop5Performances(): Promise<PerformanceSearchResponse> {
+    try {
+      const data = await this.searchPerformances({
+        order: 'rank',
+        page: 0,
+        size: 5,
+        type: 'page'
+      });
+      return data;
+    } catch (error) {
+      console.error('Error fetching top 5 performances:', error);
       throw error;
     }
   }
