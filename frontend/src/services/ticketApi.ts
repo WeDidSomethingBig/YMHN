@@ -90,7 +90,7 @@ interface TicketUpdateResponse {
   result: null;
 }
 
-const API_BASE_URL = 'http://i13a308.p.ssafy.io:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
 export const getTicketWishlist = async (sort: 'name' | 'date', page: number = 0): Promise<TicketWishlistResponse> => {
   try {

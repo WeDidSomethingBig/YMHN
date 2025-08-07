@@ -23,7 +23,7 @@ interface EmailCheckResponse {
   } | null;
 }
 
-const API_BASE_URL = 'http://i13a308.p.ssafy.io:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
 export const signupApi = async (signupData: SignupRequest): Promise<SignupResponse> => {
   try {
