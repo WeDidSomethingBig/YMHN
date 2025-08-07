@@ -9,7 +9,7 @@ import com.ssafy.YMHN.domain.performance.entity.PreferredSession;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
-import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.domain.member.entity.Member;
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PreferredSessionService {
     private final PreferredSessionRepository preferredSessionRepository;
-    private final SessionRepository sessionRepository;
+    private final PerformanceSessionRepository performanceSessionRepository;
     private final MemberRepository memberRepository;
 
     /* 예매 예정 티켓 목록 조회 */
@@ -96,7 +96,7 @@ public class PreferredSessionService {
     @Transactional
     public void addToWishlist(Long memberId, WishlistRequestDto requestDto) {
         // 1. Session 존재 여부 확인
-        Session session = sessionRepository.findById(requestDto.getSessionId())
+        Session session = performanceSessionRepository.findById(requestDto.getSessionId())
                 .orElseThrow(() -> new BaseException(ErrorCode.PERFORMANCE_NOT_FOUND_FOR_WISHLIST));
 
         // 2. Member 존재 여부 확인

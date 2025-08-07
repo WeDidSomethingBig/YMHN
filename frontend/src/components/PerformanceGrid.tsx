@@ -83,48 +83,65 @@ const DateRange = styled.div`
   }
 `;
 
-// 샘플 데이터
-const shows = [
-  {
-    id: 1,
-    title: '위키드',
-    poster: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.7.11(월) - 2025.10.7(수)',
-  },
-  {
-    id: 2,
-    title: '레미제라블',
-    poster: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.7.11(월) - 2025.10.7(수)',
-  },
-  {
-    id: 3,
-    title: '오페라의 유령',
-    poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.7.11(월) - 2025.10.7(수)',
-  },
-  {
-    id: 4,
-    title: '라이온킹',
-    poster: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80',
-    place: '블루스퀘어 신한카드홀',
-    dateRange: '2025.7.11(월) - 2025.10.7(수)',
-  },
-];
+const LoadingText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 14px;
+  padding: 2rem;
+  grid-column: 1 / -1;
+`;
 
-const PerformanceGrid = () => {
+const EmptyText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 14px;
+  padding: 2rem;
+  grid-column: 1 / -1;
+`;
+
+interface PerformanceGridProps {
+  performances: Array<{
+    id: number;
+    name: string;
+    poster: string;
+    place: string;
+    startDateTime: string;
+    endDateTime: string;
+    genre: string;
+  }>;
+  loading: boolean;
+}
+
+const PerformanceGrid = ({ performances, loading }: PerformanceGridProps) => {
   const navigate = useNavigate();
+
+  if (loading && performances.length === 0) {
+    return (
+      <GridContainer>
+        <LoadingText>공연을 불러오는 중...</LoadingText>
+      </GridContainer>
+    );
+  }
+
+  if (!loading && performances.length === 0) {
+    return (
+      <GridContainer>
+        <EmptyText>표시할 공연이 없습니다.</EmptyText>
+      </GridContainer>
+    );
+  }
+
   return (
     <GridContainer>
-      {shows.map(show => (
-        <Card key={show.id} onClick={() => navigate(`/performances/${show.id}`)}>
-          <Poster src={show.poster} alt={show.title} />
-          <ShowTitle>{show.title}</ShowTitle>
-          <Place>{show.place}</Place>
-          <DateRange>{show.dateRange}</DateRange>
+      {performances.map(performance => (
+        <Card key={performance.id} onClick={() => navigate(`/performances/${performance.id}`)}>
+          <Poster 
+            src={performance.poster || `https://via.placeholder.com/300x400?text=${encodeURIComponent(performance.name)}`} 
+            alt={performance.name} 
+          />
+          <ShowTitle>{performance.name}</ShowTitle>
+          <Place>{performance.place}</Place>
+          <DateRange>{performance.startDateTime} - {performance.endDateTime}</DateRange>
         </Card>
       ))}
     </GridContainer>

@@ -138,6 +138,35 @@ class ApiClient {
     return response.data.data;
   }
 
+  async getPerformanceRecommendation(): Promise<any> {
+    const response: AxiosResponse<any> = await this.client.get('/performance/recommendation');
+    return response.data;
+  }
+
+  async searchPerformances(params?: {
+    order?: 'latest' | 'rank';
+    page?: number;
+    size?: number;
+    genre?: '뮤지컬' | '연극' | 'all';
+    type?: 'page' | 'name';
+    state?: 'active' | 'inactive';
+    query?: string;
+  }): Promise<any> {
+    const queryParams = new URLSearchParams();
+    
+    if (params?.order) queryParams.append('order', params.order);
+    if (params?.page !== undefined) queryParams.append('page', params.page.toString());
+    if (params?.size !== undefined) queryParams.append('size', params.size.toString());
+    if (params?.genre) queryParams.append('genre', params.genre);
+    if (params?.type) queryParams.append('type', params.type);
+    if (params?.state) queryParams.append('state', params.state);
+    if (params?.query) queryParams.append('query', params.query);
+    
+    const url = `/performance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response: AxiosResponse<any> = await this.client.get(url);
+    return response.data;
+  }
+
   async getPreferredPerformances(): Promise<Performance[]> {
     const response: AxiosResponse<ApiResponse<Performance[]>> = await this.client.get('/performances/preferred');
     return response.data.data;
