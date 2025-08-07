@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -15,7 +14,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 public class PersonalScheduleRequestDto {
     @NotNull(message = "날짜는 필수 입력값 입니다.")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy.M.d (E)")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy.M.d (E)", locale = "ko")
     private LocalDate date;
 
     @NotNull(message = "시간은 필수 입력값 입니다.")

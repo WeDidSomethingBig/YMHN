@@ -61,7 +61,7 @@ public class TicketService {
                 TicketOCRResponseDto ocrResponseDto = ocrComponent.callReceiptOcr(s3key);
 
                 // 티켓에 해당하는 회차 검색
-                Session session = sessionRepository.findByPerformanceNameAndStartTime(ocrResponseDto.getTitle(), ocrResponseDto.getDatetime())
+                Session session = sessionRepository.findFirstByPerformance_NameContainingAndDatetime(ocrResponseDto.getTitle(), ocrResponseDto.getDatetime())
                         .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
                 // 티켓 저장
