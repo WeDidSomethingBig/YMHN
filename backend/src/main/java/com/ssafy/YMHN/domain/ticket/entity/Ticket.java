@@ -52,12 +52,22 @@ public class Ticket extends BaseEntity {
     private Schedule schedule;
 
     public static Ticket of(TicketOCRResponseDto responseDto, String presignedUrl, Member member, Session session) {
+        TicketType ticketType = TicketType.ACCEPT;
+        String phoneTail = "";
+
+        String bookerName = responseDto.getName();
+        if (bookerName.equals(member.getName())) {
+            ticketType = TicketType.PURCHASE;
+            String phone = member.getPhone();
+            phoneTail = phone.substring(phone.length() - 4);
+        }
+
         return Ticket.builder()
                 .seat(responseDto.getSeat())
                 .code(responseDto.getCode())
                 .name(responseDto.getName())
-                .phoneTail(responseDto.getPhoneTail())
-                .ticketType(TicketType.PURCHASE)
+                .phoneTail(phoneTail)
+                .ticketType(ticketType)
                 .discountType(responseDto.getDiscountType())
                 .note("")
                 .img(presignedUrl)
@@ -67,29 +77,29 @@ public class Ticket extends BaseEntity {
     }
 
     public void update(UpdateTicketRequestDto requestDto) {
-        if(requestDto.getSeat() != null && ! requestDto.getSeat().trim().isEmpty()) {
+        if (requestDto.getSeat() != null && !requestDto.getSeat().trim().isEmpty()) {
             this.seat = requestDto.getSeat();
         }
-        if(requestDto.getCode() != null && ! requestDto.getCode().trim().isEmpty()) {
+        if (requestDto.getCode() != null && !requestDto.getCode().trim().isEmpty()) {
             this.code = requestDto.getCode();
         }
-        if(requestDto.getName() != null && ! requestDto.getName().trim().isEmpty()) {
+        if (requestDto.getName() != null && !requestDto.getName().trim().isEmpty()) {
             this.name = requestDto.getName();
         }
-        if(requestDto.getPhoneTail() != null && ! requestDto.getPhoneTail().trim().isEmpty()) {
+        if (requestDto.getPhoneTail() != null && !requestDto.getPhoneTail().trim().isEmpty()) {
             this.phoneTail = requestDto.getPhoneTail();
         }
-        if(requestDto.getDiscountType() != null && ! requestDto.getDiscountType().trim().isEmpty()) {
+        if (requestDto.getDiscountType() != null && !requestDto.getDiscountType().trim().isEmpty()) {
             this.discountType = requestDto.getDiscountType();
         }
-        if(requestDto.getTicketType() != null && ! requestDto.getTicketType().toString().trim().isEmpty()) {
+        if (requestDto.getTicketType() != null && !requestDto.getTicketType().toString().trim().isEmpty()) {
             this.ticketType = TicketType.valueOf(requestDto.getTicketType().toString());
         }
-        if(requestDto.getNote() != null && ! requestDto.getNote().trim().isEmpty()) {
+        if (requestDto.getNote() != null && !requestDto.getNote().trim().isEmpty()) {
             this.note = requestDto.getNote();
         }
     }
-    
+
     public void updateSchedule(Schedule schedule) {
         this.schedule = schedule;
     }
