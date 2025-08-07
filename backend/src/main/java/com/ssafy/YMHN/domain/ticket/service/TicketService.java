@@ -3,8 +3,11 @@ package com.ssafy.YMHN.domain.ticket.service;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
+import com.ssafy.YMHN.domain.schedule.entity.Schedule;
+import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
+import com.ssafy.YMHN.domain.ticket.entity.TicketType;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
 import com.ssafy.YMHN.domain.ticket.util.S3Util;
@@ -127,8 +130,32 @@ public class TicketService {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
+        ScheduleType newScheduleType = getScheduleTypeFromTicketType(requestDto.getTicketType());
+        System.out.println("newScheduleType: " + newScheduleType);
+        Schedule schedule = ticket.getSchedule();
+
+        if(schedule != null) {
+            schedule.updateScheduleType(newScheduleType);
+        }
+
         // 테이블 즉시 수정, repository 호출해서 save 할 필요 없음
         ticket.update(requestDto);
+    }
+
+    // TicketType을 ScheduleType으로 변환
+    private ScheduleType getScheduleTypeFromTicketType(TicketType ticketType) {
+        if (ticketType == null) {
+            return null; // 티켓 타입이 null이면 스케줄 타입도 변경하지 않음
+        }
+        switch (ticketType) {
+            case ACCEPT:
+            case PURCHASE: // '양수'와 '직접 예매'는 '관람' 스케줄로 유지
+                return ScheduleType.PERFORMANCE;
+            case SEND: // '양도'는 '양도' 스케줄로 변경
+                return ScheduleType.SEND;
+            default:
+                return null; // 다른 타입은 변경하지 않음
+        }
     }
 
     // 티켓 삭제
