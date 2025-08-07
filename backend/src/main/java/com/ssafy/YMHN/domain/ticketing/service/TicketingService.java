@@ -9,7 +9,7 @@ import com.ssafy.YMHN.domain.performance.entity.TicketingState;
 import com.ssafy.YMHN.domain.performance.repository.PlatformRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
-import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.domain.ticketing.dto.*;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class TicketingService {
     
     private final TicketingRepository ticketingRepository;
-    private final SessionRepository sessionRepository;
+    private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PreferredSessionRepository preferredSessionRepository;
     private final PlatformRepository platformRepository;
@@ -91,7 +91,7 @@ public class TicketingService {
         }
         
         // 해당 Round의 Session들 조회
-        List<Session> sessions = sessionRepository.findByRoundId(roundId);
+        List<Session> sessions = performanceSessionRepository.findByRoundId(roundId);
         
         // DTO 변환
         RoundDetailDto roundDetail = convertToRoundDetailDto(round);

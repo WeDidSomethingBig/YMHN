@@ -14,7 +14,7 @@ import type {
 } from '../types';
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://i13a308.p.ssafy.io:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
 class ApiClient {
   private client: AxiosInstance;
@@ -78,13 +78,13 @@ class ApiClient {
   }
 
   async getMyInfo(): Promise<User> {
-    const response: AxiosResponse<ApiResponse<User>> = await this.client.get('/members/me');
-    return response.data.data;
+    const response: AxiosResponse<any> = await this.client.get('/members/me');
+    return response.data.result;
   }
 
-  async updateMyInfo(data: Partial<User>): Promise<User> {
-    const response: AxiosResponse<ApiResponse<User>> = await this.client.put('/members/me', data);
-    return response.data.data;
+  async updateMyInfo(data: { name: string; phone: string }): Promise<void> {
+    const response: AxiosResponse<any> = await this.client.put('/members/me', data);
+    return response.data;
   }
 
   // 공연 관련 API
@@ -136,6 +136,35 @@ class ApiClient {
   async getRecommendedPerformances(): Promise<Performance[]> {
     const response: AxiosResponse<ApiResponse<Performance[]>> = await this.client.get('/performances/recommendation');
     return response.data.data;
+  }
+
+  async getPerformanceRecommendation(): Promise<any> {
+    const response: AxiosResponse<any> = await this.client.get('/performance/recommendation');
+    return response.data;
+  }
+
+  async searchPerformances(params?: {
+    order?: 'latest' | 'rank';
+    page?: number;
+    size?: number;
+    genre?: '뮤지컬' | '연극' | 'all';
+    type?: 'page' | 'name';
+    state?: 'active' | 'inactive';
+    query?: string;
+  }): Promise<any> {
+    const queryParams = new URLSearchParams();
+    
+    if (params?.order) queryParams.append('order', params.order);
+    if (params?.page !== undefined) queryParams.append('page', params.page.toString());
+    if (params?.size !== undefined) queryParams.append('size', params.size.toString());
+    if (params?.genre) queryParams.append('genre', params.genre);
+    if (params?.type) queryParams.append('type', params.type);
+    if (params?.state) queryParams.append('state', params.state);
+    if (params?.query) queryParams.append('query', params.query);
+    
+    const url = `/performance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response: AxiosResponse<any> = await this.client.get(url);
+    return response.data;
   }
 
   async getPreferredPerformances(): Promise<Performance[]> {

@@ -1,7 +1,9 @@
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import PageContainer from "../components/Layout/PageContainer";
+import PageContainer from "../components/Layout/PageContainerNav";
+import myCalApiClient from "../services/MyCalendarApi";
+import type { Schedule } from "../services/MyCalendarApi";
 
 const ScheduleFormTitle = styled.div`
   font-size: 24px;
@@ -174,11 +176,33 @@ const ScheduleFormPage = () => {
   const { id } = useParams();
 
   const [formData, setFormData] = useState({
-    date: "2025-07-23",
+    date: "2025-08-07",
     time: "12:00",
-    todo: "",
-    memo: "",
+    content: "",
+    note: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
+
+  // API 응답을 컴포넌트에서 사용할 형태로 변환하는 함수
+  const transformScheduleData = (schedule: Schedule) => {
+    // "2025년 7월 15일 (Tue)" 형식을 "2025-07-15" 형식으로 변환
+    const year = schedule.date.substring(0, schedule.date.indexOf("년"));
+    const month = schedule.date
+      .substring(schedule.date.indexOf("년") + 2, schedule.date.indexOf("월"))
+      .padStart(2, "0");
+    const day = schedule.date
+      .substring(schedule.date.indexOf("월") + 2, schedule.date.indexOf("일"))
+      .padStart(2, "0");
+
+    const scheduleDate = `${year}-${month}-${day}`;
+
+    return {
+      date: scheduleDate, // HTML date input용 형식 (YYYY-MM-DD)
+      time: `${schedule.time}`,
+      content: schedule.content,
+      note: (schedule as any).note || "", // note 필드가 있으면 사용, 없으면 빈 문자열
+    };
+  };
 
   // id가 있으면 데이터를 가져오는 useEffect
   useEffect(() => {
@@ -201,54 +225,57 @@ const ScheduleFormPage = () => {
   }, [id]);
 
   const fetchScheduleData = async () => {
-    // TODO: 데이터 가져오기 로직 구현
-
+    setIsLoading(true);
     try {
-      const response = await fetch(`URL?id=${id}`);
+      const schedule = await myCalApiClient.getPersonalSchedule(Number(id));
+      // console.log("API 응답 데이터:", schedule);
 
-      if (response.ok) {
-        // const data = await response.json();
-        // setFormData(data);
-
-        // 샘플데이터
-        const sampleData = {
-          date: "2025-07-23",
-          time: "11:45",
-          todo: "큰일레슨 점심 약속",
-          memo: "멀티캠퍼스 역삼점 20층\n주희 A코스, 재혁 B코스 받아서 서로 쉐어 (콘\n치즈)",
-        };
-        setFormData(sampleData);
-      } else {
-        console.error("데이터 가져오기 실패");
-        alert("일정 데이터를 가져오는데 실패했습니다.");
-      }
+      const transformedData = transformScheduleData(schedule);
+      // console.log("변환된 데이터:", transformedData);
+      setFormData(transformedData);
     } catch (error) {
       console.error("API 요청 오류:", error);
       alert("일정 데이터를 가져오는 중 오류가 발생했습니다.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleSave = async () => {
-    // TODO: 일정 저장 로직 구현
-    const url = id ? "/api/update url" : "/api/regist url";
-    try {
-      // API 요청
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+  // 날짜를 "2025.7.24 (목)" 형식으로 변환하는 함수
+  const formatDateForAPI = (dateStr: string): string => {
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+    const weekday = weekdays[date.getDay()];
 
-      if (response.ok) {
-        console.log("일정 저장 성공");
-        // 이전 페이지로 돌아가기
-        navigate(-1);
+    return `${year}.${month}.${day} (${weekday})`;
+  };
+
+  const handleSave = async () => {
+    try {
+      // API 요청을 위한 데이터 변환
+      const scheduleData = {
+        // scheduleId: 0, // 새 일정 생성 시 0으로 설정
+        date: formatDateForAPI(formData.date),
+        time: formData.time,
+        content: formData.content,
+        note: formData.note,
+      };
+
+      if (id) {
+        // 수정
+        await myCalApiClient.updateSchedule(Number(id), scheduleData);
+        // console.log("일정 수정 성공");
       } else {
-        console.error("일정 저장 실패");
-        alert("일정 저장에 실패했습니다.");
+        // 새로 등록
+        await myCalApiClient.addSchedule(scheduleData);
+        // console.log("일정 등록 성공");
       }
+
+      // 이전 페이지로 돌아가기
+      navigate(-1);
     } catch (error) {
       console.error("API 요청 오류:", error);
       alert("일정 저장 중 오류가 발생했습니다.");
@@ -257,22 +284,12 @@ const ScheduleFormPage = () => {
 
   const handleDelete = async () => {
     if (!id) return;
-
     if (window.confirm("정말로 이 일정을 삭제하시겠습니까?")) {
       try {
-        // API 요청
-        const response = await fetch(`/api/delete?id=${id}`, {
-          method: "DELETE",
-        });
-
-        if (response.ok) {
-          console.log("일정 삭제 성공");
-          // 이전 페이지로 돌아가기
-          navigate(-1);
-        } else {
-          console.error("일정 삭제 실패");
-          alert("일정 삭제에 실패했습니다.");
-        }
+        await myCalApiClient.deleteSchedule(Number(id));
+        // console.log("일정 삭제 성공");
+        // 이전 페이지로 돌아가기
+        navigate(-1);
       } catch (error) {
         console.error("API 요청 오류:", error);
         alert("일정 삭제 중 오류가 발생했습니다.");
@@ -282,75 +299,89 @@ const ScheduleFormPage = () => {
 
   return (
     <PageContainer
-      userName="OOO님"
-      hasNotification={false}
-      onNotificationClick={() => navigate("/notifications")}
-      onInfoManagementClick={() => navigate("/info-edit")}
-      onFavoriteWorksClick={() => navigate("/favorite-works")}
+      showBackButton={true}
+      showUserButton={true}
+      onBack={() => navigate(-1)}
+      onUserClick={() => navigate("/profile")}
     >
-      {" "}
       <ScheduleFormTitle>
         {id ? "개인 일정 수정" : "개인 일정 등록"}
       </ScheduleFormTitle>
-      <FormContainer>
-        <FormFieldRow>
-          <FormField>
-            <FormLabel>날짜</FormLabel>
-            <DateInput
-              type="date"
-              value={formData.date}
-              onChange={(e) =>
-                setFormData({ ...formData, date: e.target.value })
-              }
-            />
-          </FormField>
 
-          <FormField>
-            <FormLabel>시간</FormLabel>
-            <TimeInput
-              type="time"
-              value={formData.time}
-              onChange={(e) =>
-                setFormData({ ...formData, time: e.target.value })
-              }
-            />
-          </FormField>
-        </FormFieldRow>
+      {isLoading ? (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "200px",
+            color: "#8b6852",
+            fontSize: "16px",
+          }}
+        >
+          데이터를 불러오는 중...
+        </div>
+      ) : (
+        <FormContainer>
+          <FormFieldRow>
+            <FormField>
+              <FormLabel>날짜</FormLabel>
+              <DateInput
+                type="date"
+                value={formData.date}
+                onChange={(e) =>
+                  setFormData({ ...formData, date: e.target.value })
+                }
+              />
+            </FormField>
 
-        <FormFieldRow>
-          <FormField>
-            <FormLabel>할 일</FormLabel>
-            <FormInput
-              type="text"
-              value={formData.todo}
-              onChange={(e) =>
-                setFormData({ ...formData, todo: e.target.value })
-              }
-            />
-          </FormField>
-        </FormFieldRow>
-        <FormFieldRow>
-          <FormField>
-            <FormLabel>메모</FormLabel>
-            <FormTextarea
-              value={formData.memo}
-              onChange={(e) =>
-                setFormData({ ...formData, memo: e.target.value })
-              }
-            />
-          </FormField>
-        </FormFieldRow>
-        {id ? (
-          <ButtonContainer>
-            <DeleteButton onClick={handleDelete}>삭제</DeleteButton>
-            <SaveButton onClick={handleSave}>수정</SaveButton>
-          </ButtonContainer>
-        ) : (
-          <ButtonContainer>
-            <SaveButton onClick={handleSave}>저장</SaveButton>
-          </ButtonContainer>
-        )}
-      </FormContainer>
+            <FormField>
+              <FormLabel>시간</FormLabel>
+              <TimeInput
+                type="time"
+                value={formData.time}
+                onChange={(e) =>
+                  setFormData({ ...formData, time: e.target.value })
+                }
+              />
+            </FormField>
+          </FormFieldRow>
+
+          <FormFieldRow>
+            <FormField>
+              <FormLabel>할 일</FormLabel>
+              <FormInput
+                type="text"
+                value={formData.content}
+                onChange={(e) =>
+                  setFormData({ ...formData, content: e.target.value })
+                }
+              />
+            </FormField>
+          </FormFieldRow>
+          <FormFieldRow>
+            <FormField>
+              <FormLabel>메모</FormLabel>
+              <FormTextarea
+                value={formData.note}
+                onChange={(e) =>
+                  setFormData({ ...formData, note: e.target.value })
+                }
+              />
+            </FormField>
+          </FormFieldRow>
+          {id ? (
+            <ButtonContainer>
+              <DeleteButton onClick={handleDelete}>삭제</DeleteButton>
+              <SaveButton onClick={handleSave}>수정</SaveButton>
+            </ButtonContainer>
+          ) : (
+            <ButtonContainer>
+              <SaveButton onClick={handleSave}>저장</SaveButton>
+            </ButtonContainer>
+          )}
+        </FormContainer>
+      )}
     </PageContainer>
   );
 };

@@ -10,7 +10,7 @@ interface LoginResponse {
   result: any;
 }
 
-const API_BASE_URL = 'http://i13a308.p.ssafy.io:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
 export const loginApi = async (loginData: LoginRequest): Promise<LoginResponse> => {
   

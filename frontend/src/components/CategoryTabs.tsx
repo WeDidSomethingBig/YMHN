@@ -75,8 +75,8 @@ const Line = styled.div`
 
 const subTabList = [
   { label: '전체', key: 'all' },
-  { label: '요즘 뜨는 🔥', key: 'hot' },
-  { label: '최신등록', key: 'new' },
+  { label: '요즘 뜨는 🔥', key: 'rank' },
+  { label: '최신순', key: 'latest' },
 ];
 
 interface CategoryTabsProps {

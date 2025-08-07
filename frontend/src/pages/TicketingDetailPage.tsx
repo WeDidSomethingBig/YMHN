@@ -8,6 +8,7 @@ import emptyHeartIcon from '../assets/emptyHeart.svg';
 import { useState, useEffect } from 'react';
 import { TicketingDetailService, type TicketingDetailResponseRO } from '../services/TicketingDetailService';
 import { wishlistService } from '../services/wishlistService';
+import { PreferenceService } from '../services/PreferenceService';
 import Modal from '../components/Modal';
 
 const Container = styled.div`
@@ -454,26 +455,136 @@ const TicketingDetailPage = () => {
             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
             {show.ticketLinks && show.ticketLinks.length > 0 && (
-              <TicketLink>
-                <LabelText>티켓링크 :</LabelText>
-                <LinkText>
-                  {show.ticketLinks.map(platform => platform.name).join(', ')}
-                </LinkText>
-              </TicketLink>
+              <div style={{ marginTop: '8px' }}>
+                <LabelText style={{ display: 'block', marginBottom: '4px', fontSize: '10px', color: '#000', fontWeight: '500' }}>
+                  티켓링크 :
+                </LabelText>
+                {show.ticketLinks.map((platform, index) => (
+                  <div key={platform.platformId} style={{ 
+                    display: 'flex', 
+                    alignItems: 'flex-start', 
+                    gap: '8px', 
+                    marginBottom: index < show.ticketLinks.length - 1 ? '4px' : '0',
+                    fontSize: '10px',
+                    lineHeight: '14px'
+                  }}>
+                    <span style={{ 
+                      color: '#000', 
+                      fontWeight: '500',
+                      minWidth: '40px',
+                      flexShrink: 0
+                    }}>
+                      {platform.name}
+                    </span>
+                    <a 
+                      href={platform.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ 
+                        color: '#8B6852', 
+                        textDecoration: 'underline',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        flex: 1,
+                        minWidth: 0,
+                        maxWidth: '200px',
+                        cursor: 'pointer'
+                      }}
+                      onClick={(e) => {
+                        // 링크가 유효한지 확인
+                        if (!platform.link || platform.link.trim() === '') {
+                          e.preventDefault();
+                          setModalConfig({
+                            isOpen: true,
+                            title: '링크 오류',
+                            message: '유효하지 않은 링크입니다.',
+                            type: 'error'
+                          });
+                        }
+                      }}
+                    >
+                      {platform.link}
+                    </a>
+                  </div>
+                ))}
+              </div>
             )}
             <HeartIcon 
               src={isLiked ? heartIcon : emptyHeartIcon} 
               alt="좋아요" 
-              onClick={() => {
-                setIsLiked(!isLiked);
-                // TODO: API 호출 추가
-                // if (isLiked) {
-                //   // 좋아요 취소 API 호출
-                //   // await unlikeShow(ticketingId);
-                // } else {
-                //   // 좋아요 추가 API 호출
-                //   // await likeShow(ticketingId);
-                // }
+              onClick={async () => {
+                try {
+                  // 로그인 상태 확인
+                  const token = localStorage.getItem('accessToken');
+                  if (!token) {
+                    setModalConfig({
+                      isOpen: true,
+                      title: '로그인이 필요합니다',
+                      message: '좋아요 기능을 사용하려면 로그인이 필요합니다.',
+                      type: 'error'
+                    });
+                    return;
+                  }
+
+                  // API 호출
+                  await PreferenceService.togglePreference(ticketingData.performanceInfo.performanceId, isLiked);
+                  
+                  // 성공 시 상태 업데이트
+                  setIsLiked(!isLiked);
+                  
+                  // 성공 모달 표시
+                  setModalConfig({
+                    isOpen: true,
+                    title: isLiked ? '좋아요 취소 완료' : '좋아요 등록 완료',
+                    message: isLiked ? '좋아요가 취소되었습니다.' : '좋아요가 등록되었습니다.',
+                    type: 'success'
+                  });
+                } catch (error: any) {
+                  console.error('좋아요 작업 실패:', error);
+                  
+                  // 에러 코드에 따른 모달 메시지 설정
+                  let title = '오류 발생';
+                  let message = '좋아요 작업 중 오류가 발생했습니다.';
+                  let type: 'success' | 'error' | 'warning' = 'error';
+
+                  if (error.response?.data) {
+                    const { status, code, message: errorMessage } = error.response.data;
+                    
+                    if (status === 409 && code === 3004) {
+                      title = '이미 등록된 공연';
+                      message = '이미 좋아요가 등록된 공연입니다.';
+                      type = 'warning';
+                    } else if (status === 404 && code === 3005) {
+                      title = '존재하지 않는 공연';
+                      message = '존재하지 않는 공연입니다.';
+                      type = 'error';
+                    } else if (status === 401 && code === 3006) {
+                      title = '로그인이 필요합니다';
+                      message = '좋아요 기능을 사용하려면 로그인이 필요합니다.';
+                      type = 'error';
+                    } else if (status === 500 && code === 9000) {
+                      title = '서버 오류';
+                      message = '내부 서버 오류가 발생했습니다.';
+                      type = 'error';
+                    } else {
+                      title = '오류 발생';
+                      message = errorMessage || '좋아요 작업 중 오류가 발생했습니다.';
+                      type = 'error';
+                    }
+                  } else if (error.message === '로그인이 필요합니다.') {
+                    title = '로그인이 필요합니다';
+                    message = '좋아요 기능을 사용하려면 로그인이 필요합니다.';
+                    type = 'error';
+                  }
+
+                  setModalConfig({
+                    isOpen: true,
+                    title,
+                    message,
+                    type
+                  });
+                }
               }}
             />
           </InfoCol>

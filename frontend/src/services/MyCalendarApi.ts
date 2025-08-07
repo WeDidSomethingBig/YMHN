@@ -6,16 +6,24 @@ export interface ApiResponse<T> {
   status: number;
   code: number;
   message?: string;
-  result: T;
+  result?: T;
+}
+
+export interface ApiResponseMsg {
+  status: number;
+  code: number;
+  message?: string;
 }
 
 export interface Schedule {
   scheduleId: number;
   type: string;
+  date: string;
   time: string;
   content: string;
-  roundId: number;
-  sessionId?: string;
+  roundId?: number;
+  sessionId?: number;
+  note?: string;
   casts?: string;
 }
 
@@ -29,8 +37,37 @@ export interface MonthSchedule {
   dayList: DaySchedule[];
 }
 
+export interface ticket {
+  ticketId: number;
+  seat: string;
+  code: string;
+  ticketName: string;
+  phoneTail: string;
+  ticketType: string;
+  discountType: string;
+  ticketNote: string;
+  ticketImg: string;
+}
+
+export interface PerformanceSchedule {
+  scheduleId: number;
+  type: string;
+  date: string;
+  time: string;
+  content: string;
+  note: string;
+  roundId: number;
+  sessionId: number;
+  performanceTitle: string;
+  venue: string;
+  casts: string;
+  performanceId: number;
+  poster: string;
+  tickets: ticket[];
+}
+
 // API 기본 설정
-const API_BASE_URL = "http://i13a308.p.ssafy.io:8000";
+const API_BASE_URL = "https://i13a308.p.ssafy.io";
 
 class ApiClient {
   private client: AxiosInstance;
@@ -47,10 +84,7 @@ class ApiClient {
     // 요청 인터셉터 - 토큰 추가
     this.client.interceptors.request.use(
       (config) => {
-        // const token = localStorage.getItem("accessToken");
-        const token =
-          "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJtaW5qdUBnbWFpbC5jb20iLCJhdXRoIjoibWluanVAZ21haWwuY29tIiwiaWF0IjoxNzU0MzgwMDMzLCJleHAiOjE3NTQzODM2MzN9.oiPdWtPVwvOC-ZRxEp63_HPKp3GtqU7iCq_93aLipi7J4LzSKoN5m-Bd0_tkAcz9";
-
+        const token = localStorage.getItem("accessToken");
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }
@@ -87,48 +121,52 @@ class ApiClient {
     return response.data.result;
   }
 
-  // 주별 캘린더 데이터 조회
-  // async getWeekCalendar(date?: string): Promise<DaySchedule[]> {
-  //   const url = `/schedules?date=${date}`;
-  //   const response: AxiosResponse<ApiResponse<DaySchedule[]>> =
-  //     await this.client.get(url);
-  //   return response.data.result;
-  // }
-
   // 개인 일정 추가
-  async addSchedule(
-    data: Omit<Schedule, "id" | "member_id">
-  ): Promise<Schedule> {
-    const response: AxiosResponse<ApiResponse<Schedule>> =
-      await this.client.post("/schedules", data);
-    return response.data.result;
+  async addSchedule(data: Partial<Schedule>): Promise<ApiResponseMsg> {
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.post(
+      "/schedules/personal",
+      data
+    );
+    return response.data;
   }
 
   // 개인 일정 수정
   async updateSchedule(
     scheduleId: number,
     data: Partial<Schedule>
-  ): Promise<Schedule> {
-    const response: AxiosResponse<ApiResponse<Schedule>> =
-      await this.client.put(`/schedules/${scheduleId}`, data);
-    return response.data.result;
+  ): Promise<ApiResponseMsg> {
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.patch(
+      `/schedules/personal/${scheduleId}`,
+      data
+    );
+    return response.data;
   }
 
   // 개인 일정 삭제
   async deleteSchedule(scheduleId: number): Promise<void> {
-    await this.client.delete(`/schedules/${scheduleId}`);
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.delete(
+      `/schedules/${scheduleId}`
+    );
+    if (response.data.code !== 1000) {
+      throw new Error("일정 삭제 중 오류가 발생했습니다.");
+    }
   }
 
   // 개인 일정 조회
   async getPersonalSchedule(scheduleId: number): Promise<Schedule> {
     const response: AxiosResponse<ApiResponse<Schedule>> =
       await this.client.get(`/schedules/personal/${scheduleId}`);
+    if (!response.data.result) {
+      throw new Error("일정 데이터를 찾을 수 없습니다.");
+    }
     return response.data.result;
   }
 
   // 공연 일정 조회
-  async getPerformanceSchedule(scheduleId: number): Promise<Schedule> {
-    const response: AxiosResponse<ApiResponse<Schedule>> =
+  async getPerformanceSchedule(
+    scheduleId: number
+  ): Promise<PerformanceSchedule> {
+    const response: AxiosResponse<ApiResponse<PerformanceSchedule>> =
       await this.client.get(`/schedules/performance/${scheduleId}`);
     return response.data.result;
   }
