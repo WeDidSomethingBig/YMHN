@@ -59,6 +59,10 @@ public class Schedule extends BaseEntity {
         this.note = note;
     }
 
+    public void updateScheduleType(ScheduleType scheduleType) {
+        this.type = scheduleType;
+    }
+
     public static Schedule of(Member member, Ticket ticket) {
         Session session = ticket.getSession();
         Round round = session.getRound();
