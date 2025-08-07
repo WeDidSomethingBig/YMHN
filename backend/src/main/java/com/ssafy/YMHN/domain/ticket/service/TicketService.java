@@ -34,7 +34,52 @@ public class TicketService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
+    public TicketRegisterResultResponseDto ocrTickets(List<MultipartFile> receipts, Member member) {
+        if (receipts == null || receipts.isEmpty()) {
+            throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
+        }
+
+        TicketRegisterResultResponseDto responseDto = new TicketRegisterResultResponseDto();
+
+        for (MultipartFile receipt : receipts) {
+            try {
+                if (!receipt.getContentType().startsWith("image/")) {
+                    throw new TicketException(ErrorCode.INVALID_CONTENT_TYPE);
+                }
+
+                if (receipt.getSize() > MAX_FILE_SIZE) {
+                    throw new TicketException(ErrorCode.FILE_TOO_LARGE);
+                }
+
+                // UUID 파일 이름 생성
+                String s3key = S3Util.generateFileKey(receipt.getOriginalFilename());
+
+                // minio 업로드
+                s3Service.uploadObject(receipt, s3key);
+
+                // ocr 서버 호출
+                TicketOCRResponseDto ocrResponseDto = ocrComponent.callReceiptOcr(s3key);
+
+                // 티켓에 해당하는 회차 검색
+                Session session = sessionRepository.findFirstByPerformance_NameContainingAndDatetime(ocrResponseDto.getTitle(), ocrResponseDto.getDatetime())
+                        .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
+
+                // 티켓 저장
+                Ticket ticket = Ticket.of(ocrResponseDto, s3Service.generatePresignedUrl(s3key), member, session);
+
+                // 성공 리스트에 추가
+                responseDto.addSuccessTicket(ticket);
+            } catch (Exception e) {
+                // 실패 리스트에 추가
+                responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
+            }
+        }
+
+        return responseDto;
+    }
+
+    @Transactional
+    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member) {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -104,7 +149,7 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
@@ -115,10 +160,10 @@ public class TicketService {
     // 티켓 삭제
     @Transactional
     public void removeTicket(Long memberId, Long ticketId) {
-        Ticket ticket =  ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
