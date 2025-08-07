@@ -31,6 +31,23 @@ export interface PerformanceDetailResponse {
   };
 }
 
+export interface PerformanceRecommendationResponse {
+  status: string;
+  code: string;
+  message: string;
+  result: {
+    recommendationList: Array<{
+      id: number;
+      name: string;
+      poster: string;
+      place: string;
+      startDateTime: string;
+      endDateTime: string;
+      genre: string;
+    }>;
+  };
+}
+
 export interface PerformanceFilterParams {
   type?: 'date' | 'cast';
   character?: string;
@@ -70,6 +87,16 @@ class PerformanceService {
     }
     
     return this.getPerformanceDetail(performanceId, params);
+  }
+
+  async getPerformanceRecommendation(): Promise<PerformanceRecommendationResponse> {
+    try {
+      const data = await apiClient.getPerformanceRecommendation();
+      return data;
+    } catch (error) {
+      console.error('Error fetching performance recommendation:', error);
+      throw error;
+    }
   }
 }
 

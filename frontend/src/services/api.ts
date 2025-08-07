@@ -138,6 +138,11 @@ class ApiClient {
     return response.data.data;
   }
 
+  async getPerformanceRecommendation(): Promise<any> {
+    const response: AxiosResponse<any> = await this.client.get('/performance/recommendation');
+    return response.data;
+  }
+
   async getPreferredPerformances(): Promise<Performance[]> {
     const response: AxiosResponse<ApiResponse<Performance[]>> = await this.client.get('/performances/preferred');
     return response.data.data;
