@@ -18,6 +18,7 @@ public class TicketRegisterSuccessResponseDto {
     private String receiptImg;
     private String note;
     private SessionResponseDto session;
+    private String code;
 
     public static TicketRegisterSuccessResponseDto of(Ticket ticket) {
         return TicketRegisterSuccessResponseDto.builder()
@@ -30,6 +31,7 @@ public class TicketRegisterSuccessResponseDto {
                 .receiptImg(ticket.getImg())
                 .note(ticket.getNote())
                 .session(SessionResponseDto.of(ticket.getSession()))
+                .code(ticket.getCode())
                 .build();
     }
 }
