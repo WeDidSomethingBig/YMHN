@@ -23,7 +23,7 @@ import java.util.List;
 public class TicketController {
     private final TicketService ticketService;
 
-    @GetMapping("/ocr")
+    @PostMapping("/ocr")
     public ResponseEntity<ApiResponse<?>> ocrTickets(@RequestParam("receipts") List<MultipartFile> receipts, @AuthenticationPrincipal CustomUserDetails userDetails) {
         TicketRegisterResultResponseDto responseDto = ticketService.ocrTickets(receipts, userDetails.getMember());
 
