@@ -14,12 +14,10 @@ import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,48 +77,24 @@ public class TicketService {
     }
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member) {
-        if (receipts == null || receipts.isEmpty()) {
-            throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
-        }
-
+    public TicketRegisterResultResponseDto registerTickets(List<TicketRequestDto> requestDtos, Member member) {
         TicketRegisterResultResponseDto responseDto = new TicketRegisterResultResponseDto();
 
-        for (MultipartFile receipt : receipts) {
+        for (TicketRequestDto requestDto : requestDtos) {
             try {
-                if (!receipt.getContentType().startsWith("image/")) {
-                    throw new TicketException(ErrorCode.INVALID_CONTENT_TYPE);
-                }
+                Session session = sessionRepository.findById(requestDto.getSessionId()).orElseThrow(
+                        () -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND)
+                );
 
-                if (receipt.getSize() > MAX_FILE_SIZE) {
-                    throw new TicketException(ErrorCode.FILE_TOO_LARGE);
-                }
+                Ticket ticket = Ticket.of(member, session, requestDto);
 
-                // UUID 파일 이름 생성
-                String s3key = S3Util.generateFileKey(receipt.getOriginalFilename());
-
-                // minio 업로드
-                s3Service.uploadObject(receipt, s3key);
-
-                // ocr 서버 호출
-                TicketOCRResponseDto ocrResponseDto = ocrComponent.callReceiptOcr(s3key);
-
-                // 티켓에 해당하는 회차 검색
-                Session session = sessionRepository.findFirstByPerformance_NameContainingAndDatetime(ocrResponseDto.getTitle(), ocrResponseDto.getDatetime())
-                        .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
-
-                // 티켓 저장
-                Ticket ticket = Ticket.of(ocrResponseDto, s3Service.generatePresignedUrl(s3key), member, session);
                 ticketRepository.save(ticket);
 
-                // 성공 리스트에 추가
                 responseDto.addSuccessTicket(ticket);
-            } catch (Exception e) {
-                // 실패 리스트에 추가
-                responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
+            } catch (RuntimeException e) {
+                responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
             }
         }
-
         return responseDto;
     }
 
