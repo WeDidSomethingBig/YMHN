@@ -245,12 +245,12 @@ const ViewingDetailPage = () => {
   // 티켓 타입을 한글로 변환하는 함수
   const getTicketTypeDisplayName = (type: string): string => {
     switch (type) {
-      case "DIRECT":
-        return "직접 예매";
-      case "TRANSFER":
+      case "ACCEPT":
+        return "양수";
+      case "SEND":
         return "양도";
       case "PURCHASE":
-        return "양수";
+        return "직접 예매";
       default:
         return type; // 알 수 없는 타입은 그대로 표시
     }
