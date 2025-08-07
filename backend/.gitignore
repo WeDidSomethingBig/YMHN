@@ -39,3 +39,6 @@ out/
 
 *.env
 **/*.env
+
+### Firebase ###
+/src/main/resources/firebase-adminsdk.json
