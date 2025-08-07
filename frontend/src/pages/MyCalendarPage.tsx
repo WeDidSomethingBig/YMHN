@@ -681,11 +681,11 @@ const MyCalendarPage = () => {
   const handleScheduleItemClick = (schedule: any) => {
     // console.log(schedule);
     if (schedule.action === "티켓팅") {
-      navigate("/ticketing/" + schedule.id);
+      navigate("/ticketing/" + schedule.roundId);
     } else if (schedule.action === "양도") {
-      navigate("/viewing/" + schedule.id);
+      navigate("/viewing/" + schedule.sessionId);
     } else if (schedule.action === "관람") {
-      navigate("/viewing/" + schedule.id);
+      navigate("/viewing/" + schedule.sessionId);
     } else {
       // 개인일정조회
       navigate("/schedule-form/" + schedule.id);
