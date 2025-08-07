@@ -51,7 +51,7 @@ export interface TicketingDetailResponseRO {
 export class TicketingDetailService {
   static async getTicketingDetail(roundId: number): Promise<TicketingDetailResponseRO> {
     try {
-      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://i13a308.p.ssafy.io:8000';
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
       
       // 토큰 가져오기
       const token = localStorage.getItem('accessToken');
