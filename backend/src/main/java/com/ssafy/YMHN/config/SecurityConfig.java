@@ -72,7 +72,7 @@ public class SecurityConfig {
             "http://localhost:5173",
             "https://stirring-nougat-52d234.netlify.app"
         ));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "FETCH")); // 허용할 HTTP 메서드
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")); // 허용할 HTTP 메서드
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With")); // 허용할 헤더
         configuration.setAllowCredentials(true); // 자격 증명 허용 (쿠키 등)
         configuration.setExposedHeaders(Arrays.asList("Authorization"));
