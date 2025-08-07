@@ -51,9 +51,7 @@ public class MemberService {
 
     // 내 정보 조회
     @Transactional(readOnly = true)
-    public MemberResponseDto getMemberInfo(Long memberId) {
-        Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new MemberException(ErrorCode.INVALID_INPUT));
+    public MemberResponseDto getMemberInfo(Member member) {
         return MemberResponseDto.from(member);
     }
 

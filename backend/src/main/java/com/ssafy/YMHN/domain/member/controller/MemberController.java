@@ -31,7 +31,7 @@ public class MemberController {
     @GetMapping("/me")
     private ResponseEntity<ApiResponse<MemberResponseDto>> getMemberInfo(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        MemberResponseDto response = memberService.getMemberInfo(userDetails.getId());
+        MemberResponseDto response = memberService.getMemberInfo(userDetails.getMember());
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(ErrorCode.MEMBER_INFO_SUCCESS, response));
