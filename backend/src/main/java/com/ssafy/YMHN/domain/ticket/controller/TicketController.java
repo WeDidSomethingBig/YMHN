@@ -2,10 +2,7 @@ package com.ssafy.YMHN.domain.ticket.controller;
 
 import com.ssafy.YMHN.auth.CustomUserDetails;
 import com.ssafy.YMHN.domain.member.entity.Member;
-import com.ssafy.YMHN.domain.ticket.dto.TicketDetailResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.TicketRegisterResultResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.TicketResponseDto;
-import com.ssafy.YMHN.domain.ticket.dto.UpdateTicketRequestDto;
+import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.service.TicketService;
 import com.ssafy.YMHN.global.common.ApiResponse;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -18,7 +15,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -37,8 +33,8 @@ public class TicketController {
     }
 
     @PostMapping("/owned")
-    public ResponseEntity<ApiResponse<?>> registerTickets(@RequestParam("receipts") List<MultipartFile> receipts, @AuthenticationPrincipal CustomUserDetails userDetails) throws IOException {
-        TicketRegisterResultResponseDto response = ticketService.registerTickets(receipts, userDetails.getMember());
+    public ResponseEntity<ApiResponse<?>> registerTickets(@RequestBody List<TicketRequestDto> requestDto, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        TicketRegisterResultResponseDto response = ticketService.registerTickets(requestDto, userDetails.getMember());
 
         return ResponseEntity
                 .status(HttpStatus.OK)
