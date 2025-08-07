@@ -21,8 +21,9 @@ export interface Schedule {
   date: string;
   time: string;
   content: string;
-  roundId: number;
-  sessionId?: string;
+  roundId?: number;
+  sessionId?: number;
+  note?: string;
   casts?: string;
 }
 
