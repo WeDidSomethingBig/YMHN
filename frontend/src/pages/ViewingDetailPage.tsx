@@ -83,11 +83,11 @@ const TicketCard = styled.div<{ type: string }>`
   background: transparent;
   background-image: ${(props) => {
     switch (props.type) {
-      case "DIRECT":
+      case "직접 예매":
         return 'url("/viewing_ticket1.svg")';
-      case "TRANSFER":
+      case "양도":
         return 'url("/viewing_ticket3.svg")';
-      case "PURCHASE":
+      case "양수":
         return 'url("/viewing_ticket2.svg")';
       default:
         return 'url("/viewing_ticket1.svg")'; // 기본값
@@ -276,9 +276,6 @@ const ViewingDetailPage = () => {
         performanceSchedule.tickets.length > 0
       ) {
         setTicketData(transformTicketData(performanceSchedule.tickets));
-      } else {
-        // 티켓이 없는 경우 기본 데이터 사용
-        setTicketData(initialTicketData);
       }
 
       setEventData(transformEventData(performanceSchedule));
