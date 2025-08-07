@@ -284,11 +284,10 @@ const ScheduleFormPage = () => {
 
   const handleDelete = async () => {
     if (!id) return;
-
     if (window.confirm("정말로 이 일정을 삭제하시겠습니까?")) {
       try {
         await myCalApiClient.deleteSchedule(Number(id));
-        console.log("일정 삭제 성공");
+        // console.log("일정 삭제 성공");
         // 이전 페이지로 돌아가기
         navigate(-1);
       } catch (error) {
