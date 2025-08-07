@@ -13,14 +13,8 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
     @Query("SELECT s FROM Session s WHERE s.round.id = :roundId AND s.isDeleted = false ORDER BY s.datetime")
     List<Session> findByRoundId(@Param("roundId") Long roundId);
-    @Query("""
-            SELECT s
-            FROM Session s
-            JOIN s.performance p
-            WHERE p.name LIKE CONCAT('%', :name, '%')
-              AND s.datetime = :datetime
-            """)
-    Optional<Session> findByPerformanceNameAndStartTime(@Param("name") String name, @Param("datetime") LocalDateTime datetime);
+
+    Optional<Session> findFirstByPerformance_NameContainingAndDatetime(String name, LocalDateTime datetime);
 
 
     @Query("SELECT s FROM Session s WHERE s.performance.id = :performanceId AND s.isDeleted = false ORDER BY s.datetime")
