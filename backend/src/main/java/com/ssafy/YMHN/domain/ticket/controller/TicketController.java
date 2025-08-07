@@ -27,6 +27,15 @@ import java.util.List;
 public class TicketController {
     private final TicketService ticketService;
 
+    @GetMapping("/ocr")
+    public ResponseEntity<ApiResponse<?>> ocrTickets(@RequestParam("receipts") List<MultipartFile> receipts, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        TicketRegisterResultResponseDto responseDto = ticketService.ocrTickets(receipts, userDetails.getMember());
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(ErrorCode.SUCCESS, responseDto));
+    }
+
     @PostMapping("/owned")
     public ResponseEntity<ApiResponse<?>> registerTickets(@RequestParam("receipts") List<MultipartFile> receipts, @AuthenticationPrincipal CustomUserDetails userDetails) throws IOException {
         TicketRegisterResultResponseDto response = ticketService.registerTickets(receipts, userDetails.getMember());
