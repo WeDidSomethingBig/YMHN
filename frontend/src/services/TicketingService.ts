@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { AxiosRequestConfig } from 'axios';
 
 // 실제 API 응답 데이터 인터페이스
 export interface RawTicketingPerformanceRO {
@@ -49,6 +50,23 @@ export class TicketingService {
   private static baseURL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
   /**
+   * 토큰을 헤더에 포함한 요청 설정 생성
+   */
+  private static getRequestConfig(): AxiosRequestConfig {
+    const token = localStorage.getItem('accessToken');
+    const config: AxiosRequestConfig = {};
+    
+    if (token) {
+      config.headers = {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      };
+    }
+    
+    return config;
+  }
+
+  /**
    * API 응답 데이터를 화면 구성에 필요한 정보만 가공
    */
   private static processTicketingData(rawData: RawTicketingPerformanceRO[]): TicketingPerformanceRO[] {
@@ -80,7 +98,10 @@ export class TicketingService {
         day: day.toString(),
       });
 
-      const response = await axios.get<TicketingResponse>(`${this.baseURL}/ticketing?${params}`);
+      const response = await axios.get<TicketingResponse>(
+        `${this.baseURL}/ticketing?${params}`,
+        this.getRequestConfig()
+      );
       
       if (response.data.status === 'SUCCESS') {
         // API 응답 데이터를 가공하여 반환
@@ -111,7 +132,10 @@ export class TicketingService {
         params.append('state', state);
       }
 
-      const response = await axios.get<TicketingResponse>(`${this.baseURL}/ticketing?${params}`);
+      const response = await axios.get<TicketingResponse>(
+        `${this.baseURL}/ticketing?${params}`,
+        this.getRequestConfig()
+      );
       
       if (response.data.status === 'SUCCESS') {
         return this.processTicketingData(response.data.result.performanceList);
