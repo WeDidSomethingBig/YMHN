@@ -1,7 +1,9 @@
 import styled from "styled-components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import { UserService } from "../services/UserService";
+import Modal from "../components/Modal";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -136,10 +138,56 @@ const InfoEditPage = () => {
   console.log("InfoEditPage 렌더링됨");
 
   const [formData, setFormData] = useState({
-    name: "Design Withdesigners",
-    phone: "DesignWITHdesigners12345",
-    password: "DesignWITHdesigners12345",
+    name: "",
+    phone: "",
+    password: "",
   });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success'
+  });
+
+  // 페이지 진입 시 사용자 정보 가져오기
+  useEffect(() => {
+    const fetchUserInfo = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const userInfo = await UserService.getMyInfo();
+        
+        setFormData({
+          name: userInfo.name,
+          phone: userInfo.phone,
+          password: "", // 비밀번호는 보안상 빈 값으로 설정
+        });
+      } catch (err: any) {
+        console.error('사용자 정보 조회 실패:', err);
+        setError(err.message || '사용자 정보를 불러오는데 실패했습니다.');
+        
+        setModalConfig({
+          isOpen: true,
+          title: '오류 발생',
+          message: err.message || '사용자 정보를 불러오는데 실패했습니다.',
+          type: 'error'
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserInfo();
+  }, []);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({
@@ -158,6 +206,10 @@ const InfoEditPage = () => {
     navigate(-1);
   };
 
+  const handleCloseModal = () => {
+    setModalConfig(prev => ({ ...prev, isOpen: false }));
+  };
+
   return (
     <PageContainer
       userName="OOO님"
@@ -166,6 +218,13 @@ const InfoEditPage = () => {
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
+      <Modal
+        isOpen={modalConfig.isOpen}
+        onClose={handleCloseModal}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
       <PageWrapper>
         <LogoSection>
           <CatLogo>
@@ -178,39 +237,59 @@ const InfoEditPage = () => {
           </CatLogo>
         </LogoSection>
 
-        <FormContainer>
-          <InputGroup>
-            <InputLabel>이름</InputLabel>
-            <InputField
-              type="text"
-              value={formData.name}
-              onChange={(e) => handleInputChange("name", e.target.value)}
-              placeholder="이름을 입력하세요"
-            />
-          </InputGroup>
+        {loading ? (
+          <div style={{ 
+            textAlign: 'center', 
+            color: '#8b6852', 
+            padding: '40px 20px',
+            fontSize: '14px'
+          }}>
+            사용자 정보를 불러오는 중...
+          </div>
+        ) : error ? (
+          <div style={{ 
+            textAlign: 'center', 
+            color: '#ff6b6b', 
+            padding: '40px 20px',
+            fontSize: '14px'
+          }}>
+            {error}
+          </div>
+        ) : (
+          <FormContainer>
+            <InputGroup>
+              <InputLabel>이름</InputLabel>
+              <InputField
+                type="text"
+                value={formData.name}
+                onChange={(e) => handleInputChange("name", e.target.value)}
+                placeholder="이름을 입력하세요"
+              />
+            </InputGroup>
 
-          <InputGroup>
-            <InputLabel>휴대번호</InputLabel>
-            <InputField
-              type="tel"
-              value={formData.phone}
-              onChange={(e) => handleInputChange("phone", e.target.value)}
-              placeholder="휴대번호를 입력하세요"
-            />
-          </InputGroup>
+            <InputGroup>
+              <InputLabel>휴대번호</InputLabel>
+              <InputField
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => handleInputChange("phone", e.target.value)}
+                placeholder="휴대번호를 입력하세요"
+              />
+            </InputGroup>
 
-          <InputGroup>
-            <InputLabel>비밀번호</InputLabel>
-            <InputField
-              type="password"
-              value={formData.password}
-              onChange={(e) => handleInputChange("password", e.target.value)}
-              placeholder="비밀번호를 입력하세요"
-            />
-          </InputGroup>
+            <InputGroup>
+              <InputLabel>비밀번호</InputLabel>
+              <InputField
+                type="password"
+                value={formData.password}
+                onChange={(e) => handleInputChange("password", e.target.value)}
+                placeholder="비밀번호를 입력하세요"
+              />
+            </InputGroup>
 
-          <SubmitButton onClick={handleSubmit}>수정 완료</SubmitButton>
-        </FormContainer>
+            <SubmitButton onClick={handleSubmit}>수정 완료</SubmitButton>
+          </FormContainer>
+        )}
       </PageWrapper>
     </PageContainer>
   );

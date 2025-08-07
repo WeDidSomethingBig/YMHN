@@ -78,8 +78,8 @@ class ApiClient {
   }
 
   async getMyInfo(): Promise<User> {
-    const response: AxiosResponse<ApiResponse<User>> = await this.client.get('/members/me');
-    return response.data.data;
+    const response: AxiosResponse<any> = await this.client.get('/members/me');
+    return response.data.result;
   }
 
   async updateMyInfo(data: Partial<User>): Promise<User> {
