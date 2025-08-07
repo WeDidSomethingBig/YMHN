@@ -84,9 +84,6 @@ class ApiClient {
     this.client.interceptors.request.use(
       (config) => {
         const token = localStorage.getItem("accessToken");
-        // const token =
-        // "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJtaW5qdUBnbWFpbC5jb20iLCJhdXRoIjoibWluanVAZ21haWwuY29tIiwiaWF0IjoxNzU0MzgwMDMzLCJleHAiOjE3NTQzODM2MzN9.oiPdWtPVwvOC-ZRxEp63_HPKp3GtqU7iCq_93aLipi7J4LzSKoN5m-Bd0_tkAcz9";
-
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }

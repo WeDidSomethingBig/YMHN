@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import PageContainer from "../components/Layout/PageContainer2";
+import PageContainer from "../components/Layout/PageContainerNav";
 import myCalApiClient from "../services/MyCalendarApi";
 import type { PerformanceSchedule, ticket } from "../services/MyCalendarApi";
 
