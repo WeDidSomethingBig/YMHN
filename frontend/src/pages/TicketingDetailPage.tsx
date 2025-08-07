@@ -226,6 +226,8 @@ const TicketingDetailPage = () => {
       try {
         setLoading(true);
         const data = await TicketingDetailService.getTicketingDetail(parseInt(ticketingId));
+        console.log('TicketingDetail 데이터:', data);
+        console.log('Sessions 데이터:', data.sessions);
         setTicketingData(data);
         // API에서 받은 isPreferred 상태로 초기화
         setIsLiked(data.performanceInfo.isPreferred);
@@ -544,6 +546,8 @@ const TicketingDetailPage = () => {
                   </MonthHeader>
                   <SessionList>
                     {monthGroup.sessions.map((session: any) => {
+                      console.log(`Session ${session.sessionId} ticketingState:`, session.ticketingState);
+                      
                       const sessionData = {
                         id: session.sessionId,
                         time: new Date(session.datetime).toLocaleString('ko-KR', {
@@ -556,13 +560,17 @@ const TicketingDetailPage = () => {
                         }),
                         cast: session.actorList,
                         status: (() => {
+                          console.log(`Mapping session ${session.sessionId}: ticketingState = "${session.ticketingState}"`);
                           switch (session.ticketingState) {
                             case 'WISH':
+                              console.log(`  -> mapped to 'liked'`);
                               return 'liked' as SessionStatus;
                             case 'OWNED':
+                              console.log(`  -> mapped to 'owned'`);
                               return 'owned' as SessionStatus;
                             case 'NONE':
                             default:
+                              console.log(`  -> mapped to 'normal'`);
                               return 'normal' as SessionStatus;
                           }
                         })(),
