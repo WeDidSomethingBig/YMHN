@@ -397,7 +397,13 @@ const convertSchedules = (scheduleList: Schedule[]) => {
       id: schedule.scheduleId,
       time: schedule.time,
       title: schedule.content,
-      subtitle: schedule.casts || "",
+      subtitle: schedule.casts || "", // subtitle 속성 추가
+      type: schedule.type,
+      casts: schedule.casts || "",
+      content: schedule.content,
+      note: schedule.note || "",
+      sessionId: schedule.sessionId,
+      roundId: schedule.roundId,
       action: schedule.type,
       actionColor:
         schedule.type === "티켓팅"
@@ -681,11 +687,11 @@ const MyCalendarPage = () => {
   const handleScheduleItemClick = (schedule: any) => {
     // console.log(schedule);
     if (schedule.action === "티켓팅") {
-      navigate("/ticketing/" + schedule.id);
+      navigate("/ticketing/" + schedule.roundId);
     } else if (schedule.action === "양도") {
-      navigate("/viewing/" + schedule.id);
+      navigate("/viewing/" + schedule.sessionId);
     } else if (schedule.action === "관람") {
-      navigate("/viewing/" + schedule.id);
+      navigate("/viewing/" + schedule.sessionId);
     } else {
       // 개인일정조회
       navigate("/schedule-form/" + schedule.id);
