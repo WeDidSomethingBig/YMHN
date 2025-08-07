@@ -22,6 +22,7 @@ public enum ErrorCode {
     LOGIN_SUCCESS(HttpStatus.CREATED, "1000", "로그인에 성공하였습니다."),
     TOKEN_REFRESH_SUCCESS(HttpStatus.CREATED, "1000", "토큰 재발급에 성공했습니다."),
     MEMBER_UPDATE_SUCCESS(HttpStatus.NO_CONTENT, "1000", "내 정보 수정에 성공하였습니다."),
+    MEMBER_INFO_SUCCESS(HttpStatus.OK, "1000", "내 정보 조회에 성공하였습니다."),
     EMAIL_AVAILABLE(HttpStatus.OK, "1000", "사용 가능한 이메일입니다."),
     EMAIL_UNAVAILABLE(HttpStatus.OK, "1000", "사용 불가능한 이메일입니다."),
 

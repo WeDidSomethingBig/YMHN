@@ -7,6 +7,9 @@ import heartIcon from '../assets/heartIcon.svg';
 import emptyHeartIcon from '../assets/emptyHeart.svg';
 import { useState, useEffect } from 'react';
 import { TicketingDetailService, type TicketingDetailResponseRO } from '../services/TicketingDetailService';
+import { wishlistService } from '../services/wishlistService';
+import { PreferenceService } from '../services/PreferenceService';
+import Modal from '../components/Modal';
 
 const Container = styled.div`
   max-width: 412px;
@@ -199,6 +202,18 @@ const TicketingDetailPage = () => {
   const [ticketingData, setTicketingData] = useState<TicketingDetailResponseRO | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingSession, setUpdatingSession] = useState<number | null>(null);
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success'
+  });
 
   // API에서 데이터 가져오기
   useEffect(() => {
@@ -212,6 +227,8 @@ const TicketingDetailPage = () => {
       try {
         setLoading(true);
         const data = await TicketingDetailService.getTicketingDetail(parseInt(ticketingId));
+        console.log('TicketingDetail 데이터:', data);
+        console.log('Sessions 데이터:', data.sessions);
         setTicketingData(data);
         // API에서 받은 isPreferred 상태로 초기화
         setIsLiked(data.performanceInfo.isPreferred);
@@ -227,6 +244,106 @@ const TicketingDetailPage = () => {
   }, [ticketingId]);
 
   const navigate = useNavigate();
+
+  // 세션 클릭 핸들러
+  const handleSessionClick = async (sessionId: number, currentStatus: SessionStatus) => {
+    if (!ticketingData) return;
+
+    try {
+      setUpdatingSession(sessionId);
+
+      if (currentStatus === 'normal') {
+        // NONE 상태일 때 위시리스트에 추가
+        await wishlistService.addToWishlist(sessionId);
+        
+        // 성공적으로 등록되면 로컬 상태 업데이트
+        setTicketingData(prevData => {
+          if (!prevData) return prevData;
+          
+          return {
+            ...prevData,
+            sessions: prevData.sessions.map(session => 
+              session.sessionId === sessionId 
+                ? { ...session, ticketingState: 'WISH' }
+                : session
+            )
+          };
+        });
+
+        // 성공 모달 표시
+        setModalConfig({
+          isOpen: true,
+          title: '위시리스트 추가 완료',
+          message: '선택한 회차가 위시리스트에 추가되었습니다.',
+          type: 'success'
+        });
+      } else if (currentStatus === 'liked') {
+        // LIKED 상태일 때 위시리스트에서 삭제
+        await wishlistService.removeFromWishlist(sessionId);
+        
+        // 성공적으로 삭제되면 로컬 상태 업데이트
+        setTicketingData(prevData => {
+          if (!prevData) return prevData;
+          
+          return {
+            ...prevData,
+            sessions: prevData.sessions.map(session => 
+              session.sessionId === sessionId 
+                ? { ...session, ticketingState: 'NONE' }
+                : session
+            )
+          };
+        });
+
+        // 성공 모달 표시
+        setModalConfig({
+          isOpen: true,
+          title: '위시리스트 삭제 완료',
+          message: '선택한 회차가 위시리스트에서 삭제되었습니다.',
+          type: 'success'
+        });
+      }
+    } catch (error: any) {
+      console.error('위시리스트 작업 실패:', error);
+      
+      // 에러 코드에 따른 모달 메시지 설정
+      let title = '오류 발생';
+      let message = '위시리스트 작업 중 오류가 발생했습니다.';
+      let type: 'success' | 'error' | 'warning' = 'error';
+
+      if (error.response?.data) {
+        const { status, code, message: errorMessage } = error.response.data;
+        
+        if (status === 409 && code === 5001) {
+          title = '이미 등록된 회차';
+          message = '이미 위시리스트에 등록된 회차입니다.';
+          type = 'warning';
+        } else if (status === 401 && code === 3006) {
+          title = '로그인이 필요합니다';
+          message = '위시리스트 기능을 사용하려면 로그인이 필요합니다.';
+          type = 'error';
+        } else {
+          title = '오류 발생';
+          message = errorMessage || '위시리스트 작업 중 오류가 발생했습니다.';
+          type = 'error';
+        }
+      }
+
+      setModalConfig({
+        isOpen: true,
+        title,
+        message,
+        type
+      });
+    } finally {
+      setUpdatingSession(null);
+    }
+  };
+
+  // 모달 닫기 핸들러
+  const handleCloseModal = () => {
+    setModalConfig(prev => ({ ...prev, isOpen: false }));
+  };
 
   // 로딩 중일 때 표시
   if (loading) {
@@ -322,6 +439,13 @@ const TicketingDetailPage = () => {
     <>
       <HeaderNavigation onBack={() => navigate(-1)} />
       <Container>
+        <Modal
+          isOpen={modalConfig.isOpen}
+          onClose={handleCloseModal}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          type={modalConfig.type}
+        />
         <TopInfo>
           <Poster src={show.poster} alt={show.title} />
           <InfoCol>
@@ -331,26 +455,118 @@ const TicketingDetailPage = () => {
             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
             {show.ticketLinks && show.ticketLinks.length > 0 && (
-              <TicketLink>
-                <LabelText>티켓링크 :</LabelText>
-                <LinkText>
-                  {show.ticketLinks.map(platform => platform.name).join(', ')}
-                </LinkText>
-              </TicketLink>
+              <div style={{ marginTop: '8px' }}>
+                <LabelText style={{ display: 'block', marginBottom: '4px', fontSize: '10px', color: '#000', fontWeight: '500' }}>
+                  티켓링크 :
+                </LabelText>
+                {show.ticketLinks.map((platform, index) => (
+                  <div key={platform.platformId} style={{ 
+                    display: 'flex', 
+                    alignItems: 'flex-start', 
+                    gap: '8px', 
+                    marginBottom: index < show.ticketLinks.length - 1 ? '4px' : '0',
+                    fontSize: '10px',
+                    lineHeight: '14px'
+                  }}>
+                    <span style={{ 
+                      color: '#000', 
+                      fontWeight: '500',
+                      minWidth: '40px',
+                      flexShrink: 0
+                    }}>
+                      {platform.name}
+                    </span>
+                    <span style={{ 
+                       color: '#8B6852', 
+                       textDecoration: 'underline',
+                       whiteSpace: 'nowrap',
+                       overflow: 'hidden',
+                       textOverflow: 'ellipsis',
+                       flex: 1,
+                       minWidth: 0,
+                       maxWidth: '200px'
+                     }}>
+                       {platform.link}
+                     </span>
+                  </div>
+                ))}
+              </div>
             )}
             <HeartIcon 
               src={isLiked ? heartIcon : emptyHeartIcon} 
               alt="좋아요" 
-              onClick={() => {
-                setIsLiked(!isLiked);
-                // TODO: API 호출 추가
-                // if (isLiked) {
-                //   // 좋아요 취소 API 호출
-                //   // await unlikeShow(ticketingId);
-                // } else {
-                //   // 좋아요 추가 API 호출
-                //   // await likeShow(ticketingId);
-                // }
+              onClick={async () => {
+                try {
+                  // 로그인 상태 확인
+                  const token = localStorage.getItem('accessToken');
+                  if (!token) {
+                    setModalConfig({
+                      isOpen: true,
+                      title: '로그인이 필요합니다',
+                      message: '좋아요 기능을 사용하려면 로그인이 필요합니다.',
+                      type: 'error'
+                    });
+                    return;
+                  }
+
+                  // API 호출
+                  await PreferenceService.togglePreference(ticketingData.performanceInfo.performanceId, isLiked);
+                  
+                  // 성공 시 상태 업데이트
+                  setIsLiked(!isLiked);
+                  
+                  // 성공 모달 표시
+                  setModalConfig({
+                    isOpen: true,
+                    title: isLiked ? '좋아요 취소 완료' : '좋아요 등록 완료',
+                    message: isLiked ? '좋아요가 취소되었습니다.' : '좋아요가 등록되었습니다.',
+                    type: 'success'
+                  });
+                } catch (error: any) {
+                  console.error('좋아요 작업 실패:', error);
+                  
+                  // 에러 코드에 따른 모달 메시지 설정
+                  let title = '오류 발생';
+                  let message = '좋아요 작업 중 오류가 발생했습니다.';
+                  let type: 'success' | 'error' | 'warning' = 'error';
+
+                  if (error.response?.data) {
+                    const { status, code, message: errorMessage } = error.response.data;
+                    
+                    if (status === 409 && code === 3004) {
+                      title = '이미 등록된 공연';
+                      message = '이미 좋아요가 등록된 공연입니다.';
+                      type = 'warning';
+                    } else if (status === 404 && code === 3005) {
+                      title = '존재하지 않는 공연';
+                      message = '존재하지 않는 공연입니다.';
+                      type = 'error';
+                    } else if (status === 401 && code === 3006) {
+                      title = '로그인이 필요합니다';
+                      message = '좋아요 기능을 사용하려면 로그인이 필요합니다.';
+                      type = 'error';
+                    } else if (status === 500 && code === 9000) {
+                      title = '서버 오류';
+                      message = '내부 서버 오류가 발생했습니다.';
+                      type = 'error';
+                    } else {
+                      title = '오류 발생';
+                      message = errorMessage || '좋아요 작업 중 오류가 발생했습니다.';
+                      type = 'error';
+                    }
+                  } else if (error.message === '로그인이 필요합니다.') {
+                    title = '로그인이 필요합니다';
+                    message = '좋아요 기능을 사용하려면 로그인이 필요합니다.';
+                    type = 'error';
+                  }
+
+                  setModalConfig({
+                    isOpen: true,
+                    title,
+                    message,
+                    type
+                  });
+                }
               }}
             />
           </InfoCol>
@@ -423,6 +639,8 @@ const TicketingDetailPage = () => {
                   </MonthHeader>
                   <SessionList>
                     {monthGroup.sessions.map((session: any) => {
+                      console.log(`Session ${session.sessionId} ticketingState:`, session.ticketingState);
+                      
                       const sessionData = {
                         id: session.sessionId,
                         time: new Date(session.datetime).toLocaleString('ko-KR', {
@@ -435,13 +653,17 @@ const TicketingDetailPage = () => {
                         }),
                         cast: session.actorList,
                         status: (() => {
+                          console.log(`Mapping session ${session.sessionId}: ticketingState = "${session.ticketingState}"`);
                           switch (session.ticketingState) {
                             case 'WISH':
+                              console.log(`  -> mapped to 'liked'`);
                               return 'liked' as SessionStatus;
                             case 'OWNED':
+                              console.log(`  -> mapped to 'owned'`);
                               return 'owned' as SessionStatus;
                             case 'NONE':
                             default:
+                              console.log(`  -> mapped to 'normal'`);
                               return 'normal' as SessionStatus;
                           }
                         })(),
@@ -455,6 +677,8 @@ const TicketingDetailPage = () => {
                           cast={sessionData.cast}
                           status={sessionData.status}
                           isSelected={sessionData.isSelected}
+                          sessionId={session.sessionId}
+                          onSessionClick={handleSessionClick}
                         />
                       );
                     })}

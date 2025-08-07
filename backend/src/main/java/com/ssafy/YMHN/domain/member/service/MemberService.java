@@ -2,6 +2,8 @@ package com.ssafy.YMHN.domain.member.service;
 
 import com.ssafy.YMHN.domain.member.dto.EmailDuplicationResponseDto;
 import com.ssafy.YMHN.domain.member.dto.MemberRequestDto;
+import com.ssafy.YMHN.domain.member.dto.MemberResponseDto;
+import com.ssafy.YMHN.domain.member.dto.MemberUpdateRequestDto;
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.member.repository.MemberRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
@@ -45,5 +47,19 @@ public class MemberService {
             throw new MemberException(ErrorCode.DUPLICATE_EMAIL);
         }
         return new EmailDuplicationResponseDto(false);
+    }
+
+    // 내 정보 조회
+    @Transactional(readOnly = true)
+    public MemberResponseDto getMemberInfo(Member member) {
+        return MemberResponseDto.from(member);
+    }
+
+    // 내 정보 수정 (name, phone만 수정 가능)
+    @Transactional
+    public void updateMemberInfo(Long memberId, MemberUpdateRequestDto memberUpdateRequestDto) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new MemberException(ErrorCode.INVALID_INPUT));
+        member.updateInfo(memberUpdateRequestDto);
     }
 }

@@ -24,6 +24,7 @@ public class ScheduleDetailResponseDto {
     private String venue;
     private String casts;
     private String performanceId;
+    private String poster;
     
     // 티켓 정보 리스트
     private List<TicketInfoDto> tickets;

@@ -121,7 +121,7 @@ public class ScheduleService {
     
     private ScheduleDetailResponseDto convertToDetailResponseDto(Schedule schedule) {
         String time = schedule.getDatetime().format(DateTimeFormatter.ofPattern("HH:mm"));
-        String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy.M.d"));
+        String date = schedule.getDatetime().format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E)"));
         String type = schedule.getType().getLabel();
         
         ScheduleDetailResponseDto.ScheduleDetailResponseDtoBuilder builder = ScheduleDetailResponseDto.builder()
@@ -153,6 +153,12 @@ public class ScheduleService {
                     builder.performanceTitle(schedule.getSession().getPerformance().getName());
                     builder.venue(schedule.getSession().getPerformance().getPlace());
                     builder.performanceId(schedule.getSession().getPerformance().getId().toString());
+                    
+                    // poster 정보 추가 (infoImg의 첫 번째 이미지를 poster로 사용)
+                    List<String> infoImages = schedule.getSession().getPerformance().getInfoImg();
+                    if (infoImages != null && !infoImages.isEmpty()) {
+                        builder.poster(infoImages.get(0));
+                    }
                 }
             }
         }
@@ -195,5 +201,14 @@ public class ScheduleService {
         schedule.updatePersonalSchedule(scheduleDateTime, requestDto.getContent(), requestDto.getNote());
         
         scheduleRepository.save(schedule);
+    }
+    
+    // 일정 삭제
+    @Transactional
+    public void deleteSchedule(Long memberId, Long scheduleId) {
+        Schedule schedule = scheduleRepository.findByIdAndMemberId(scheduleId, memberId)
+                .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+        
+        scheduleRepository.delete(schedule);
     }
 }

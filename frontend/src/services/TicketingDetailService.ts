@@ -51,9 +51,16 @@ export interface TicketingDetailResponseRO {
 export class TicketingDetailService {
   static async getTicketingDetail(roundId: number): Promise<TicketingDetailResponseRO> {
     try {
-      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://i13a308.p.ssafy.io:8000';
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
       
-      const response = await axios.get(`${API_BASE_URL}/ticketing/${roundId}`);
+      // 토큰 가져오기
+      const token = localStorage.getItem('accessToken');
+      
+      const response = await axios.get(`${API_BASE_URL}/ticketing/${roundId}`, {
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+        }
+      });
       
       // API 응답 구조에 맞게 처리
       if (response.data.status === 'SUCCESS') {

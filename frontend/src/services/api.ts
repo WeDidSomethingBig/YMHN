@@ -14,7 +14,7 @@ import type {
 } from '../types';
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://i13a308.p.ssafy.io:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
 class ApiClient {
   private client: AxiosInstance;
@@ -203,6 +203,13 @@ class ApiClient {
 
   async removeWishlistTicket(ticketId: number): Promise<void> {
     await this.client.delete(`/tickets/wishlist/${ticketId}`);
+  }
+
+  async addToWishlist(sessionId: number): Promise<any> {
+    const response = await this.client.post('/tickets/wishlist', {
+      session_id: sessionId
+    });
+    return response.data;
   }
 
   // 일정 관련 API

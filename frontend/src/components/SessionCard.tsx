@@ -10,6 +10,8 @@ interface SessionCardProps {
   cast: string;
   status: SessionStatus;
   isSelected?: boolean;
+  sessionId?: number;
+  onSessionClick?: (sessionId: number, currentStatus: SessionStatus) => void;
 }
 
 const Card = styled.div<{ status: SessionStatus; isSelected?: boolean }>`
@@ -63,7 +65,14 @@ const Cast = styled.div`
   font-weight: 500;
 `;
 
-const SessionCard: React.FC<SessionCardProps> = ({ time, cast, status, isSelected = false }) => {
+const SessionCard: React.FC<SessionCardProps> = ({ 
+  time, 
+  cast, 
+  status, 
+  isSelected = false, 
+  sessionId, 
+  onSessionClick 
+}) => {
   const getIcon = () => {
     switch (status) {
       case 'liked':
@@ -77,8 +86,14 @@ const SessionCard: React.FC<SessionCardProps> = ({ time, cast, status, isSelecte
     }
   };
 
+  const handleClick = () => {
+    if (sessionId && onSessionClick) {
+      onSessionClick(sessionId, status);
+    }
+  };
+
   return (
-    <Card status={status} isSelected={isSelected}>
+    <Card status={status} isSelected={isSelected} onClick={handleClick}>
       <Icon src={getIcon()} alt={status} />
       <Content>
         <Time>{time}</Time>

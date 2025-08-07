@@ -83,7 +83,7 @@ public class PerformanceController {
     }
 
     /* 선호 공연 등록 */
-    @PutMapping("/preference")
+    @PostMapping("/preference")
     public ResponseEntity<ApiResponse<?>> insertPreferencePerformance(
         @RequestBody PerformanceIdRequestDto requestDto,
         @AuthenticationPrincipal CustomUserDetails userDetails) {

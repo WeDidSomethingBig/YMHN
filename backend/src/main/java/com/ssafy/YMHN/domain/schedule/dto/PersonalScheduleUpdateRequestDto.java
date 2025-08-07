@@ -14,7 +14,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 public class PersonalScheduleUpdateRequestDto {
     @NotNull(message = "날짜는 필수 입력값 입니다.")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy.M.d (E)")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy.M.d (E)", locale = "ko")
     private LocalDate date;
 
     @NotNull(message = "시간은 필수 입력값 입니다.")

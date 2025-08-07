@@ -231,7 +231,6 @@ const UserMenuTab = ({
   if (!isOpen) return null;
 
   const handleInfoManagementClick = () => {
-    console.log("UserMenuTab: 정보 관리 클릭됨");
     setSelectedItem("info");
     onClose(); // 메뉴 먼저 닫기
 
@@ -248,7 +247,6 @@ const UserMenuTab = ({
   };
 
   const handleFavoriteWorksClick = () => {
-    console.log("UserMenuTab: 관심 작품 클릭됨");
     setSelectedItem("favorite");
     onClose(); // 메뉴 먼저 닫기
 
@@ -265,7 +263,6 @@ const UserMenuTab = ({
   };
 
   const handleLoginClick = () => {
-    console.log("UserMenuTab: 로그인 클릭됨");
     onClose(); // 메뉴 먼저 닫기
 
     // 콜백이 있으면 실행, 없으면 직접 페이지 이동
@@ -281,7 +278,6 @@ const UserMenuTab = ({
   };
 
   const handleLogoutClick = () => {
-    console.log("UserMenuTab: 로그아웃 클릭됨");
     logout();
     onClose();
     navigate("/");

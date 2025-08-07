@@ -46,7 +46,7 @@ export interface TicketingSearchParams {
 }
 
 export class TicketingService {
-  private static baseURL = 'http://i13a308.p.ssafy.io:8000';
+  private static baseURL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';
 
   /**
    * API 응답 데이터를 화면 구성에 필요한 정보만 가공
