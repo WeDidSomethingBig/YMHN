@@ -2,8 +2,7 @@ package com.ssafy.YMHN.domain.ticket.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
-import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
-import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
+import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
@@ -15,10 +14,12 @@ import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,13 +29,12 @@ public class TicketService {
     private final S3Service s3Service;
     private final OcrComponent ocrComponent;
     private final TicketRepository ticketRepository;
-    private final SessionRepository sessionRepository;
-    private final ScheduleService scheduleService;
+    private final PerformanceSessionRepository sessionRepository;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member) {
+    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -70,9 +70,6 @@ public class TicketService {
 
                 // 성공 리스트에 추가
                 responseDto.addSuccessTicket(ticket);
-
-                // 일정에 등록
-                scheduleService.createPerformanceSchedule(member, ticket);
             } catch (Exception e) {
                 // 실패 리스트에 추가
                 responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
@@ -107,7 +104,7 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
-        if (!ticket.getMember().getId().equals(memberId)) {
+        if(!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
@@ -118,10 +115,10 @@ public class TicketService {
     // 티켓 삭제
     @Transactional
     public void removeTicket(Long memberId, Long ticketId) {
-        Ticket ticket = ticketRepository.findById(ticketId)
+        Ticket ticket =  ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
-        if (!ticket.getMember().getId().equals(memberId)) {
+        if(!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
