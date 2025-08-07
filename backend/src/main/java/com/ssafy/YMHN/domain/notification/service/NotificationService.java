@@ -62,7 +62,6 @@ public class NotificationService {
                 .build();
 
         try {
-            log.info("Sending message to token: {}", deviceToken);
             FirebaseMessaging.getInstance().send(message);
             log.info("Successfully sent message: {}", message);
         } catch (FirebaseMessagingException e) {
