@@ -1,16 +1,8 @@
 import styled, { keyframes, css } from 'styled-components';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const picks = [
-  { id: 1, title: '멤피스', poster: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80' },
-  { id: 2, title: '위키드', poster: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80' },
-  { id: 3, title: '레미제라블', poster: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80' },
-  { id: 4, title: '오페라의 유령', poster: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80' },
-  { id: 5, title: '노트르담 드 파리', poster: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=400&q=80' },
-  { id: 6, title: '시카고', poster: 'https://images.unsplash.com/photo-1468071174046-657d9d351a40?auto=format&fit=crop&w=400&q=80' },
-  { id: 7, title: '캣츠', poster: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=400&q=80' },
-];
+import { performanceService } from '../services/PerformanceService';
+import type { PerformanceRecommendationResponse } from '../services/PerformanceService';
 
 const WaveCarousel = styled.div`
   width: 100vw;
@@ -70,9 +62,78 @@ const Title = styled.div`
   gap: 0.5rem;
 `;
 
+const LoadingText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 1rem;
+  padding: 2rem;
+`;
+
+const ErrorText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 1rem;
+  padding: 2rem;
+`;
+
 const PickCarousel = () => {
   const navigate = useNavigate();
-  const posters = [...picks, ...picks];
+  const [recommendations, setRecommendations] = useState<Array<{id: number, name: string, poster: string}>>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+        const response: PerformanceRecommendationResponse = await performanceService.getPerformanceRecommendation();
+        
+        if (response.result && response.result.recommendationList) {
+          // API 응답 데이터를 컴포넌트에서 사용하는 형태로 변환
+          const transformedData = response.result.recommendationList.map(item => ({
+            id: item.id,
+            name: item.name,
+            poster: item.poster || `https://via.placeholder.com/300x400?text=${encodeURIComponent(item.name)}`
+          }));
+          setRecommendations(transformedData);
+        }
+      } catch (error) {
+        console.error('추천 공연 데이터를 가져오는데 실패했습니다:', error);
+        setError(true);
+        setRecommendations([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRecommendations();
+  }, []);
+
+  const posters = [...recommendations, ...recommendations];
+
+  if (loading) {
+    return (
+      <div style={{width:'100vw', overflow:'hidden'}}>
+        <Title>
+          연뮤덕 Pick <span role="img" aria-label="paw">🐾</span>
+        </Title>
+        <LoadingText>추천 공연을 불러오는 중...</LoadingText>
+      </div>
+    );
+  }
+
+  if (error || recommendations.length === 0) {
+    return (
+      <div style={{width:'100vw', overflow:'hidden'}}>
+        <Title>
+          연뮤덕 Pick <span role="img" aria-label="paw">🐾</span>
+        </Title>
+        <ErrorText>추천 공연을 불러올 수 없습니다.</ErrorText>
+      </div>
+    );
+  }
+
   return (
     <div style={{width:'100vw', overflow:'hidden'}}>
       <Title>
@@ -84,7 +145,7 @@ const PickCarousel = () => {
             <Poster
               key={idx + pick.id}
               src={pick.poster}
-              alt={pick.title}
+              alt={pick.name}
               idx={idx}
               onClick={() => navigate(`/performances/${pick.id}`)}
             />
