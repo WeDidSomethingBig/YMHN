@@ -174,6 +174,8 @@ const TicketTitle = styled.div`
   color: #8B6852;
   margin-bottom: 0.125rem;
   text-align: center;
+  width:70px;
+  margin-left: 3px;
 
   @media (max-width: 360px) {
     font-size: 14px;
@@ -345,11 +347,13 @@ const UpcomingTitle = styled.div`
   font-weight: 600;
   color: #8b6852;
   margin-bottom: 2px;
+  width: 265px;
 `;
 const UpcomingCast = styled.div`
   font-size: 16px;
   color: #8b6852;
   margin-bottom: 2px;
+  width: 265px;
 `;
 const UpcomingDate = styled.div`
   font-size: 16px;
@@ -415,8 +419,8 @@ const TicketPage = () => {
     } catch (error: any) {
       console.error('예매 예정 티켓 조회 실패:', error);
       
-      // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-      if (error.status === 401) {
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
         console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
         window.location.href = 'http://localhost:5173/login';
         return;
@@ -452,8 +456,8 @@ const TicketPage = () => {
     } catch (error: any) {
       console.error('추가 티켓 조회 실패:', error);
       
-      // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-      if (error.status === 401) {
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
         console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
         window.location.href = 'http://localhost:5173/login';
         return;
@@ -476,8 +480,8 @@ const TicketPage = () => {
     } catch (error: any) {
       console.error('보유 티켓 조회 실패:', error);
       
-      // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-      if (error.status === 401) {
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
         console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
         window.location.href = 'http://localhost:5173/login';
         return;
@@ -545,8 +549,8 @@ const TicketPage = () => {
       } catch (error: any) {
         console.error('❌ 삭제 실패:', error);
         
-        // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-        if (error.status === 401) {
+        // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+        if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
           console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
           window.location.href = 'http://localhost:5173/login';
           return;
@@ -635,6 +639,9 @@ const TicketPage = () => {
       )}
       {tab === '예매 예정' && (
         <>
+          <CommonButton size="large" variant="secondary" onClick={handleRegisterTicket}>
+            티켓 등록
+          </CommonButton>
           <SegmentedControl>
             <SegBtn
               active={sort === "날짜순"}
@@ -703,10 +710,6 @@ const TicketPage = () => {
               <img src={chevronDown} alt="더보기" />
             </ChevronButton>
           )}
-          
-          <CommonButton size="large" variant="secondary" onClick={handleRegisterTicket}>
-            티켓 등록
-          </CommonButton>
         </>
       )}
     </PageContainer>
