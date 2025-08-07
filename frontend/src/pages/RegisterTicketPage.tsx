@@ -2,6 +2,7 @@ import styled from 'styled-components';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
+import { analyzeOCR, registerTickets } from '../services/ticketApi';
 import catImage from '/CAT.svg';
 import catGarbage from '/cat_garbage.svg';
 import ticketButton from '/ticket_button.svg';
@@ -106,6 +107,7 @@ const TicketInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  width: 200px;
 `;
 
 const TicketTitle = styled.div`
@@ -133,6 +135,10 @@ const TicketCast = styled.div`
   font-size: 14px;
   line-height: 140%;
   color: #8B6852;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 `;
 
 const CatIcon = styled.div`
@@ -277,6 +283,11 @@ const ImagePreviewText = styled.span`
   font-size: 14px;
   line-height: 140%;
   color: #8B6852;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
 `;
 
 const SaveButton = styled.button`
@@ -304,6 +315,50 @@ const SaveButton = styled.button`
   &:active {
     transform: scale(0.98);
   }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+const LoadingOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const LoadingContent = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  color: #8B6852;
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 18px;
+`;
+
+const LoadingSpinner = styled.div`
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #8B6852;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
 `;
 
 interface TicketFormData {
@@ -318,11 +373,23 @@ interface TicketFormData {
   discountType: string;
   ticketType: string;
   notes: string;
+  session?: {
+    sessionId: number;
+    poster: string;
+    name: string;
+    actorList: string;
+    datetime: string;
+  };
 }
 
 const RegisterTicketPage = () => {
   const navigate = useNavigate();
   const [ticketForms, setTicketForms] = useState<TicketFormData[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  console.log('🎯 RegisterTicketPage 컴포넌트 렌더링됨');
+  console.log('🎯 현재 ticketForms 상태:', ticketForms);
+  console.log('🎯 현재 isLoading 상태:', isLoading);
 
   // 텍스트 영역 자동 높이 조정 함수
   const autoResize = (element: HTMLTextAreaElement) => {
@@ -330,33 +397,78 @@ const RegisterTicketPage = () => {
     element.style.height = element.scrollHeight + 'px';
   };
 
-  const handleFileUpload = () => {
+  const handleFileUpload = async () => {
+    console.log('📁 이미지 업로드 버튼 클릭됨!');
+    
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     input.multiple = true;
-    input.onchange = (e) => {
+    input.onchange = async (e) => {
+      console.log('📁 파일 선택됨:', e);
       const files = (e.target as HTMLInputElement).files;
       if (files) {
-        const newTicketForms: TicketFormData[] = Array.from(files).map((file, index) => {
-          const imagePreview = URL.createObjectURL(file);
-          const imageSaveLink = `https://tickets/${file.name}`;
-          return {
-            id: `ticket-${Date.now()}-${index}`,
-            image: file,
-            imagePreview,
-            imageSaveLink,
-            seatInfo: '1층 A열 11번',
-            reservationNumber: 'T7102873689',
-            buyerName: '이유리',
-            phoneLastDigits: '3288',
-            discountType: '재관람 할인',
-            ticketType: '직접 예매',
-            notes: ''
-          };
-        });
+        console.log('📁 선택된 파일 개수:', files.length);
         
-        setTicketForms(prev => [...prev, ...newTicketForms]);
+        setIsLoading(true);
+        
+        try {
+          console.log('🚀 이미지 업로드와 동시에 OCR 분석 시작...');
+          const response = await analyzeOCR(Array.from(files));
+          console.log('📥 OCR 분석 응답 받음:', response);
+          
+          if (response.result.successCount > 0) {
+            console.log('✅ 성공한 티켓 개수:', response.result.successCount);
+            console.log('❌ 실패한 티켓 개수:', response.result.failureCount);
+            console.log('📋 성공한 티켓 목록:', response.result.successTicketList);
+            
+            // 성공한 티켓들을 폼으로 변환
+            const successTickets = response.result.successTicketList.map((ticket, index) => {
+              console.log(`🔄 티켓 ${index + 1} 변환:`, ticket);
+              return {
+                id: `ticket-${Date.now()}-${index}`,
+                image: files[index], // 원본 파일 유지
+                imagePreview: URL.createObjectURL(files[index]),
+                imageSaveLink: ticket.receiptImg,
+                seatInfo: ticket.seat || '',
+                reservationNumber: ticket.code || '',
+                buyerName: ticket.name || '',
+                phoneLastDigits: ticket.phoneTail || '',
+                discountType: ticket.discountType || '',
+                ticketType: ticket.ticketType || '',
+                notes: ticket.note || '',
+                // API에서 받은 세션 정보 추가
+                session: ticket.session
+              };
+            });
+            
+            console.log('📝 변환된 폼 데이터:', successTickets);
+            
+            // 폼을 API 응답으로 업데이트
+            setTicketForms(successTickets);
+            
+            if (response.result.failureCount > 0) {
+              alert(`티켓 등록이 완료되었습니다. (성공: ${response.result.successCount}개, 실패: ${response.result.failureCount}개)`);
+            }
+          } else {
+            console.error('❌ 티켓 등록 실패 - 성공한 티켓이 없음');
+            alert('티켓 등록에 실패했습니다.');
+            console.error('티켓 등록 실패:', response.message);
+          }
+        } catch (error: any) {
+          console.error('💥 티켓 등록 중 오류 발생:', error);
+          
+          // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+          if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+            console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+            window.location.href = 'http://localhost:5173/login';
+            return;
+          }
+          alert('티켓 등록 중 오류가 발생했습니다.');
+          console.error('티켓 등록 오류:', error);
+        } finally {
+          setIsLoading(false);
+        }
       }
     };
     input.click();
@@ -383,15 +495,89 @@ const RegisterTicketPage = () => {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    console.log('🎯 handleSave 함수 시작!');
+    console.log('🎯 현재 ticketForms:', ticketForms);
+    
     if (ticketForms.length === 0) {
+      console.log('❌ 이미지가 업로드되지 않음');
       alert('이미지를 업로드해주세요!');
       return;
     }
     
-    console.log('티켓 등록 저장:', ticketForms);
-    // 저장 로직 구현
-    navigate('/tickets');
+    console.log('💾 저장 버튼 클릭');
+    console.log('📋 현재 티켓 폼 개수:', ticketForms.length);
+    
+    try {
+      // 모든 티켓 폼 데이터를 배열로 변환
+      const ticketDataList = ticketForms.map(form => {
+        console.log('🔄 저장할 폼 데이터:', form);
+        
+        const ticketData = {
+          seat: form.seatInfo || '',
+          code: form.reservationNumber || '',
+          name: form.buyerName || '',
+          phoneTail: form.phoneLastDigits || '',
+          discountType: form.discountType || '',
+          ticketType: form.ticketType || '직접예매',
+          receiptImg: form.imageSaveLink || '',
+          note: form.notes || '',
+          sessionId: form.session?.sessionId || 0
+        };
+        
+        console.log('📤 티켓 저장 데이터:', ticketData);
+        
+        // 필수 필드 검증
+        if (!ticketData.seat || !ticketData.code || !ticketData.name) {
+          console.error('❌ 필수 필드 누락:', { seat: ticketData.seat, code: ticketData.code, name: ticketData.name });
+          alert('좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.');
+          return null;
+        }
+        
+        return ticketData;
+      }).filter(Boolean); // null 값 제거
+      
+      if (ticketDataList.length === 0) {
+        alert('저장할 수 있는 티켓이 없습니다.');
+        return;
+      }
+      
+      console.log('📤 최종 저장할 티켓 배열:', ticketDataList);
+      
+      // 티켓 저장 API 호출 (배열로 한 번에 전송)
+      const response = await registerTickets(ticketDataList);
+      console.log('✅ 티켓 저장 성공:', response);
+      
+      alert('티켓 정보가 성공적으로 저장되었습니다!');
+      
+      // 저장 후 티켓 페이지로 이동
+      navigate('/ticket');
+    } catch (error: any) {
+      console.error('💥 티켓 저장 중 오류 발생:', error);
+      console.error('💥 에러 상세 정보:', {
+        status: error.status,
+        message: error.message,
+        data: error.data
+      });
+      
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+        window.location.href = 'http://localhost:5173/login';
+        return;
+      }
+      
+      // 서버 에러 메시지 표시
+      let errorMessage = '티켓 저장 중 오류가 발생했습니다.';
+      if (error.data?.message) {
+        errorMessage = error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      alert(errorMessage);
+      console.error('티켓 저장 오류:', error);
+    }
   };
 
   const handleUserClick = () => {
@@ -420,15 +606,22 @@ const RegisterTicketPage = () => {
           <TicketFormContainer>
             {ticketForms.map((form) => (
               <TicketFormCard key={form.id}>
-                <TicketOverview>
-                  <TicketPoster src={form.imagePreview} alt="티켓 이미지" />
-                  <TicketInfo>
-                    <TicketTitle>와일드 그레이</TicketTitle>
-                    <TicketDate>2025년 7월 18일 (금) 20:00</TicketDate>
-                    <TicketCast>주민진, 홍기범, 신수빈, ...</TicketCast>
-                  </TicketInfo>
-                  <CatIcon onClick={(e) => handleCatIconClick(e, form.id)} />
-                </TicketOverview>
+                                 <TicketOverview>
+                   <TicketPoster 
+                     src={form.session?.poster || form.imagePreview} 
+                     alt="공연 포스터" 
+                     onError={(e) => {
+                       // 포스터 로드 실패 시 업로드된 이미지로 대체
+                       e.currentTarget.src = form.imagePreview;
+                     }}
+                   />
+                   <TicketInfo>
+                     <TicketTitle>{form.session?.name || '공연 정보를 분석 중'}</TicketTitle>
+                     <TicketDate>{form.session?.datetime || '날짜 정보를 분석 중'}</TicketDate>
+                     <TicketCast>{form.session?.actorList || '출연진 정보를 분석 중'}</TicketCast>
+                   </TicketInfo>
+                   <CatIcon onClick={(e) => handleCatIconClick(e, form.id)} />
+                 </TicketOverview>
                 
                 <FormFields>
                   <FormField>
@@ -437,7 +630,7 @@ const RegisterTicketPage = () => {
                       type="text"
                       value={form.seatInfo}
                       onChange={(e) => handleFormChange(form.id, 'seatInfo', e.target.value)}
-                      placeholder="좌석 정보를 입력하세요"
+                      placeholder="좌석 정보를 입력하세요."
                     />
                   </FormField>
                   
@@ -447,7 +640,7 @@ const RegisterTicketPage = () => {
                       type="text"
                       value={form.reservationNumber}
                       onChange={(e) => handleFormChange(form.id, 'reservationNumber', e.target.value)}
-                      placeholder="예매 번호를 입력하세요"
+                      placeholder="예매 번호를 입력하세요."
                     />
                   </FormField>
                   
@@ -457,7 +650,7 @@ const RegisterTicketPage = () => {
                       type="text"
                       value={form.buyerName}
                       onChange={(e) => handleFormChange(form.id, 'buyerName', e.target.value)}
-                      placeholder="예매자 이름을 입력하세요"
+                      placeholder="예매자명을 입력하세요."
                     />
                   </FormField>
                   
@@ -467,7 +660,7 @@ const RegisterTicketPage = () => {
                       type="text"
                       value={form.phoneLastDigits}
                       onChange={(e) => handleFormChange(form.id, 'phoneLastDigits', e.target.value)}
-                      placeholder="전화번호 뒷자리를 입력하세요"
+                      placeholder="뒷자리를 입력하세요."
                     />
                   </FormField>
                   
@@ -477,7 +670,7 @@ const RegisterTicketPage = () => {
                       type="text"
                       value={form.discountType}
                       onChange={(e) => handleFormChange(form.id, 'discountType', e.target.value)}
-                      placeholder="할인권종을 입력하세요"
+                      placeholder="할인권종을 입력하세요."
                     />
                   </FormField>
                   
@@ -487,7 +680,6 @@ const RegisterTicketPage = () => {
                       value={form.ticketType}
                       onChange={(e) => handleFormChange(form.id, 'ticketType', e.target.value)}
                     >
-                      <option value="">티켓 유형을 선택하세요</option>
                       <option value="직접예매">직접예매</option>
                       <option value="양수">양수</option>
                       <option value="양도">양도</option>
@@ -497,7 +689,7 @@ const RegisterTicketPage = () => {
                   <FormField>
                     <FieldLabel>예매 이미지</FieldLabel>
                     <ImagePreview>
-                      <ImagePreviewText>{form.imageSaveLink}</ImagePreviewText>
+                      <ImagePreviewText>{form.imageSaveLink || '이미지 업로드 중'}</ImagePreviewText>
                     </ImagePreview>
                   </FormField>
                   
@@ -506,7 +698,7 @@ const RegisterTicketPage = () => {
                     <FieldTextArea
                       value={form.notes}
                       onChange={(e) => handleNotesChange(form.id, e.target.value, e.target)}
-                      placeholder="추가 메모를 입력하세요"
+                      placeholder="비고를 입력하세요."
                     />
                   </FormField>
                 </FormFields>
@@ -515,10 +707,29 @@ const RegisterTicketPage = () => {
           </TicketFormContainer>
         )}
         
-        <SaveButton onClick={handleSave}>
-          저장
+        <SaveButton 
+          onClick={(e) => {
+            console.log('🎯 저장 버튼 클릭됨!');
+            console.log('🎯 이벤트:', e);
+            handleSave();
+          }} 
+          disabled={isLoading}
+        >
+          {isLoading ? '분석 중' : '저장'}
         </SaveButton>
       </ContentContainer>
+      
+      {isLoading && (
+        <LoadingOverlay>
+          <LoadingContent>
+            <LoadingSpinner />
+            <div>이미지를 분석하고 있습니다.</div>
+            <div style={{ fontSize: '14px', marginTop: '0.5rem', color: '#666' }}>
+              OCR 분석이 완료될 때까지 잠시만 기다려주세요.
+            </div>
+          </LoadingContent>
+        </LoadingOverlay>
+      )}
     </PageContainer>
   );
 };
