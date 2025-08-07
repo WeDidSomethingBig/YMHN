@@ -71,7 +71,7 @@ export interface PerformanceSearchParams {
   order?: 'latest' | 'rank';
   page?: number;
   size?: number;
-  genre?: 'musical' | 'play' | 'all';
+  genre?: '뮤지컬' | '연극' | 'all';
   type?: 'page' | 'name';
   state?: 'active' | 'inactive';
   query?: string;
