@@ -6,12 +6,19 @@ export interface ApiResponse<T> {
   status: number;
   code: number;
   message?: string;
-  result: T;
+  result?: T;
+}
+
+export interface ApiResponseMsg {
+  status: number;
+  code: number;
+  message?: string;
 }
 
 export interface Schedule {
   scheduleId: number;
   type: string;
+  date: string;
   time: string;
   content: string;
   roundId: number;
@@ -59,7 +66,7 @@ export interface PerformanceSchedule {
 }
 
 // API 기본 설정
-const API_BASE_URL = "http://i13a308.p.ssafy.io:8000";
+const API_BASE_URL = "https://i13a308.p.ssafy.io";
 
 class ApiClient {
   private client: AxiosInstance;
@@ -125,22 +132,24 @@ class ApiClient {
   // }
 
   // 개인 일정 추가
-  async addSchedule(
-    data: Omit<Schedule, "id" | "member_id">
-  ): Promise<Schedule> {
-    const response: AxiosResponse<ApiResponse<Schedule>> =
-      await this.client.post("/schedules", data);
-    return response.data.result;
+  async addSchedule(data: Partial<Schedule>): Promise<ApiResponseMsg> {
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.post(
+      "/schedules/personal",
+      data
+    );
+    return response.data;
   }
 
   // 개인 일정 수정
   async updateSchedule(
     scheduleId: number,
     data: Partial<Schedule>
-  ): Promise<Schedule> {
-    const response: AxiosResponse<ApiResponse<Schedule>> =
-      await this.client.put(`/schedules/${scheduleId}`, data);
-    return response.data.result;
+  ): Promise<ApiResponseMsg> {
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.patch(
+      `/schedules/personal/${scheduleId}`,
+      data
+    );
+    return response.data;
   }
 
   // 개인 일정 삭제
@@ -152,6 +161,9 @@ class ApiClient {
   async getPersonalSchedule(scheduleId: number): Promise<Schedule> {
     const response: AxiosResponse<ApiResponse<Schedule>> =
       await this.client.get(`/schedules/personal/${scheduleId}`);
+    if (!response.data.result) {
+      throw new Error("일정 데이터를 찾을 수 없습니다.");
+    }
     return response.data.result;
   }
 
