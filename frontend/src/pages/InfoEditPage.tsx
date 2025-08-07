@@ -1,18 +1,20 @@
 import styled from "styled-components";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { UserService } from "../services/UserService";
+import type { UpdateUserInfoRequest } from "../services/UserService";
 import Modal from "../components/Modal";
 
 const PageWrapper = styled.div`
   position: relative;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   background: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-bottom: 20px;
 `;
 
 const LogoSection = styled.div`
@@ -61,6 +63,7 @@ const FormContainer = styled.div`
   gap: 20px;
   padding: 0 32px;
   box-sizing: border-box;
+  margin-bottom: 100px; /* 키보드가 올라올 때 여유 공간 확보 */
 `;
 
 const InputGroup = styled.div`
@@ -137,6 +140,11 @@ const InfoEditPage = () => {
 
   console.log("InfoEditPage 렌더링됨");
 
+  // refs for input fields
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -196,10 +204,44 @@ const InfoEditPage = () => {
     }));
   };
 
-  const handleSubmit = () => {
-    console.log("정보 수정 완료:", formData);
-    // 실제 API 호출 로직 추가 예정
-    navigate("/ticketing");
+  const handleSubmit = async () => {
+    try {
+      console.log("정보 수정 시작:", formData);
+      
+      // 이름과 전화번호만 전송 (비밀번호는 제외)
+      const updateData: UpdateUserInfoRequest = {
+        name: formData.name,
+        phone: formData.phone
+      };
+      
+      await UserService.updateMyInfo(updateData);
+      
+      console.log("정보 수정 성공!");
+      
+      // 성공 모달 표시
+      setModalConfig({
+        isOpen: true,
+        title: '수정 완료',
+        message: '정보가 성공적으로 수정되었습니다.',
+        type: 'success'
+      });
+      
+      // 2초 후 티켓팅 페이지로 이동
+      setTimeout(() => {
+        navigate("/ticketing");
+      }, 2000);
+      
+    } catch (error: any) {
+      console.error("정보 수정 실패:", error);
+      
+      // 에러 모달 표시
+      setModalConfig({
+        isOpen: true,
+        title: '수정 실패',
+        message: error.message || '정보 수정에 실패했습니다.',
+        type: 'error'
+      });
+    }
   };
 
   const handleBackClick = () => {
@@ -209,6 +251,19 @@ const InfoEditPage = () => {
   const handleCloseModal = () => {
     setModalConfig(prev => ({ ...prev, isOpen: false }));
   };
+
+  // 스크롤 함수 (SignupPage와 동일)
+  const scrollToInput = (ref: React.RefObject<HTMLInputElement | null>) => {
+    setTimeout(() => {
+      ref.current?.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center',
+        inline: 'nearest'
+      });
+    }, 300);
+  };
+
+
 
   return (
     <PageContainer
@@ -260,30 +315,36 @@ const InfoEditPage = () => {
             <InputGroup>
               <InputLabel>이름</InputLabel>
               <InputField
+                ref={nameRef}
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 placeholder="이름을 입력하세요"
+                onFocus={() => scrollToInput(nameRef)}
               />
             </InputGroup>
 
             <InputGroup>
               <InputLabel>휴대번호</InputLabel>
               <InputField
+                ref={phoneRef}
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => handleInputChange("phone", e.target.value)}
                 placeholder="휴대번호를 입력하세요"
+                onFocus={() => scrollToInput(phoneRef)}
               />
             </InputGroup>
 
             <InputGroup>
               <InputLabel>비밀번호</InputLabel>
               <InputField
+                ref={passwordRef}
                 type="password"
                 value={formData.password}
                 onChange={(e) => handleInputChange("password", e.target.value)}
                 placeholder="비밀번호를 입력하세요"
+                onFocus={() => scrollToInput(passwordRef)}
               />
             </InputGroup>
 

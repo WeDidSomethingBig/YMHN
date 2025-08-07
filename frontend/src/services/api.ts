@@ -82,9 +82,9 @@ class ApiClient {
     return response.data.result;
   }
 
-  async updateMyInfo(data: Partial<User>): Promise<User> {
-    const response: AxiosResponse<ApiResponse<User>> = await this.client.put('/members/me', data);
-    return response.data.data;
+  async updateMyInfo(data: { name: string; phone: string }): Promise<void> {
+    const response: AxiosResponse<any> = await this.client.put('/members/me', data);
+    return response.data;
   }
 
   // 공연 관련 API
