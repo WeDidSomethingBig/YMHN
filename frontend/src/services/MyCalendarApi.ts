@@ -120,14 +120,6 @@ class ApiClient {
     return response.data.result;
   }
 
-  // 주별 캘린더 데이터 조회
-  // async getWeekCalendar(date?: string): Promise<DaySchedule[]> {
-  //   const url = `/schedules?date=${date}`;
-  //   const response: AxiosResponse<ApiResponse<DaySchedule[]>> =
-  //     await this.client.get(url);
-  //   return response.data.result;
-  // }
-
   // 개인 일정 추가
   async addSchedule(data: Partial<Schedule>): Promise<ApiResponseMsg> {
     const response: AxiosResponse<ApiResponseMsg> = await this.client.post(
@@ -151,7 +143,12 @@ class ApiClient {
 
   // 개인 일정 삭제
   async deleteSchedule(scheduleId: number): Promise<void> {
-    await this.client.delete(`/schedules/${scheduleId}`);
+    const response: AxiosResponse<ApiResponseMsg> = await this.client.delete(
+      `/schedules/${scheduleId}`
+    );
+    if (response.data.code !== 1000) {
+      throw new Error("일정 삭제 중 오류가 발생했습니다.");
+    }
   }
 
   // 개인 일정 조회
