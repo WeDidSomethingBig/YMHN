@@ -2,7 +2,7 @@ import styled, { css } from 'styled-components';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getTicketDetail, updateTicket } from '../services/ticketApi';
+import { getTicketDetail, updateTicket, deleteTicket } from '../services/ticketApi';
 import detailTicketGray from '/detail_ticket_gray.svg';
 import detailTicketYellow from '/detail_ticket_yellow.svg';
 import detailTicketPink from '/detail_ticket_pink.svg';
@@ -122,6 +122,10 @@ const EventCast = styled.div`
   font-weight: 400;
   font-size: 14px;
   color: #8B6852;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 `;
 
 const TicketContent = styled.div`
@@ -284,6 +288,25 @@ interface TicketDetailData {
   };
 }
 
+// 티켓 타입 변환 유틸리티 함수
+const convertTicketTypeToString = (type: number): string => {
+  switch (type) {
+    case 0: return '직접 예매';
+    case 1: return '양도';
+    case 2: return '양수';
+    default: return '직접 예매';
+  }
+};
+
+const convertTicketTypeToNumber = (type: string): number => {
+  switch (type) {
+    case '직접 예매': return 0;
+    case '양도': return 1;
+    case '양수': return 2;
+    default: return 0;
+  }
+};
+
 const TicketDetailPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -303,16 +326,21 @@ const TicketDetailPage = () => {
       setLoading(true);
       setError(null);
       
-             try {
-         const response = await getTicketDetail(parseInt(id));
-         setTicketData(response.result);
-         setOriginalTicketData(response.result); // 원본 데이터 저장
-       } catch (error: any) {
-        console.error('티켓 상세 조회 실패:', error);
+      try {
+        const response = await getTicketDetail(parseInt(id));
+        // API에서 받아온 데이터에서 티켓 타입이 숫자인 경우 문자열로 변환
+        const processedData = {
+          ...response.result,
+          ticketType: typeof response.result.ticketType === 'number' 
+            ? convertTicketTypeToString(response.result.ticketType)
+            : response.result.ticketType
+        };
+        setTicketData(processedData);
+        setOriginalTicketData(processedData); // 원본 데이터 저장
+      } catch (error: any) {
         
-        // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-        if (error.status === 401) {
-          console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+        // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+        if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
           window.location.href = 'http://localhost:5173/login';
           return;
         }
@@ -326,9 +354,24 @@ const TicketDetailPage = () => {
     fetchTicketDetail();
   }, [id]);
 
-  const handleDelete = () => {
-    console.log('티켓 삭제');
-    navigate('/ticket');
+  const handleDelete = async () => {
+    if (!ticketData) return;
+    
+    // 삭제 확인 경고문
+    const isConfirmed = window.confirm('정말로 이 티켓을 삭제하시겠습니까?');
+    if (!isConfirmed) return;
+    
+    try {
+      await deleteTicket(ticketData.ticketId);
+      navigate('/tickets');
+    } catch (error: any) {
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        window.location.href = 'http://localhost:5173/login';
+        return;
+      }
+      setError('티켓 삭제에 실패했습니다.');
+    }
   };
 
   const handleModify = () => {
@@ -349,7 +392,9 @@ const TicketDetailPage = () => {
       if (ticketData.name !== originalTicketData.name) updateData.name = ticketData.name;
       if (ticketData.phoneTail !== originalTicketData.phoneTail) updateData.phoneTail = ticketData.phoneTail;
       if (ticketData.discountType !== originalTicketData.discountType) updateData.discountType = ticketData.discountType;
-      if (ticketData.ticketType !== originalTicketData.ticketType) updateData.ticketType = ticketData.ticketType;
+      if (ticketData.ticketType !== originalTicketData.ticketType) {
+        updateData.ticketType = ticketData.ticketType;
+      }
       if (ticketData.note !== originalTicketData.note) updateData.note = ticketData.note;
       
       // 변경된 데이터가 있는 경우에만 API 호출
@@ -358,24 +403,28 @@ const TicketDetailPage = () => {
         
         // 수정 성공 후 최신 데이터 다시 조회
         const response = await getTicketDetail(ticketData.ticketId);
-        setTicketData(response.result);
-        setOriginalTicketData(response.result);
+        // API에서 받아온 데이터에서 티켓 타입이 숫자인 경우 문자열로 변환
+        const processedData = {
+          ...response.result,
+          ticketType: typeof response.result.ticketType === 'number' 
+            ? convertTicketTypeToString(response.result.ticketType)
+            : response.result.ticketType
+        };
+        setTicketData(processedData);
+        setOriginalTicketData(processedData);
         
-        alert('티켓이 성공적으로 수정되었습니다.');
+      } else {
       }
       
       setIsEditing(false);
     } catch (error: any) {
-      console.error('티켓 수정 실패:', error);
       
-      // 401 에러(인증 필요)인 경우 로그인 페이지로 리다이렉트
-      if (error.status === 401) {
-        console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
         window.location.href = 'http://localhost:5173/login';
         return;
       }
       
-      alert('티켓 수정에 실패했습니다.');
     } finally {
       setIsSaving(false);
     }
@@ -398,7 +447,6 @@ const TicketDetailPage = () => {
     if (ticketData?.receiptImg) {
       setIsImageModalOpen(true);
     } else {
-      alert('이미지가 없습니다.');
     }
   };
   const handleCloseModal = () => setIsImageModalOpen(false);
@@ -528,7 +576,7 @@ const TicketDetailPage = () => {
          {isEditing ? (
            <>
              <ActionButton variant="save" onClick={handleSave} disabled={isSaving}>
-               {isSaving ? '저장 중...' : '저장'}
+               {isSaving ? '저장' : '저장'}
              </ActionButton>
              <ActionButton variant="delete" onClick={handleCancel} disabled={isSaving}>
                취소

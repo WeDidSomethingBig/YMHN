@@ -1,5 +1,7 @@
 import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import UserMenuTab from './UserMenuTab';
 
 interface HeaderNavigationProps {
   onBack?: () => void;
@@ -79,26 +81,43 @@ const HeaderNavigation = ({
   showUserButton = true 
 }: HeaderNavigationProps) => {
   const navigate = useNavigate();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  const handleUserClick = () => {
+    setIsUserMenuOpen(true);
+  };
+
+  const handleUserMenuClose = () => {
+    setIsUserMenuOpen(false);
+  };
+
   return (
-    <HeaderContainer>
-      <Side>
-        {showBackButton && (
-          <BackButton onClick={onBack ? onBack : () => navigate(-1)} aria-label="뒤로가기">
-            &#8592;
-          </BackButton>
-        )}
-      </Side>
-      <Logo onClick={() => navigate('/')}>
-        <img src="/Logo.svg" alt="로고" style={{ height: '56px', objectFit: 'contain' }} />
-      </Logo>
-      <Side>
-        {showUserButton && (
-          <UserIcon onClick={onUserClick} aria-label="유저">
-            <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
-          </UserIcon>
-        )}
-      </Side>
-    </HeaderContainer>
+    <>
+      <HeaderContainer>
+        <Side>
+          {showBackButton && (
+            <BackButton onClick={onBack ? onBack : () => navigate(-1)} aria-label="뒤로가기">
+              &#8592;
+            </BackButton>
+          )}
+        </Side>
+        <Logo onClick={() => navigate('/')}>
+          <img src="/Logo.svg" alt="로고" style={{ height: '56px', objectFit: 'contain' }} />
+        </Logo>
+        <Side>
+          {showUserButton && (
+            <UserIcon onClick={handleUserClick} aria-label="유저">
+              <img src="/User.svg" alt="유저" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+            </UserIcon>
+          )}
+        </Side>
+      </HeaderContainer>
+
+      <UserMenuTab
+        isOpen={isUserMenuOpen}
+        onClose={handleUserMenuClose}
+      />
+    </>
   );
 };
 

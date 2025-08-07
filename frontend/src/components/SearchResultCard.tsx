@@ -9,6 +9,7 @@ const CardList = styled.div`
   gap: 22px;
   width: 92%;
   margin: 0 auto;
+  margin-bottom: 50px;
 `;
 
 const Card = styled.div`
