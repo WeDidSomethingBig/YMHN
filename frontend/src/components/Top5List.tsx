@@ -1,4 +1,8 @@
 import styled from 'styled-components';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { performanceService } from '../services/PerformanceService';
+import type { PerformanceSearchResponse } from '../services/PerformanceService';
 
 const Container = styled.div`
   width: 100%;
@@ -39,6 +43,7 @@ const Card = styled.div`
   flex-shrink: 0;
   scroll-snap-align: start;
   background: transparent;
+  cursor: pointer;
 `;
 
 const Poster = styled.img`
@@ -70,7 +75,7 @@ const InfoSection = styled.div`
 `;
 
 const ShowTitle = styled.div`
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   color: #000;
   margin-bottom: 6px;
@@ -79,57 +84,96 @@ const ShowTitle = styled.div`
 `;
 
 const DateRange = styled.div`
-  font-size: 8px;
+  font-size: 6px;
   color: rgba(0,0,0,0.6);
   text-align: left;
   line-height: 1.3;
 `;
 
-// 샘플 데이터 - 실제 포스터 이미지로 업데이트
-const top5 = [
-  {
-    id: 1,
-    title: '위키드',
-    poster: '/wicked-poster.jpg',
-    dateRange: '2025.7.11(월) - 2025.10.7(수)',
-  },
-  {
-    id: 2,
-    title: '갓츠비',
-    poster: '/gatsby-poster.jpg',
-    dateRange: '2025.8.15(금) - 2025.11.20(목)',
-  },
-  {
-    id: 3,
-    title: '오페라의 유령',
-    poster: '/wicked-poster.jpg', // 임시로 위키드 포스터 사용
-    dateRange: '2025.9.1(월) - 2025.12.15(월)',
-  },
-  {
-    id: 4,
-    title: '라이온킹',
-    poster: '/gatsby-poster.jpg', // 임시로 갓츠비 포스터 사용
-    dateRange: '2025.7.20(일) - 2025.10.30(목)',
-  },
-  {
-    id: 5,
-    title: '노트르담 드 파리',
-    poster: '/wicked-poster.jpg', // 임시로 위키드 포스터 사용
-    dateRange: '2025.8.5(화) - 2025.11.25(화)',
-  },
-];
+const LoadingText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 14px;
+  padding: 2rem;
+`;
+
+const ErrorText = styled.div`
+  text-align: center;
+  color: #8B6852;
+  font-size: 14px;
+  padding: 2rem;
+`;
 
 const Top5List = () => {
+  const navigate = useNavigate();
+  const [top5Performances, setTop5Performances] = useState<Array<{
+    id: number;
+    name: string;
+    poster: string;
+    place: string;
+    startDateTime: string;
+    endDateTime: string;
+    genre: string;
+  }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const fetchTop5Performances = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+        const response: PerformanceSearchResponse = await performanceService.getTop5Performances();
+        
+        if (response.result && response.result.performanceList) {
+          setTop5Performances(response.result.performanceList);
+        }
+      } catch (error) {
+        console.error('상위 5개 공연 데이터를 가져오는데 실패했습니다:', error);
+        setError(true);
+        setTop5Performances([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTop5Performances();
+  }, []);
+
+  if (loading) {
+    return (
+      <Container>
+        <Title>인기 TOP 5</Title>
+        <LoadingText>인기 공연을 불러오는 중...</LoadingText>
+      </Container>
+    );
+  }
+
+  if (error || top5Performances.length === 0) {
+    return (
+      <Container>
+        <Title>인기 TOP 5</Title>
+        <ErrorText>인기 공연을 불러올 수 없습니다.</ErrorText>
+      </Container>
+    );
+  }
+
   return (
     <Container>
       <Title>인기 TOP 5</Title>
       <ScrollArea>
-        {top5.map(show => (
-          <Card key={show.id}>
-            <Poster src={show.poster} alt={show.title} />
+        {top5Performances.map(performance => (
+          <Card 
+            key={performance.id}
+            onClick={() => navigate(`/performances/${performance.id}`)}
+          >
+            <Poster 
+              src={performance.poster || `https://via.placeholder.com/140x150?text=${encodeURIComponent(performance.name)}`} 
+              alt={performance.name} 
+            />
             <InfoSection>
-              <ShowTitle>{show.title}</ShowTitle>
-              <DateRange>{show.dateRange}</DateRange>
+              <ShowTitle>{performance.name}</ShowTitle>
+              <DateRange>{performance.startDateTime} - {performance.endDateTime}</DateRange>
             </InfoSection>
           </Card>
         ))}

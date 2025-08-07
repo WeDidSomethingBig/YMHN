@@ -1,9 +1,11 @@
 package com.ssafy.YMHN.domain.schedule.entity;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
+import com.ssafy.YMHN.domain.ticket.entity.TicketType;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -46,14 +48,37 @@ public class Schedule extends BaseEntity {
 
     @OneToMany(mappedBy = "schedule", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Ticket> tickets;
-    
+
     public void updateTickets(List<Ticket> tickets) {
         this.tickets = tickets;
     }
-    
+
     public void updatePersonalSchedule(LocalDateTime datetime, String content, String note) {
         this.datetime = datetime;
         this.content = content;
         this.note = note;
+    }
+
+    public void updateScheduleType(ScheduleType scheduleType) {
+        this.type = scheduleType;
+    }
+
+    public static Schedule of(Member member, Ticket ticket) {
+        Session session = ticket.getSession();
+        Round round = session.getRound();
+        Performance performance = round.getPerformance();
+
+        ScheduleType scheduleType = ScheduleType.PERFORMANCE;
+        if (ticket.getTicketType().equals(TicketType.SEND)) {
+            scheduleType = ScheduleType.SEND;
+        }
+
+        return Schedule.builder()
+                .datetime(session.getDatetime())
+                .content(performance.getName())
+                .type(scheduleType)
+                .session(session)
+                .member(member)
+                .build();
     }
 }

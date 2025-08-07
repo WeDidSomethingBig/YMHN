@@ -7,7 +7,7 @@ import com.ssafy.YMHN.domain.performance.repository.PerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
 import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
 import com.ssafy.YMHN.domain.performance.repository.CastRepository;
-import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
@@ -27,7 +27,7 @@ public class PerformanceService {
     private final RoundRepository roundRepository;
     private final CastRepository castRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
-    private final SessionRepository sessionRepository;
+    private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredSessionRepository preferredSessionRepository;
     
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
@@ -268,7 +268,7 @@ public class PerformanceService {
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
         // 해당 공연의 모든 세션 조회
-        List<Session> sessions = sessionRepository.findByPerformanceId(performanceId);
+        List<Session> sessions = performanceSessionRepository.findByPerformanceId(performanceId);
 
         // 해당 공연의 모든 배우 정보 조회
         List<Cast> casts = castRepository.findByPerformanceId(performanceId);

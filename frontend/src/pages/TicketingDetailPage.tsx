@@ -476,18 +476,36 @@ const TicketingDetailPage = () => {
                     }}>
                       {platform.name}
                     </span>
-                    <span style={{ 
-                       color: '#8B6852', 
-                       textDecoration: 'underline',
-                       whiteSpace: 'nowrap',
-                       overflow: 'hidden',
-                       textOverflow: 'ellipsis',
-                       flex: 1,
-                       minWidth: 0,
-                       maxWidth: '200px'
-                     }}>
-                       {platform.link}
-                     </span>
+                    <a 
+                      href={platform.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ 
+                        color: '#8B6852', 
+                        textDecoration: 'underline',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        flex: 1,
+                        minWidth: 0,
+                        maxWidth: '200px',
+                        cursor: 'pointer'
+                      }}
+                      onClick={(e) => {
+                        // 링크가 유효한지 확인
+                        if (!platform.link || platform.link.trim() === '') {
+                          e.preventDefault();
+                          setModalConfig({
+                            isOpen: true,
+                            title: '링크 오류',
+                            message: '유효하지 않은 링크입니다.',
+                            type: 'error'
+                          });
+                        }
+                      }}
+                    >
+                      {platform.link}
+                    </a>
                   </div>
                 ))}
               </div>

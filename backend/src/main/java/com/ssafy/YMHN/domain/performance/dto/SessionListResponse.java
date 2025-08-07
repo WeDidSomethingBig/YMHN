@@ -10,9 +10,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Getter
@@ -129,7 +127,7 @@ public class SessionListResponse {
         List<RoleInfo> roleInfos = roleActorMap.entrySet().stream()
                 .map(entry -> RoleInfo.builder()
                         .roleName(entry.getKey())
-                        .actorList(entry.getValue())
+                        .actorList(new ArrayList<>(new HashSet<>(entry.getValue())))
                         .build())
                 .collect(Collectors.toList());
 

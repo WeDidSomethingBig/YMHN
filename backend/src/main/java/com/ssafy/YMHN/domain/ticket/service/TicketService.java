@@ -2,9 +2,12 @@ package com.ssafy.YMHN.domain.ticket.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
-import com.ssafy.YMHN.domain.performance.repository.SessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
+import com.ssafy.YMHN.domain.schedule.entity.Schedule;
+import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
+import com.ssafy.YMHN.domain.ticket.entity.TicketType;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
 import com.ssafy.YMHN.domain.ticket.util.S3Util;
@@ -14,12 +17,10 @@ import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,12 +30,12 @@ public class TicketService {
     private final S3Service s3Service;
     private final OcrComponent ocrComponent;
     private final TicketRepository ticketRepository;
-    private final SessionRepository sessionRepository;
+    private final PerformanceSessionRepository sessionRepository;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
+    public TicketRegisterResultResponseDto ocrTickets(List<MultipartFile> receipts, Member member) {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -66,7 +67,6 @@ public class TicketService {
 
                 // 티켓 저장
                 Ticket ticket = Ticket.of(ocrResponseDto, s3Service.generatePresignedUrl(s3key), member, session);
-                ticketRepository.save(ticket);
 
                 // 성공 리스트에 추가
                 responseDto.addSuccessTicket(ticket);
@@ -76,6 +76,28 @@ public class TicketService {
             }
         }
 
+        return responseDto;
+    }
+
+    @Transactional
+    public TicketRegisterResultResponseDto registerTickets(List<TicketRequestDto> requestDtos, Member member) {
+        TicketRegisterResultResponseDto responseDto = new TicketRegisterResultResponseDto();
+
+        for (TicketRequestDto requestDto : requestDtos) {
+            try {
+                Session session = sessionRepository.findById(requestDto.getSessionId()).orElseThrow(
+                        () -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND)
+                );
+
+                Ticket ticket = Ticket.of(member, session, requestDto);
+
+                ticketRepository.save(ticket);
+
+                responseDto.addSuccessTicket(ticket);
+            } catch (RuntimeException e) {
+                responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
+            }
+        }
         return responseDto;
     }
 
@@ -104,21 +126,45 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
+        }
+
+        ScheduleType newScheduleType = getScheduleTypeFromTicketType(requestDto.getTicketType());
+        System.out.println("newScheduleType: " + newScheduleType);
+        Schedule schedule = ticket.getSchedule();
+
+        if(schedule != null) {
+            schedule.updateScheduleType(newScheduleType);
         }
 
         // 테이블 즉시 수정, repository 호출해서 save 할 필요 없음
         ticket.update(requestDto);
     }
 
+    // TicketType을 ScheduleType으로 변환
+    private ScheduleType getScheduleTypeFromTicketType(TicketType ticketType) {
+        if (ticketType == null) {
+            return null; // 티켓 타입이 null이면 스케줄 타입도 변경하지 않음
+        }
+        switch (ticketType) {
+            case ACCEPT:
+            case PURCHASE: // '양수'와 '직접 예매'는 '관람' 스케줄로 유지
+                return ScheduleType.PERFORMANCE;
+            case SEND: // '양도'는 '양도' 스케줄로 변경
+                return ScheduleType.SEND;
+            default:
+                return null; // 다른 타입은 변경하지 않음
+        }
+    }
+
     // 티켓 삭제
     @Transactional
     public void removeTicket(Long memberId, Long ticketId) {
-        Ticket ticket =  ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
