@@ -2,7 +2,6 @@ package com.ssafy.YMHN.domain.ticket.dto;
 
 import com.ssafy.YMHN.domain.performance.dto.SessionResponseDto;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
-import com.ssafy.YMHN.domain.ticket.entity.TicketType;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -14,7 +13,7 @@ public class TicketRegisterSuccessResponseDto {
     private String name;
     private String phoneTail;
     private String discountType;
-    private TicketType ticketType;
+    private String ticketType;
     private String receiptImg;
     private String note;
     private SessionResponseDto session;
@@ -27,7 +26,7 @@ public class TicketRegisterSuccessResponseDto {
                 .name(ticket.getName())
                 .phoneTail(ticket.getPhoneTail())
                 .discountType(ticket.getDiscountType())
-                .ticketType(ticket.getTicketType())
+                .ticketType(ticket.getTicketType().getLabel())
                 .receiptImg(ticket.getImg())
                 .note(ticket.getNote())
                 .session(SessionResponseDto.of(ticket.getSession()))
