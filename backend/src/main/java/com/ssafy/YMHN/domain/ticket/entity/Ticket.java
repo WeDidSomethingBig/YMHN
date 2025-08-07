@@ -4,6 +4,7 @@ import com.ssafy.YMHN.domain.member.entity.Member;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.ticket.dto.TicketOCRResponseDto;
+import com.ssafy.YMHN.domain.ticket.dto.TicketRequestDto;
 import com.ssafy.YMHN.domain.ticket.dto.UpdateTicketRequestDto;
 import com.ssafy.YMHN.global.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -102,5 +103,29 @@ public class Ticket extends BaseEntity {
 
     public void updateSchedule(Schedule schedule) {
         this.schedule = schedule;
+    }
+
+    public static Ticket of(Member member, Session session, TicketRequestDto requestDto) {
+        String ticketLabel = requestDto.getTicketType();
+
+        TicketType ticketType = TicketType.PURCHASE;
+        if (ticketLabel.equals("양도")) {
+            ticketType = TicketType.SEND;
+        } else if (ticketLabel.equals("양수")) {
+            ticketType = TicketType.ACCEPT;
+        }
+
+        return Ticket.builder()
+                .seat(requestDto.getSeat())
+                .code(requestDto.getCode())
+                .name(requestDto.getName())
+                .phoneTail(requestDto.getPhoneTail())
+                .ticketType(ticketType)
+                .discountType(requestDto.getDiscountType())
+                .note(requestDto.getNote())
+                .img(requestDto.getReceiptImg())
+                .member(member)
+                .session(session)
+                .build();
     }
 }

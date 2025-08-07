@@ -14,12 +14,10 @@ import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketException;
 import com.ssafy.YMHN.global.service.S3Service;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +32,7 @@ public class TicketService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     @Transactional
-    public TicketRegisterResultResponseDto registerTickets(List<MultipartFile> receipts, Member member)  {
+    public TicketRegisterResultResponseDto ocrTickets(List<MultipartFile> receipts, Member member) {
         if (receipts == null || receipts.isEmpty()) {
             throw new TicketException(ErrorCode.TICKET_IMAGE_NOT_FOUND);
         }
@@ -66,7 +64,6 @@ public class TicketService {
 
                 // 티켓 저장
                 Ticket ticket = Ticket.of(ocrResponseDto, s3Service.generatePresignedUrl(s3key), member, session);
-                ticketRepository.save(ticket);
 
                 // 성공 리스트에 추가
                 responseDto.addSuccessTicket(ticket);
@@ -76,6 +73,28 @@ public class TicketService {
             }
         }
 
+        return responseDto;
+    }
+
+    @Transactional
+    public TicketRegisterResultResponseDto registerTickets(List<TicketRequestDto> requestDtos, Member member) {
+        TicketRegisterResultResponseDto responseDto = new TicketRegisterResultResponseDto();
+
+        for (TicketRequestDto requestDto : requestDtos) {
+            try {
+                Session session = sessionRepository.findById(requestDto.getSessionId()).orElseThrow(
+                        () -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND)
+                );
+
+                Ticket ticket = Ticket.of(member, session, requestDto);
+
+                ticketRepository.save(ticket);
+
+                responseDto.addSuccessTicket(ticket);
+            } catch (RuntimeException e) {
+                responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
+            }
+        }
         return responseDto;
     }
 
@@ -104,7 +123,7 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         // 티켓은 존재하지만, 소유자가 다를 때(접근권한)
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
@@ -115,10 +134,10 @@ public class TicketService {
     // 티켓 삭제
     @Transactional
     public void removeTicket(Long memberId, Long ticketId) {
-        Ticket ticket =  ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
-        if(!ticket.getMember().getId().equals(memberId)) {
+        if (!ticket.getMember().getId().equals(memberId)) {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
