@@ -455,12 +455,42 @@ const TicketingDetailPage = () => {
             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
             {show.ticketLinks && show.ticketLinks.length > 0 && (
-              <TicketLink>
-                <LabelText>티켓링크 :</LabelText>
-                <LinkText>
-                  {show.ticketLinks.map(platform => platform.name).join(', ')}
-                </LinkText>
-              </TicketLink>
+              <div style={{ marginTop: '8px' }}>
+                <LabelText style={{ display: 'block', marginBottom: '4px', fontSize: '10px', color: '#000', fontWeight: '500' }}>
+                  티켓링크 :
+                </LabelText>
+                {show.ticketLinks.map((platform, index) => (
+                  <div key={platform.platformId} style={{ 
+                    display: 'flex', 
+                    alignItems: 'flex-start', 
+                    gap: '8px', 
+                    marginBottom: index < show.ticketLinks.length - 1 ? '4px' : '0',
+                    fontSize: '10px',
+                    lineHeight: '14px'
+                  }}>
+                    <span style={{ 
+                      color: '#000', 
+                      fontWeight: '500',
+                      minWidth: '40px',
+                      flexShrink: 0
+                    }}>
+                      {platform.name}
+                    </span>
+                    <span style={{ 
+                       color: '#8B6852', 
+                       textDecoration: 'underline',
+                       whiteSpace: 'nowrap',
+                       overflow: 'hidden',
+                       textOverflow: 'ellipsis',
+                       flex: 1,
+                       minWidth: 0,
+                       maxWidth: '200px'
+                     }}>
+                       {platform.link}
+                     </span>
+                  </div>
+                ))}
+              </div>
             )}
             <HeartIcon 
               src={isLiked ? heartIcon : emptyHeartIcon} 
