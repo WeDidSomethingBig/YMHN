@@ -93,9 +93,9 @@ interface NavItemData {
 }
 
 const navItems: NavItemData[] = [
-  { path: '/ticketing', label: '티켓팅', icon: '/ticketingTapButton.svg' },
+  { path: '/ticketing', label: '티켓팅', icon: '/Group.svg' },
   { path: '/performances', label: '공연', icon: '/performTapButton.svg' },
-  { path: '/tickets', label: '티켓', icon: '/ticketTapButton.svg' },
+  { path: '/tickets', label: '티켓', icon: '/TicketingPage.svg' },
   { path: '/schedules', label: '마이캘린더', icon: '/myTapButton.svg' },
 ];
 
