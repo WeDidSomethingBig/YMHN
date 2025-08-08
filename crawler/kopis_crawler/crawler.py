@@ -69,6 +69,17 @@ class KopisCrawler:
             original_data = BytesIO(response.content)
             with Image.open(original_data) as img:
                 img = img.convert("RGB")
+
+                target_size = (480, 720)
+                img.thumbnail(target_size, Image.Resampling.LANCZOS)
+
+                background = Image.new("RGB", target_size, (255, 255, 255))
+                offset = (
+                    (target_size[0] - img.width) // 2,
+                    (target_size[1] - img.height) // 2
+                )
+                background.paste(img, offset)
+
                 webp_buffer = BytesIO()
                 img.save(webp_buffer, format="WEBP", quality=70)
                 webp_buffer.seek(0)
