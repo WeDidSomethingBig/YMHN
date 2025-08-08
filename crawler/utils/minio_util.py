@@ -1,15 +1,17 @@
 from minio import Minio
 from minio.error import S3Error
+from config import MINIO_ENDPOINT, MINIO_ACCESS_KEY, MINIO_SECRET_KEY, \
+    MINIO_SECURE
 
 
 class MinioClient:
-    def __init__(self, endpoint, access_key, secret_key, secure=False):
+    def __init__(self):
         try:
             self.client = Minio(
-                endpoint=endpoint,
-                access_key=access_key,
-                secret_key=secret_key,
-                secure=secure
+                endpoint=MINIO_ENDPOINT,
+                access_key=MINIO_ACCESS_KEY,
+                secret_key=MINIO_SECRET_KEY,
+                secure=MINIO_SECURE.lower() == 'true'
             )
             self.client.list_buckets()
         except S3Error as err:
