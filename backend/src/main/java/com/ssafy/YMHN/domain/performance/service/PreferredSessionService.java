@@ -58,7 +58,8 @@ public class PreferredSessionService {
 
         List<TicketWishlistItemDto> ticketWishlist = preferredSessionsPage.getContent().stream()
                 .map(preferredSession -> {
-                    // Session 엔티티에서 공연명과 날짜 가져오기
+                    // Session 엔티티에서 공연ID, 공연명과 날짜 가져오기
+                    Long performanceId = preferredSession.getSession().getPerformance().getId();
                     String performanceName = preferredSession.getSession().getPerformance().getName(); // Session 엔티티의 getPerformanceName() 사용
                     LocalDateTime sessionDatetime = preferredSession.getSession().getDatetime();
 
@@ -73,6 +74,7 @@ public class PreferredSessionService {
 
                     return TicketWishlistItemDto.builder()
                             .id(preferredSession.getSession().getId())
+                            .performanceId(performanceId)
                             .name(performanceName)
                             .actorList(actorList)
                             .date(formattedDate)
