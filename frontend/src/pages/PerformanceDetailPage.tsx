@@ -441,18 +441,7 @@ const PerformanceDetailPage = () => {
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
     title: performanceData.result.performance.name,
-    status: (() => {
-      switch (performanceData.result.performance.state) {
-        case 'ONGOING':
-          return '공연중';
-        case 'UPCOMING':
-          return '공연예정';
-        case 'ENDED':
-          return '공연종료';
-        default:
-          return '공연종료';
-      }
-    })(),
+    status: performanceData.result.performance.state,
     poster: performanceData.result.performance.poster,
     startDate: performanceData.result.performance.startDateTime,
     endDate: performanceData.result.performance.endDateTime,
