@@ -626,7 +626,8 @@ const RegisterTicketPage = () => {
       const response = await registerTickets(ticketDataList);
       console.log('✅ 티켓 저장 성공:', response);
       
-      // 저장 후 티켓 페이지로 이동
+      // 저장 후 티켓 페이지로 이동 (보유 티켓 탭으로 이동)
+      sessionStorage.setItem('ticketPageTab', '보유 티켓');
       navigate('/tickets');
     } catch (error: any) {
       console.error('💥 티켓 저장 중 오류 발생:', error);

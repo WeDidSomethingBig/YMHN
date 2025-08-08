@@ -89,12 +89,6 @@ const TicketContainer = styled.div<{ type: '양도' | '양수' | '직접 예매'
   display: flex;
   flex-direction: column;
   padding: 2rem;
-
-  @media (max-width: 360px) {
-    width: 90%;
-    height: 500px;
-    padding: 1.5rem;
-  }
 `;
 
 const TicketHeader = styled.div`
