@@ -1,8 +1,11 @@
 package com.ssafy.YMHN.domain.ticket.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.performance.entity.PreferredSession;
 import com.ssafy.YMHN.domain.performance.entity.Session;
+import com.ssafy.YMHN.domain.performance.entity.TicketingState;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
 import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
@@ -33,6 +36,7 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final PerformanceSessionRepository sessionRepository;
     private final ScheduleService scheduleService;
+    private final PreferredSessionRepository preferredSessionRepository;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -93,11 +97,21 @@ public class TicketService {
 
                 Ticket ticket = Ticket.of(member, session, requestDto);
 
-                ticketRepository.save(ticket);
-
                 // 일정에 등록
                 scheduleService.createPerformanceSchedule(member, ticket);
+                ticketRepository.save(ticket);
 
+                // PreferredSession Upsert
+                PreferredSession preferredSession = preferredSessionRepository
+                        .findByMemberIdAndSessionId(member.getId(), session.getId())
+                        .orElseGet(() -> PreferredSession.builder()
+                                .member(member)
+                                .session(session)
+                                .ticketingState(TicketingState.OWNED)
+                                .build());
+
+                preferredSession.updateStateToOwned();
+                preferredSessionRepository.save(preferredSession);
                 responseDto.addSuccessTicket(ticket);
             } catch (RuntimeException e) {
                 responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
@@ -136,10 +150,9 @@ public class TicketService {
         }
 
         ScheduleType newScheduleType = getScheduleTypeFromTicketType(requestDto.getTicketType());
-        System.out.println("newScheduleType: " + newScheduleType);
         Schedule schedule = ticket.getSchedule();
 
-        if(schedule != null) {
+        if (schedule != null) {
             schedule.updateScheduleType(newScheduleType);
         }
 
