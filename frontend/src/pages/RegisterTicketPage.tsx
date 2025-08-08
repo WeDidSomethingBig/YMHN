@@ -539,7 +539,7 @@ const RegisterTicketPage = () => {
           // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
           if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
             console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
-            window.location.href = 'http://localhost:5173/login';
+            window.location.href = 'https://ymhn.site/login';
             return;
           }
           alert('티켓 등록 중 오류가 발생했습니다.');
@@ -626,10 +626,8 @@ const RegisterTicketPage = () => {
       const response = await registerTickets(ticketDataList);
       console.log('✅ 티켓 저장 성공:', response);
       
-      alert('티켓 정보가 성공적으로 저장되었습니다!');
-      
       // 저장 후 티켓 페이지로 이동
-      navigate('/ticket');
+      navigate('/tickets');
     } catch (error: any) {
       console.error('💥 티켓 저장 중 오류 발생:', error);
       console.error('💥 에러 상세 정보:', {
@@ -641,7 +639,7 @@ const RegisterTicketPage = () => {
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
       if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
         console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
-        window.location.href = 'http://localhost:5173/login';
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
       

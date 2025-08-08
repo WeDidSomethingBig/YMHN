@@ -341,7 +341,7 @@ const TicketDetailPage = () => {
         
         // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
         if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
-          window.location.href = 'http://localhost:5173/login';
+          window.location.href = 'https://ymhn.site/login';
           return;
         }
         
@@ -367,7 +367,7 @@ const TicketDetailPage = () => {
     } catch (error: any) {
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
       if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
-        window.location.href = 'http://localhost:5173/login';
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
       setError('티켓 삭제에 실패했습니다.');
@@ -421,7 +421,7 @@ const TicketDetailPage = () => {
       
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
       if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
-        window.location.href = 'http://localhost:5173/login';
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
       
