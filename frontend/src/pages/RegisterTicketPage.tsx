@@ -107,7 +107,7 @@ const TicketInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  width: 200px;
+  width: 0px;
 `;
 
 const TicketTitle = styled.div`
@@ -123,7 +123,7 @@ const TicketDate = styled.div`
   font-family: 'Pretendard';
   font-style: normal;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 140%;
   color: #8B6852;
 `;
@@ -132,7 +132,7 @@ const TicketCast = styled.div`
   font-family: 'Pretendard';
   font-style: normal;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 140%;
   color: #8B6852;
   white-space: nowrap;
@@ -361,6 +361,82 @@ const LoadingSpinner = styled.div`
   }
 `;
 
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const ModalContent = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 55%;
+  max-height: 60%;
+  overflow: auto;
+  position: relative;
+  min-width: 300px;
+  min-height: 400px;
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  color: #8B6852;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+`;
+
+const ModalTitle = styled.h3`
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-size: 18px;
+  color: #8B6852;
+  text-align: center;
+  margin-bottom: 1rem;
+`;
+
+const ModalImage = styled.img`
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+`;
+
+const ImageButton = styled.button`
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-size: 14px;
+  color: #8B6852;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.32rem 0.15rem 0.15rem 0.50rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+
+  &:hover {
+    background: rgba(255, 255, 255, 1);
+    border-color: #8B6852;
+  }
+`;
+
 interface TicketFormData {
   id: string;
   image: File;
@@ -386,6 +462,8 @@ const RegisterTicketPage = () => {
   const navigate = useNavigate();
   const [ticketForms, setTicketForms] = useState<TicketFormData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string>('');
 
   console.log('🎯 RegisterTicketPage 컴포넌트 렌더링됨');
   console.log('🎯 현재 ticketForms 상태:', ticketForms);
@@ -584,6 +662,18 @@ const RegisterTicketPage = () => {
     navigate('/profile');
   };
 
+  const handleImageClick = (imageUrl: string) => {
+    if (imageUrl) {
+      setSelectedImage(imageUrl);
+      setIsImageModalOpen(true);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsImageModalOpen(false);
+    setSelectedImage('');
+  };
+
   return (
     <PageContainer>
       <HeaderNavigation onUserClick={handleUserClick} />
@@ -686,12 +776,12 @@ const RegisterTicketPage = () => {
                     </FieldSelect>
                   </FormField>
                   
-                  <FormField>
-                    <FieldLabel>예매 이미지</FieldLabel>
-                    <ImagePreview>
-                      <ImagePreviewText>{form.imageSaveLink || '이미지 업로드 중'}</ImagePreviewText>
-                    </ImagePreview>
-                  </FormField>
+                                     <FormField>
+                     <FieldLabel>예매 이미지</FieldLabel>
+                     <ImageButton onClick={() => handleImageClick(form.imageSaveLink)}>
+                       {form.imageSaveLink ? '이미지 보기' : '이미지 업로드 중'}
+                     </ImageButton>
+                   </FormField>
                   
                   <FormField>
                     <FieldLabel>비고</FieldLabel>
@@ -729,9 +819,29 @@ const RegisterTicketPage = () => {
             </div>
           </LoadingContent>
         </LoadingOverlay>
-      )}
-    </PageContainer>
-  );
-};
+             )}
 
-export default RegisterTicketPage; 
+       {isImageModalOpen && selectedImage && (
+         <ModalOverlay onClick={handleCloseModal}>
+           <ModalContent onClick={e => e.stopPropagation()}>
+             <CloseButton onClick={handleCloseModal}>×</CloseButton>
+             <ModalTitle>예매 이미지</ModalTitle>
+             <ModalImage 
+               src={selectedImage.startsWith('http') 
+                 ? selectedImage 
+                 : `http://i13a308.p.ssafy.io:8000/images/${selectedImage}`
+               } 
+               alt="예매 이미지" 
+               onError={(e) => {
+                 console.error('이미지 로드 실패:', selectedImage);
+                 e.currentTarget.src = '/Booking_statement.jpg'; // 기본 이미지로 대체
+               }}
+             />
+           </ModalContent>
+         </ModalOverlay>
+       )}
+     </PageContainer>
+   );
+ };
+
+ export default RegisterTicketPage; 
