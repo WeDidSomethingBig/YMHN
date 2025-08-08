@@ -1,5 +1,6 @@
 interface TicketWishlistItem {
   id: number;
+  performanceId: number;
   name: string;
   actorList: string;
   date: string;

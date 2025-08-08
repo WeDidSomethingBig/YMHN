@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 interface AuthContextType {
   isLoggedIn: boolean;
   userName: string;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
   setUserInfo: (name: string) => void;
 }
@@ -49,11 +49,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, []); // 의존성 배열을 빈 배열로 변경하여 마운트 시에만 실행
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, name?: string) => {
     // 로그인 로직은 LoginPage에서 처리하고, 여기서는 상태만 업데이트
     setIsLoggedIn(true);
-    // 실제로는 서버에서 받은 사용자 정보를 저장
-    const userDisplayName = email.split("@")[0] + "님";
+    
+    // 서버에서 받은 사용자 이름이 있으면 "{name}님" 형태로 저장, 없으면 이메일에서 추출
+    const userDisplayName = name ? `${name}님` : email.split("@")[0] + "님";
     setUserName(userDisplayName);
 
     // localStorage에 사용자 이름도 저장

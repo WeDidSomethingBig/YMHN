@@ -230,9 +230,9 @@ const LoginPage = () => {
 
       if (response.status === "201 CREATED") {
         console.log("🎉 로그인 성공! 홈페이지로 이동합니다.");
-        // AuthContext 업데이트
-        await login(email.trim(), password);
-        // localStorage에 사용자 이름 저장 (AuthContext에서 처리됨)
+        // AuthContext 업데이트 (API에서 받은 name 전달)
+        const userName = response.result?.name; // 안전한 접근
+        await login(email.trim(), password, userName);
         // 로그인 성공 시 홈페이지로 이동
         navigate("/");
       } else {
