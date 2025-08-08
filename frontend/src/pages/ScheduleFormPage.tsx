@@ -19,6 +19,16 @@ const FormContainer = styled.div`
   border-radius: 12px;
   padding: 24px;
   margin: 12px 20px 20px 20px;
+
+  @media (max-width: 768px) {
+    padding: 20px;
+    margin: 12px 16px 20px 16px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 16px;
+    margin: 12px 12px 20px 12px;
+  }
 `;
 
 const FormFieldRow = styled.div`
@@ -75,6 +85,17 @@ const DateInput = styled.input`
     cursor: pointer;
     filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
   }
+
+  @media (max-width: 768px) {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 13px;
+    padding: 8px 12px;
+    height: 35px;
+  }
 `;
 
 const TimeInput = styled.input`
@@ -95,6 +116,17 @@ const TimeInput = styled.input`
   &::-webkit-calendar-picker-indicator {
     cursor: pointer;
     filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
+  }
+
+  @media (max-width: 768px) {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 13px;
+    padding: 8px 12px;
+    height: 35px;
   }
 `;
 
