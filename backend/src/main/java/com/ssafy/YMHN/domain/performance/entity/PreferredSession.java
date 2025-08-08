@@ -26,4 +26,8 @@ public class PreferredSession extends BaseEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TicketingState ticketingState;
+
+    public void updateStateToOwned() {
+        this.ticketingState = TicketingState.OWNED;
+    }
 }

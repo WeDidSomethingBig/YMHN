@@ -192,9 +192,10 @@ public class ScheduleService {
 
     // 공연 일정 추가
     @Transactional
-    public void createPerformanceSchedule(Member member, Ticket ticket) {
+    public Schedule createPerformanceSchedule(Member member, Ticket ticket) {
         Schedule schedule = Schedule.of(member, ticket);
         scheduleRepository.save(schedule);
+        return schedule;
     }
 
     // 개인 일정 수정
