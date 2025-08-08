@@ -1,7 +1,7 @@
 import uuid
 
 import requests
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from config import KOPIS_API_KEY
 from bs4 import BeautifulSoup
@@ -63,8 +63,38 @@ class KopisCrawler:
 
     def upload_image_to_minio(self, prefix: str, src: str):
         object_name = f"{prefix}/{uuid.uuid4()}.webp"
-        response = requests.get(src, stream=True)
+        target_size = (480, 720)
 
+        if not src.strip():
+            img = Image.new("RGB", target_size, (240, 240, 240))  # 회색 배경
+
+            draw = ImageDraw.Draw(img)
+            text = "No Image"
+            font_size = 36
+
+            try:
+                font = ImageFont.truetype("arial.ttf", font_size)
+            except:
+                font = ImageFont.load_default()
+
+            bbox = draw.textbbox((0, 0), text, font=font)
+            text_width = bbox[2] - bbox[0]
+            text_height = bbox[3] - bbox[1]
+
+            text_position = (
+                (target_size[0] - text_width) // 2,
+                (target_size[1] - text_height) // 2,
+            )
+
+            draw.text(text_position, text, fill=(100, 100, 100), font=font)
+
+            webp_buffer = BytesIO()
+            img.save(webp_buffer, format="WEBP", quality=70)
+            webp_buffer.seek(0)
+            self.minio.upload_file("ymhn", object_name, webp_buffer)
+            return object_name
+
+        response = requests.get(src, stream=True)
         if response.status_code == 200:
             original_data = BytesIO(response.content)
             with Image.open(original_data) as img:
