@@ -5,6 +5,7 @@ import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
+import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
 import com.ssafy.YMHN.domain.ticket.dto.*;
 import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.entity.TicketType;
@@ -31,6 +32,7 @@ public class TicketService {
     private final OcrComponent ocrComponent;
     private final TicketRepository ticketRepository;
     private final PerformanceSessionRepository sessionRepository;
+    private final ScheduleService scheduleService;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -92,6 +94,9 @@ public class TicketService {
                 Ticket ticket = Ticket.of(member, session, requestDto);
 
                 ticketRepository.save(ticket);
+
+                // 일정에 등록
+                scheduleService.createPerformanceSchedule(member, ticket);
 
                 responseDto.addSuccessTicket(ticket);
             } catch (RuntimeException e) {
