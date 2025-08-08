@@ -98,7 +98,8 @@ public class TicketService {
                 Ticket ticket = Ticket.of(member, session, requestDto);
 
                 // 일정에 등록
-                scheduleService.createPerformanceSchedule(member, ticket);
+                Schedule schedule = scheduleService.createPerformanceSchedule(member, ticket);
+                ticket.updateSchedule(schedule);
                 ticketRepository.save(ticket);
 
                 // PreferredSession Upsert
