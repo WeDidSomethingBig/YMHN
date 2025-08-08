@@ -365,37 +365,7 @@ export const analyzeOCR = async (files: File[]): Promise<TicketRegisterResponse>
       body: formData,
     };
 
-    // 네트워크 연결 테스트
-    try {
-      const testResponse = await fetch(`${API_BASE_URL}/health`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-    } catch (testError) {
-      
-      // 다른 가능한 URL들 테스트
-      const testUrls = [
-        'http://i13a308.p.ssafy.io:8000',
-        'http://i13a308.p.ssafy.io:8080',
-        'http://localhost:8000',
-        'http://localhost:8080'
-      ];
-      
-      console.log('🔍 다른 URL들 테스트 중...');
-      for (const testUrl of testUrls) {
-        try {
-          const testRes = await fetch(`${testUrl}/health`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-          });
-          console.log(`✅ ${testUrl} 연결 성공:`, testRes.status);
-        } catch (err) {
-          console.log(`❌ ${testUrl} 연결 실패:`, err);
-        }
-      }
-    }
+
 
     const response = await fetch(`${API_BASE_URL}/tickets/ocr`, requestOptions);
 
