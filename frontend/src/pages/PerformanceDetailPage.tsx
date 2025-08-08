@@ -441,7 +441,7 @@ const PerformanceDetailPage = () => {
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
     title: performanceData.result.performance.name,
-    status: performanceData.result.performance.state === '공연중' ? '공연중' : '공연종료',
+    status: performanceData.result.performance.state,
     poster: performanceData.result.performance.poster,
     startDate: performanceData.result.performance.startDateTime,
     endDate: performanceData.result.performance.endDateTime,

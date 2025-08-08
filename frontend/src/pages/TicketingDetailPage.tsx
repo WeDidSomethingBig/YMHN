@@ -420,9 +420,20 @@ const TicketingDetailPage = () => {
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
     title: ticketingData.performanceInfo.name,
-    status: ticketingData.performanceInfo.state === 'ONGOING' ? '공연중' : '공연종료',
+    status: (() => {
+      switch (ticketingData.performanceInfo.state) {
+        case 'ONGOING':
+          return '공연중';
+        case 'UPCOMING':
+          return '공연예정';
+        case 'ENDED':
+          return '공연종료';
+        default:
+          return '공연종료';
+      }
+    })(),
     poster: ticketingData.performanceInfo.poster,
-    openDate: new Date(ticketingData.roundInfo.openStart).toLocaleString('ko-KR', {
+    openDate: new Date(ticketingData.roundInfo.ticketingDatetime).toLocaleString('ko-KR', {
       month: 'long',
       day: 'numeric',
       weekday: 'long',
@@ -451,7 +462,7 @@ const TicketingDetailPage = () => {
           <InfoCol>
             <Status>{show.status}</Status>
             <ShowTitle>{show.title}</ShowTitle>
-            <OpenInfo>오픈일 : {show.openDate}</OpenInfo>
+            <OpenInfo>티켓팅 일정 : {show.openDate}</OpenInfo>
             <OpenInfo>오픈 차수 : {show.openRound}</OpenInfo>
             <OpenInfo>오픈 기간 : {show.openPeriod}</OpenInfo>
             {show.ticketLinks && show.ticketLinks.length > 0 && (
