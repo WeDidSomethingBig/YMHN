@@ -1,16 +1,22 @@
+import uuid
+
 import requests
+from PIL import Image
 
 from config import KOPIS_API_KEY
 from bs4 import BeautifulSoup
 
 from utils.db import MySQLConnection
+from utils.minio_util import MinioClient
+from io import BytesIO
 
 
 class KopisCrawler:
-    def __init__(self, db_conn: MySQLConnection):
+    def __init__(self, db_conn: MySQLConnection, minio_client: MinioClient):
         self.base_url = "http://www.kopis.or.kr/openApi/restful"
         self.api_key = KOPIS_API_KEY
         self.db = db_conn
+        self.minio = minio_client
         self.headers = {
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
@@ -55,6 +61,21 @@ class KopisCrawler:
 
             cpage += 1
 
+    def upload_image_to_minio(self, prefix: str, src: str):
+        object_name = f"{prefix}/{uuid.uuid4()}.webp"
+        response = requests.get(src, stream=True)
+
+        if response.status_code == 200:
+            original_data = BytesIO(response.content)
+            with Image.open(original_data) as img:
+                img = img.convert("RGB")
+                webp_buffer = BytesIO()
+                img.save(webp_buffer, format="WEBP", quality=70)
+                webp_buffer.seek(0)
+                self.minio.upload_file("ymhn", object_name, webp_buffer)
+
+        return object_name
+
     def fetch_performance_detail(self, kopis_id):
         detail_url = f"{self.base_url}/pblprfr/{kopis_id}"
         params = {
@@ -77,6 +98,8 @@ class KopisCrawler:
         genre = soup.find('genrenm').text if soup.find('genrenm') else None
         state = PERFORMANCE_STATE_ENUM_MAP.get(soup.find('prfstate').text.strip() if soup.find('prfstate') else None,
                                                None)
+
+        poster = self.upload_image_to_minio("/poster", poster)
 
         relates = soup.find_all('relate')
         relates_data = []
