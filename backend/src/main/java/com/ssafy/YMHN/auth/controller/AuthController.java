@@ -1,6 +1,7 @@
 package com.ssafy.YMHN.auth.controller;
 
 import com.ssafy.YMHN.auth.dto.LoginRequestDto;
+import com.ssafy.YMHN.auth.dto.LoginResponseDto;
 import com.ssafy.YMHN.auth.service.AuthService;
 import com.ssafy.YMHN.auth.util.JwtUtil;
 import com.ssafy.YMHN.global.common.ApiResponse;
@@ -27,11 +28,11 @@ public class AuthController {
     private final JwtUtil jwtUtil; // Refresh Token 만료 시간 조회를 위해 JwtUtil 주입
 
     /**
-     * 사용자 로그인 요청을 처리하고, 인증 성공 시 JWT 토큰을 반환합니다.
+     * 사용자 로그인 요청을 처리하고, 인증 성공 시 JWT 토큰 반환
      * @return 로그인 성공/실패에 따른 ApiResponse 응답
      */
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<Void>> login(
+    public ResponseEntity<ApiResponse<LoginResponseDto>> login(
             @Valid @RequestBody LoginRequestDto loginRequestDto,
             HttpServletResponse response
     ) {
@@ -62,11 +63,14 @@ public class AuthController {
         // 응답 헤더에 Set-Cookie 헤더를 추가하여 클라이언트에 쿠키를 설정
         response.addHeader(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString());
 
+        // 사용자 이름 반환
+        LoginResponseDto responseDto = LoginResponseDto.builder()
+                .name(loginResult.name())
+                .build();
+
         // 4. 공통 응답 시스템(ApiResponse)을 사용하여 성공 응답을 반환 (HTTP 200 OK)
         return ResponseEntity
                 .status(ErrorCode.LOGIN_SUCCESS.getHttpStatus())
-                .body(ApiResponse.success(ErrorCode.LOGIN_SUCCESS,null));
-
-
+                .body(ApiResponse.success(ErrorCode.LOGIN_SUCCESS,responseDto));
     }
 }

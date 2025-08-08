@@ -51,13 +51,16 @@ public class AuthService {
         // TODO: (선택 사항) Refresh Token을 DB나 Redis에 저장하여 재발급 로직에 활용할 수 있습니다.
         // 예를 들어: memberRepository.saveRefreshToken(userDetails.getMember().getId(), refreshToken);
 
+        // 6. 로그인 시 사용자 이름 반환
+        String name = userDetails.getMember().getName();
+
         // 6. 생성된 토큰들을 담아 반환
-        return new LoginResult(accessToken, refreshToken);
+        return new LoginResult(accessToken, refreshToken, name);
     }
 
     /**
      * 로그인 결과 (액세스 토큰, 리프레시 토큰)를 담는 레코드
      * 이 레코드는 AuthService 내에서만 사용되므로 내부 클래스로 선언합니다.
      */
-    public record LoginResult(String accessToken, String refreshToken) {}
+    public record LoginResult(String accessToken, String refreshToken, String name) {}
 }
