@@ -1,7 +1,9 @@
 import styled from "styled-components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import favWorksApiClient from "../services/FavoriteWorksApi";
+import type { FavoriteWork } from "../services/FavoriteWorksApi";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -223,27 +225,34 @@ const EmptyState = styled.div`
 const FavoriteWorksPage = () => {
   const navigate = useNavigate();
 
-  console.log("FavoriteWorksPage 렌더링됨");
+  // console.log("FavoriteWorksPage 렌더링됨");
 
-  const [favoriteWorks] = useState([
-    {
-      id: 1,
-      title: "[뮤지컬] 위대한 개츠비",
-      date: "2025.07.11 - 2025.10.07",
-      venue: "블랙스퀘어 신한카드홀",
-      imageUrl: "/gatsby-poster.jpg",
-    },
-    {
-      id: 2,
-      title: "[뮤지컬] 위키드",
-      date: "2025.07.11 - 2025.10.07",
-      venue: "블랙스퀘어 신한카드홀",
-      imageUrl: "/wicked-poster.jpg",
-    },
-  ]);
+  const [favoriteWorks, setFavoriteWorks] = useState<FavoriteWork[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 관심 작품 데이터 가져오기
+  const fetchFavoriteWorks = async () => {
+    setIsLoading(true);
+    try {
+      const works = await favWorksApiClient.getFavoriteWorks();
+      // console.log("관심 작품 데이터:", works);
+      setFavoriteWorks(works);
+    } catch (error) {
+      console.error("관심 작품 데이터 가져오기 오류:", error);
+      // 오류 시 빈 배열로 설정
+      setFavoriteWorks([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 페이지 로드 시 데이터 가져오기
+  useEffect(() => {
+    fetchFavoriteWorks();
+  }, []);
 
   const handleWorkClick = (workId: number) => {
-    console.log("관심 작품 클릭:", workId);
+    // console.log("관심 작품 클릭:", workId);
     navigate(`/performances/${workId}`);
   };
 
@@ -263,17 +272,32 @@ const FavoriteWorksPage = () => {
         <PageTitle>관심 작품</PageTitle>
 
         <WorksList>
-          {favoriteWorks.length > 0 ? (
+          {isLoading ? (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "200px",
+                color: "#8b6852",
+                fontSize: "16px",
+              }}
+            >
+              데이터를 불러오는 중...
+            </div>
+          ) : favoriteWorks.length > 0 ? (
             favoriteWorks.map((work) => (
               <WorkCard key={work.id} onClick={() => handleWorkClick(work.id)}>
-                <WorkImage imageUrl={work.imageUrl}>
-                  {!work.imageUrl && "🎭"}
+                <WorkImage imageUrl={work.poster}>
+                  {!work.poster && "🎭"}
                 </WorkImage>
 
                 <WorkInfo>
-                  <WorkTitle>{work.title}</WorkTitle>
-                  <WorkDate>{work.date}</WorkDate>
-                  <WorkVenue>{work.venue}</WorkVenue>
+                  <WorkTitle>{work.name}</WorkTitle>
+                  <WorkDate>
+                    {work.startDateTime}~{work.endDateTime}
+                  </WorkDate>
+                  <WorkVenue>{work.place}</WorkVenue>
                 </WorkInfo>
 
                 <HeartIcon />

@@ -92,13 +92,13 @@ const HeaderNavigation = ({
 }: HeaderNavigationProps) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const handleUserClick = () => {
-    setIsUserMenuOpen(!isUserMenuOpen);
-    onUserClick?.();
+    setIsUserMenuOpen(true);
   };
 
-  const handleCloseMenu = () => {
+  const handleUserMenuClose = () => {
     setIsUserMenuOpen(false);
   };
 
@@ -126,12 +126,7 @@ const HeaderNavigation = ({
 
       <UserMenuTab
         isOpen={isUserMenuOpen}
-        onClose={handleCloseMenu}
-        userName={userName}
-        isLoggedIn={isLoggedIn}
-        onInfoManagementClick={onInfoManagementClick}
-        onFavoriteWorksClick={onFavoriteWorksClick}
-        onLoginClick={onLoginClick}
+        onClose={handleUserMenuClose}
       />
     </>
   );
