@@ -92,7 +92,6 @@ const HeaderNavigation = ({
 }: HeaderNavigationProps) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const navigate = useNavigate();
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const handleUserClick = () => {
     setIsUserMenuOpen(true);
@@ -102,6 +101,8 @@ const HeaderNavigation = ({
     setIsUserMenuOpen(false);
   };
 
+
+  
   return (
     <>
       <HeaderContainer>
