@@ -1,6 +1,6 @@
 import styled from 'styled-components';
-import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import UserMenuTab from './UserMenuTab';
 
 interface HeaderNavigationProps {
@@ -8,6 +8,11 @@ interface HeaderNavigationProps {
   onUserClick?: () => void;
   showBackButton?: boolean;
   showUserButton?: boolean;
+  userName?: string;
+  isLoggedIn?: boolean;
+  onInfoManagementClick?: () => void;
+  onFavoriteWorksClick?: () => void;
+  onLoginClick?: () => void;
 }
 
 const HeaderContainer = styled.header`
@@ -78,8 +83,14 @@ const HeaderNavigation = ({
   onBack, 
   onUserClick, 
   showBackButton = true, 
-  showUserButton = true 
+  showUserButton = true,
+  userName = "OOO님",
+  isLoggedIn = false,
+  onInfoManagementClick,
+  onFavoriteWorksClick,
+  onLoginClick,
 }: HeaderNavigationProps) => {
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
