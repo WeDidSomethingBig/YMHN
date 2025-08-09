@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import apiClient from "../services/api";
+import { requestFcmToken } from "../services/notifications";
 import type { ReactNode } from "react";
 
 interface AuthContextType {
@@ -59,6 +61,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     // localStorage에 사용자 이름도 저장
     localStorage.setItem("userName", userDisplayName);
+
+    // 로그인 직후 FCM 토큰 등록 시도
+    try {
+      const token = await requestFcmToken();
+      if (token) {
+        await apiClient.registerDeviceToken(token);
+      }
+    } catch (e) {
+      console.warn("디바이스 토큰 등록 실패(무시 가능):", e);
+    }
   };
 
   const logout = () => {

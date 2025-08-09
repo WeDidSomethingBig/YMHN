@@ -271,6 +271,11 @@ class ApiClient {
     const response: AxiosResponse<ApiResponse<Schedule>> = await this.client.get(`/schedules/performance/${scheduleId}`);
     return response.data.data;
   }
+
+  // 알림: 디바이스 토큰 등록
+  async registerDeviceToken(deviceToken: string): Promise<void> {
+    await this.client.post('/notification/token', { deviceToken });
+  }
 }
 
 // 검색 관련 타입 정의
