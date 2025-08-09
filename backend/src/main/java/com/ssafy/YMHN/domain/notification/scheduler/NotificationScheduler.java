@@ -46,14 +46,14 @@ public class NotificationScheduler {
                 log.info("--- 스케줄 알림 발송을 시작 ---");
 
                 String title = "";
-                String scheduleTime = "";
+                String scheduleTime;
                 // 관람
                 if(schedule.getType().equals(ScheduleType.PERFORMANCE)){
-                    title = "관람 일정 : " + schedule.getSession().getPerformance().getName();
+                    title = "관람 일정 : " + schedule.getContent();
                 }
                 // 티켓팅
                 else if(schedule.getType().equals(ScheduleType.TICKETING)) {
-                    title = "티켓팅 일정 : " + schedule.getRound().getPerformance().getName();
+                    title = "티켓팅 일정 : " + schedule.getContent();
                 }
                 // 개인
                 else if(schedule.getType().equals(ScheduleType.PERSONAL)) {
