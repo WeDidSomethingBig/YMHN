@@ -2,6 +2,7 @@ import styled from "styled-components";
 import React from "react";
 import Header from "./Header";
 import BottomNavigation from "./BottomNavigation";
+import { useNotifications } from "../../contexts/NotificationContext";
 import {
   PAGE_WIDTH,
   PAGE_MIN_WIDTH,
@@ -48,20 +49,25 @@ const PageContainer = ({
   onInfoManagementClick,
   onFavoriteWorksClick,
   onLoginClick,
-}: PageContainerProps) => (
-  <PageBg>
-    <Header
-      userName={userName}
-      hasNotification={hasNotification}
-      isLoggedIn={isLoggedIn}
-      onNotificationClick={onNotificationClick}
-      onInfoManagementClick={onInfoManagementClick}
-      onFavoriteWorksClick={onFavoriteWorksClick}
-      onLoginClick={onLoginClick}
-    />
-    <MainSection style={mainSectionStyle}>{children}</MainSection>
-    <BottomNavigation />
-  </PageBg>
-);
+}: PageContainerProps) => {
+  const { unreadCount } = useNotifications();
+  
+  return (
+    <PageBg>
+      <Header
+        userName={userName}
+        hasNotification={unreadCount > 0}
+        notificationCount={unreadCount}
+        isLoggedIn={isLoggedIn}
+        onNotificationClick={onNotificationClick}
+        onInfoManagementClick={onInfoManagementClick}
+        onFavoriteWorksClick={onFavoriteWorksClick}
+        onLoginClick={onLoginClick}
+      />
+      <MainSection style={mainSectionStyle}>{children}</MainSection>
+      <BottomNavigation />
+    </PageBg>
+  );
+};
 
 export default PageContainer;
