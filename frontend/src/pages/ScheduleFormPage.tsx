@@ -77,7 +77,7 @@ const DateInput = styled.input`
   }
 `;
 
-const TimeInput = styled.input`
+const TimeInput = styled.div`
   width: 100%;
   height: 37px;
   padding: 12px 16px;
@@ -86,15 +86,58 @@ const TimeInput = styled.input`
   background: #ffffff;
   font-size: 15px;
   color: #77513a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  transition: all 0.2s ease;
 
-  &:focus {
-    outline: none;
+  &:hover {
     border-color: #77513a;
+    background: #f8f8f8;
+  }
+`;
+
+const TimeDisplay = styled.div`
+  color: #77513a;
+  font-weight: 500;
+`;
+
+const TimeIcon = styled.div`
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b6852'%3E%3Cpath d='M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+`;
+
+const TimePickerDropdown = styled.div<{ isOpen: boolean }>`
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: ${props => props.isOpen ? 'block' : 'none'};
+  max-height: 200px;
+  overflow-y: auto;
+`;
+
+const TimeOption = styled.div`
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: #f8f8f8;
   }
 
-  &::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
+  &:last-child {
+    border-bottom: none;
   }
 `;
 
@@ -182,6 +225,31 @@ const ScheduleFormPage = () => {
     note: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+
+  // 5분 간격 시간 옵션 생성
+  const generateTimeOptions = () => {
+    const options = [];
+    for (let hour = 0; hour < 24; hour++) {
+      for (let minute = 0; minute < 60; minute += 5) {
+        const timeString = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+        options.push(timeString);
+      }
+    }
+    return options;
+  };
+
+  // 시간을 5분 단위로 올림하는 함수 (초기값 설정용)
+  const roundUpToNearest5Minutes = (timeString: string): string => {
+    const [hours, minutes] = timeString.split(':').map(Number);
+    const totalMinutes = hours * 60 + minutes;
+    const roundedMinutes = Math.ceil(totalMinutes / 5) * 5;
+    const newHours = Math.floor(roundedMinutes / 60);
+    const newMinutes = roundedMinutes % 60;
+    return `${String(newHours).padStart(2, '0')}:${String(newMinutes).padStart(2, '0')}`;
+  };
+
+  const timeOptions = generateTimeOptions();
 
   // API 응답을 컴포넌트에서 사용할 형태로 변환하는 함수
   const transformScheduleData = (schedule: Schedule) => {
@@ -208,21 +276,39 @@ const ScheduleFormPage = () => {
   useEffect(() => {
     if (id) {
       fetchScheduleData();
-    } else {
-      // 새 일정 등록 시 오늘 날짜와 현재 시간으로 초기화
-      const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const day = String(today.getDate()).padStart(2, "0");
-      const hours = String(today.getHours()).padStart(2, "0");
-      const minutes = String(today.getMinutes()).padStart(2, "0");
-      setFormData((prev) => ({
-        ...prev,
-        date: `${year}-${month}-${day}`,
-        time: `${hours}:${minutes}`,
-      }));
-    }
+         } else {
+       // 새 일정 등록 시 오늘 날짜와 현재 시간을 5분 단위로 반올림하여 초기화
+       const today = new Date();
+       const year = today.getFullYear();
+       const month = String(today.getMonth() + 1).padStart(2, "0");
+       const day = String(today.getDate()).padStart(2, "0");
+       
+               // 5분 단위로 올림
+        const currentMinutes = today.getMinutes();
+        const roundedMinutes = Math.ceil(currentMinutes / 5) * 5;
+        const hours = String(today.getHours()).padStart(2, "0");
+        const minutes = String(roundedMinutes).padStart(2, "0");
+       
+       setFormData((prev) => ({
+         ...prev,
+         date: `${year}-${month}-${day}`,
+         time: `${hours}:${minutes}`,
+       }));
+     }
   }, [id]);
+
+  // 외부 클릭 시 시간 선택기 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.time-input-container')) {
+        setIsTimePickerOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const fetchScheduleData = async () => {
     setIsLoading(true);
@@ -335,15 +421,26 @@ const ScheduleFormPage = () => {
               />
             </FormField>
 
-            <FormField>
+                        <FormField>
               <FormLabel>시간</FormLabel>
-              <TimeInput
-                type="time"
-                value={formData.time}
-                onChange={(e) =>
-                  setFormData({ ...formData, time: e.target.value })
-                }
-              />
+              <TimeInput className="time-input-container" onClick={() => setIsTimePickerOpen(!isTimePickerOpen)}>
+                <TimeDisplay>{formData.time}</TimeDisplay>
+                <TimeIcon />
+                <TimePickerDropdown isOpen={isTimePickerOpen}>
+                  {timeOptions.map((time) => (
+                    <TimeOption
+                      key={time}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFormData({ ...formData, time });
+                        setIsTimePickerOpen(false);
+                      }}
+                    >
+                      {time}
+                    </TimeOption>
+                  ))}
+                </TimePickerDropdown>
+              </TimeInput>
             </FormField>
           </FormFieldRow>
 
