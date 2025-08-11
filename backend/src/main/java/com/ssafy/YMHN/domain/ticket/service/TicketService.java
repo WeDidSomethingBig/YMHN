@@ -187,6 +187,15 @@ public class TicketService {
             throw new BaseException(ErrorCode.HANDLE_ACCESS_DENIED);
         }
 
+        // 티켓이 참조하는 스케줄이 있는지 확인
+        Schedule schedule = ticket.getSchedule();
+        
+        // 티켓 삭제
         ticketRepository.delete(ticket);
+        
+        // 스케줄이 존재한다면 함께 삭제 (하나의 티켓이 하나의 스케줄을 생성하므로)
+        if (schedule != null) {
+            scheduleService.deleteSchedule(memberId, schedule.getId());
+        }
     }
 }
