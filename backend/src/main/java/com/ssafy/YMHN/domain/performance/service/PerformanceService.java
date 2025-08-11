@@ -312,7 +312,12 @@ public class PerformanceService {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performanceId);
         }
 
-        return SessionListResponse.from(performance, filteredSessions, casts, isPreferred, memberId, preferredSessionRepository);
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+        List<String> infoUrls = performance.getInfoImg().stream()
+                .map(s3Service::generatePresignedUrl)
+                .collect(Collectors.toList());
+
+        return SessionListResponse.from(performance, filteredSessions, casts, isPreferred, memberId, preferredSessionRepository, posterUrl, infoUrls);
     }
 
     // 세션 필터링 로직
