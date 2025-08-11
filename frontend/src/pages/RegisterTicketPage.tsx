@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import HeaderNavigation from '../components/Layout/HeaderNavigation';
 import { analyzeOCR, registerTickets } from '../services/ticketApi';
+import Modal from '../components/Modal';
 import catImage from '/CAT.svg';
 import catGarbage from '/cat_garbage.svg';
 import ticketButton from '/ticket_button.svg';
@@ -464,6 +465,34 @@ const RegisterTicketPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string>('');
+  
+  // Modal 상태 관리
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success'
+  });
+
+  // Modal 열기 함수
+  const openModal = (title: string, message: string, type: 'success' | 'error' | 'warning' = 'success') => {
+    setModalConfig({
+      isOpen: true,
+      title,
+      message,
+      type
+    });
+  };
+
+  // Modal 닫기 함수
+  const closeModal = () => {
+    setModalConfig(prev => ({ ...prev, isOpen: false }));
+  };
 
   console.log('🎯 RegisterTicketPage 컴포넌트 렌더링됨');
   console.log('🎯 현재 ticketForms 상태:', ticketForms);
@@ -526,11 +555,19 @@ const RegisterTicketPage = () => {
             setTicketForms(successTickets);
             
             if (response.result.failureCount > 0) {
-              alert(`티켓 등록이 완료되었습니다. (성공: ${response.result.successCount}개, 실패: ${response.result.failureCount}개)`);
+              openModal(
+                '티켓 등록 완료',
+                `티켓 등록이 완료되었습니다.\n(성공: ${response.result.successCount}개, 실패: ${response.result.failureCount}개)`,
+                'success'
+              );
             }
           } else {
             console.error('❌ 티켓 등록 실패 - 성공한 티켓이 없음');
-            alert('티켓 등록에 실패했습니다.');
+            openModal(
+              '티켓 등록 실패',
+              '티켓 등록에 실패했습니다.',
+              'error'
+            );
             console.error('티켓 등록 실패:', response.message);
           }
         } catch (error: any) {
@@ -542,7 +579,11 @@ const RegisterTicketPage = () => {
             window.location.href = 'https://ymhn.site/login';
             return;
           }
-          alert('티켓 등록 중 오류가 발생했습니다.');
+          openModal(
+            '오류 발생',
+            '티켓 등록 중 오류가 발생했습니다.',
+            'error'
+          );
           console.error('티켓 등록 오류:', error);
         } finally {
           setIsLoading(false);
@@ -569,7 +610,11 @@ const RegisterTicketPage = () => {
     e.stopPropagation(); // 이벤트 전파 방지
     if (window.confirm('정말로 이 티켓을 삭제하시겠습니까?')) {
       setTicketForms(prev => prev.filter(form => form.id !== formId));
-      alert('티켓이 삭제되었습니다.');
+      openModal(
+        '삭제 완료',
+        '티켓이 삭제되었습니다.',
+        'success'
+      );
     }
   };
 
@@ -579,7 +624,11 @@ const RegisterTicketPage = () => {
     
     if (ticketForms.length === 0) {
       console.log('❌ 이미지가 업로드되지 않음');
-      alert('이미지를 업로드해주세요!');
+      openModal(
+        '업로드 필요',
+        '이미지를 업로드해주세요!',
+        'warning'
+      );
       return;
     }
     
@@ -608,7 +657,11 @@ const RegisterTicketPage = () => {
         // 필수 필드 검증
         if (!ticketData.seat || !ticketData.code || !ticketData.name) {
           console.error('❌ 필수 필드 누락:', { seat: ticketData.seat, code: ticketData.code, name: ticketData.name });
-          alert('좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.');
+          openModal(
+            '필수 입력 항목',
+            '좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.',
+            'warning'
+          );
           return null;
         }
         
@@ -616,7 +669,11 @@ const RegisterTicketPage = () => {
       }).filter(Boolean); // null 값 제거
       
       if (ticketDataList.length === 0) {
-        alert('저장할 수 있는 티켓이 없습니다.');
+        openModal(
+          '저장 불가',
+          '저장할 수 있는 티켓이 없습니다.',
+          'warning'
+        );
         return;
       }
       
@@ -652,7 +709,11 @@ const RegisterTicketPage = () => {
         errorMessage = error.message;
       }
       
-      alert(errorMessage);
+      openModal(
+        '저장 오류',
+        errorMessage,
+        'error'
+      );
       console.error('티켓 저장 오류:', error);
     }
   };
@@ -839,6 +900,15 @@ const RegisterTicketPage = () => {
            </ModalContent>
          </ModalOverlay>
        )}
+
+      {/* Modal 컴포넌트 추가 */}
+      <Modal
+        isOpen={modalConfig.isOpen}
+        onClose={closeModal}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
      </PageContainer>
    );
  };
