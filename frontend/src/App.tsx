@@ -25,6 +25,7 @@ import NotificationPage from "./pages/NotificationPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ScheduleFormPage from "./pages/ScheduleFormPage";
+import AboutPage from "./pages/AboutPage";
 
 const HomePage = () => <div>홈 페이지</div>;
 const ProfilePage = () => <div>프로필 페이지</div>;
@@ -39,6 +40,7 @@ function App() {
             {/* 공개 라우트 */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/about" element={<AboutPage />} />
             {/* 데모용: 개인 일정 등록/수정 페이지 */}
             <Route path="/schedule-form" element={<ScheduleFormPage />} />
             <Route path="/schedule-form/:id" element={<ScheduleFormPage />} />
