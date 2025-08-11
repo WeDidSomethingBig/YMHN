@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Builder
 public class SessionDto {
     private Long sessionId;
-    private LocalDateTime datetime;
+    private String datetime;
     private Long performanceId;
     private String actorList;
     private TicketingState ticketingState;

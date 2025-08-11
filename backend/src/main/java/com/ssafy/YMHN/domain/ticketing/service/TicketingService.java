@@ -14,130 +14,142 @@ import com.ssafy.YMHN.domain.ticketing.dto.*;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.TicketingException;
+import com.ssafy.YMHN.global.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class TicketingService {
-    
+
     private final TicketingRepository ticketingRepository;
     private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PreferredSessionRepository preferredSessionRepository;
     private final PlatformRepository platformRepository;
-    
+    private final S3Service s3Service;
+
     public TicketingSearchResponseDto findByDate(int year, int month, int day, Long memberId) {
         LocalDate searchDate = LocalDate.of(year, month, day);
         LocalDateTime searchDateTime = searchDate.atStartOfDay();
-        
+
         List<Round> rounds = ticketingRepository.findByTicketingDate(searchDateTime);
-        
+
         List<PerformanceRoundDto> performanceList = rounds.stream()
                 .map(round -> convertToPerformanceRoundDto(round, memberId))
                 .collect(Collectors.toList());
-        
+
         return TicketingSearchResponseDto.builder()
                 .performanceList(performanceList)
                 .build();
     }
-    
+
     public TicketingSearchResponseDto findByName(String name, Long memberId) {
         List<Round> rounds = ticketingRepository.findByPerformanceNameContaining(name);
-        
+
         List<PerformanceRoundDto> performanceList = rounds.stream()
                 .map(round -> convertToPerformanceRoundDto(round, memberId))
                 .collect(Collectors.toList());
-        
+
         return TicketingSearchResponseDto.builder()
                 .performanceList(performanceList)
                 .build();
     }
-    
+
     private PerformanceRoundDto convertToPerformanceRoundDto(Round round, Long memberId) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         Performance performance = round.getPerformance();
-        
+
         // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
         Boolean isPreferred = false;
         if (memberId != null) {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
         }
-        
+
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+
         return PerformanceRoundDto.builder()
                 .roundId(round.getId())
-                .ticketingDatetime(round.getTicketingDatetime())
+                .ticketingDatetime(formatter.format(round.getTicketingDatetime()))
                 .roundNum(round.getRoundNum())
                 .performanceId(performance.getId())
                 .name(performance.getName())
                 .kopisId(performance.getKopisId())
-                .poster(performance.getPoster())
+                .poster(posterUrl)
                 .place(performance.getPlace())
-                .startDatetime(performance.getStartDatetime())
-                .endDatetime(performance.getEndDatetime())
+                .startDatetime(formatter.format(performance.getStartDatetime()))
+                .endDatetime(formatter.format(performance.getEndDatetime()))
                 .isPreferred(isPreferred)
                 .build();
     }
-    
+
     public RoundDetailResponseDto findRoundDetail(Long roundId, Long memberId) {
         // Round와 Performance 정보 조회
         Round round = ticketingRepository.findByIdWithPerformanceAndInfoImages(roundId);
         if (round == null) {
             throw new TicketingException(ErrorCode.ROUND_NOT_FOUND);
         }
-        
+
         // 해당 Round의 Session들 조회
         List<Session> sessions = performanceSessionRepository.findByRoundId(roundId);
-        
+
         // DTO 변환
         RoundDetailDto roundDetail = convertToRoundDetailDto(round);
         PerformanceDetailDto performanceDetail = convertToPerformanceDetailDto(round.getPerformance(), memberId);
         List<SessionDto> sessionDtos = sessions.stream()
                 .map(session -> convertToSessionDto(session, memberId))
                 .collect(Collectors.toList());
-        
+
         return RoundDetailResponseDto.builder()
                 .roundInfo(roundDetail)
                 .performanceInfo(performanceDetail)
                 .sessions(sessionDtos)
                 .build();
     }
-    
+
     private RoundDetailDto convertToRoundDetailDto(Round round) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
+
         return RoundDetailDto.builder()
                 .roundId(round.getId())
                 .roundNum(round.getRoundNum())
-                .ticketingDatetime(round.getTicketingDatetime())
-                .openStart(round.getOpenStart())
-                .openEnd(round.getOpenEnd())
+                .ticketingDatetime(formatter.format(round.getTicketingDatetime()))
+                .openStart(formatter.format(round.getOpenStart()))
+                .openEnd(formatter.format(round.getOpenEnd()))
                 .build();
     }
-    
+
     private PerformanceDetailDto convertToPerformanceDetailDto(Performance performance, Long memberId) {
         // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         Boolean isPreferred = false;
+
         if (memberId != null) {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
         }
-        
+
         // 예매처 정보 조회
         List<Platform> platforms = platformRepository.findByPerformanceId(performance.getId());
         List<PlatformDto> platformDtos = platforms.stream()
                 .map(this::convertToPlatformDto)
                 .collect(Collectors.toList());
-        
+
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+
         return PerformanceDetailDto.builder()
                 .performanceId(performance.getId())
                 .name(performance.getName())
                 .kopisId(performance.getKopisId())
-                .poster(performance.getPoster())
+                .poster(posterUrl)
                 .place(performance.getPlace())
-                .startDatetime(performance.getStartDatetime())
-                .endDatetime(performance.getEndDatetime())
+                .startDatetime(formatter.format(performance.getStartDatetime()))
+                .endDatetime(formatter.format(performance.getEndDatetime()))
                 .genre(performance.getGenre())
                 .cast(performance.getCast())
                 .runtime(performance.getRuntime())
@@ -150,7 +162,7 @@ public class TicketingService {
                 .platforms(platformDtos)
                 .build();
     }
-    
+
     private PlatformDto convertToPlatformDto(Platform platform) {
         return PlatformDto.builder()
                 .platformId(platform.getId())
@@ -158,13 +170,14 @@ public class TicketingService {
                 .link(platform.getLink())
                 .build();
     }
-    
+
     private SessionDto convertToSessionDto(Session session, Long memberId) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         // 배우 이름 목록을 쉼표로 구분된 문자열로 변환
         String actorList = session.getCasts().stream()
                 .map(Cast::getActor)
                 .collect(Collectors.joining(", "));
-        
+
         // 선호 세션 상태 확인 - 비회원이면 NONE
         TicketingState ticketingState = TicketingState.NONE;
         if (memberId != null) {
@@ -177,10 +190,11 @@ public class TicketingService {
                 ticketingState = TicketingState.OWNED;
             }
         }
-        
+
+
         return SessionDto.builder()
                 .sessionId(session.getId())
-                .datetime(session.getDatetime())
+                .datetime(formatter.format(session.getDatetime()))
                 .performanceId(session.getPerformance().getId())
                 .actorList(actorList)
                 .ticketingState(ticketingState)
