@@ -122,22 +122,55 @@ const TimePickerDropdown = styled.div<{ isOpen: boolean }>`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   display: ${props => props.isOpen ? 'block' : 'none'};
-  max-height: 200px;
-  overflow-y: auto;
+  padding: 16px;
 `;
 
-const TimeOption = styled.div`
-  padding: 12px 16px;
+const TimePickerRow = styled.div`
+  display: flex;
+  gap: 12px;
+  align-items: center;
+`;
+
+const TimePickerColumn = styled.div`
+  flex: 1;
+`;
+
+const TimePickerLabel = styled.div`
+  font-size: 12px;
+  color: #8b6852;
+  margin-bottom: 8px;
+  text-align: center;
+  font-weight: 500;
+`;
+
+const TimePickerSelect = styled.select`
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #8b6852;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #77513a;
   cursor: pointer;
-  border-bottom: 1px solid #f0f0f0;
+  outline: none;
+
+  &:focus {
+    border-color: #77513a;
+  }
+`;
+
+const TimePickerButton = styled.button`
+  padding: 8px 16px;
+  background: #8b6852;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
   transition: background-color 0.2s ease;
 
   &:hover {
-    background: #f8f8f8;
-  }
-
-  &:last-child {
-    border-bottom: none;
+    background: #77513a;
   }
 `;
 
@@ -227,14 +260,19 @@ const ScheduleFormPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
 
-  // 5분 간격 시간 옵션 생성
-  const generateTimeOptions = () => {
+  // 시간과 분 옵션 생성
+  const generateHourOptions = () => {
     const options = [];
     for (let hour = 0; hour < 24; hour++) {
-      for (let minute = 0; minute < 60; minute += 5) {
-        const timeString = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-        options.push(timeString);
-      }
+      options.push(String(hour).padStart(2, '0'));
+    }
+    return options;
+  };
+
+  const generateMinuteOptions = () => {
+    const options = [];
+    for (let minute = 0; minute < 60; minute += 5) {
+      options.push(String(minute).padStart(2, '0'));
     }
     return options;
   };
@@ -249,7 +287,8 @@ const ScheduleFormPage = () => {
     return `${String(newHours).padStart(2, '0')}:${String(newMinutes).padStart(2, '0')}`;
   };
 
-  const timeOptions = generateTimeOptions();
+  const hourOptions = generateHourOptions();
+  const minuteOptions = generateMinuteOptions();
 
   // API 응답을 컴포넌트에서 사용할 형태로 변환하는 함수
   const transformScheduleData = (schedule: Schedule) => {
@@ -423,24 +462,60 @@ const ScheduleFormPage = () => {
 
                         <FormField>
               <FormLabel>시간</FormLabel>
-              <TimeInput className="time-input-container" onClick={() => setIsTimePickerOpen(!isTimePickerOpen)}>
-                <TimeDisplay>{formData.time}</TimeDisplay>
-                <TimeIcon />
-                <TimePickerDropdown isOpen={isTimePickerOpen}>
-                  {timeOptions.map((time) => (
-                    <TimeOption
-                      key={time}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setFormData({ ...formData, time });
-                        setIsTimePickerOpen(false);
-                      }}
-                    >
-                      {time}
-                    </TimeOption>
-                  ))}
-                </TimePickerDropdown>
-              </TimeInput>
+                             <TimeInput className="time-input-container" onClick={() => setIsTimePickerOpen(!isTimePickerOpen)}>
+                 <TimeDisplay>{formData.time}</TimeDisplay>
+                 <TimeIcon />
+                 <TimePickerDropdown isOpen={isTimePickerOpen}>
+                   <TimePickerRow>
+                     <TimePickerColumn>
+                       <TimePickerLabel>시</TimePickerLabel>
+                       <TimePickerSelect
+                         value={formData.time.split(':')[0]}
+                         onChange={(e) => {
+                           const currentMinute = formData.time.split(':')[1];
+                           setFormData({ ...formData, time: `${e.target.value}:${currentMinute}` });
+                         }}
+                         onClick={(e) => e.stopPropagation()}
+                       >
+                         {hourOptions.map((hour) => (
+                           <option key={hour} value={hour}>
+                             {hour}
+                           </option>
+                         ))}
+                       </TimePickerSelect>
+                     </TimePickerColumn>
+                     
+                     <TimePickerColumn>
+                       <TimePickerLabel>분</TimePickerLabel>
+                       <TimePickerSelect
+                         value={formData.time.split(':')[1]}
+                         onChange={(e) => {
+                           const currentHour = formData.time.split(':')[0];
+                           setFormData({ ...formData, time: `${currentHour}:${e.target.value}` });
+                         }}
+                         onClick={(e) => e.stopPropagation()}
+                       >
+                         {minuteOptions.map((minute) => (
+                           <option key={minute} value={minute}>
+                             {minute}
+                           </option>
+                         ))}
+                       </TimePickerSelect>
+                     </TimePickerColumn>
+                   </TimePickerRow>
+                   
+                   <TimePickerRow style={{ marginTop: '12px', justifyContent: 'center' }}>
+                     <TimePickerButton
+                       onClick={(e) => {
+                         e.stopPropagation();
+                         setIsTimePickerOpen(false);
+                       }}
+                     >
+                       확인
+                     </TimePickerButton>
+                   </TimePickerRow>
+                 </TimePickerDropdown>
+               </TimeInput>
             </FormField>
           </FormFieldRow>
 
