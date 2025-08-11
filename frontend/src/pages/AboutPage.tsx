@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 // 스타일 컴포넌트들
 const PageContainer = styled.div<{ background: string }>`
@@ -79,6 +80,7 @@ const SpeechBubble = styled.div`
 `;
 
 const AboutPage = () => {
+  const navigate = useNavigate();
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isStarted, setIsStarted] = useState(false);
   const [showGif, setShowGif] = useState(true);
@@ -104,14 +106,14 @@ const AboutPage = () => {
     "미소유 티켓 페이지를 설명하겠다냥!",
     "아직 구매하지 않은 티켓들을 확인할 수 있다냥!",
     "티켓팅 예정인 공연들의 정보를 볼 수 있다냥!",
-    "이제 미소유 티켓도 확인해보라냥! 🎭"
+    "이제 미소유 티켓도 확인해보라냥! "
   ];
 
   useEffect(() => {
     // 페이지 로드 시 About.gif 재생
     const gifTimer = setTimeout(() => {
       setShowGif(false);
-    }, 6500); // 3초 후 gif 숨김
+    }, 6300); // 3초 후 gif 숨김
 
     // gif 재생 완료 후 설명 시작
     const startTimer = setTimeout(() => {
@@ -126,7 +128,13 @@ const AboutPage = () => {
 
   const handleCatClick = () => {
     if (isStarted) {
-      const nextIndex = currentMessageIndex === messages.length - 1 ? 0 : currentMessageIndex + 1;
+      // 마지막 메시지에서 한 번 더 클릭하면 이전 화면으로 돌아가기
+      if (currentMessageIndex === messages.length - 1) {
+        navigate(-1);
+        return;
+      }
+      
+      const nextIndex = currentMessageIndex + 1;
       setCurrentMessageIndex(nextIndex);
       
       // 티켓팅 설명이 끝나면 배경을 공연 페이지로 변경
