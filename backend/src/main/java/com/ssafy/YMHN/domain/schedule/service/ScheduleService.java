@@ -21,6 +21,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
@@ -55,11 +56,15 @@ public class ScheduleService {
                     LocalDate date = entry.getKey();
                     List<Schedule> daySchedules = entry.getValue();
 
+                    // sessionId 기반으로 중복 제거하여 통합
+                    List<ScheduleResponseDto> scheduleDtos = removeDuplicateSchedulesBySessionId(daySchedules);
+
                     // 시간순으로 정렬
-                    List<ScheduleResponseDto> scheduleDtos = daySchedules.stream()
-                            .sorted((s1, s2) -> s1.getDatetime().compareTo(s2.getDatetime()))
-                            .map(ScheduleResponseDto::from)
-                            .collect(Collectors.toList());
+                    scheduleDtos.sort((s1, s2) -> {
+                        LocalDateTime time1 = LocalDateTime.parse(s1.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        LocalDateTime time2 = LocalDateTime.parse(s2.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        return time1.compareTo(time2);
+                    });
 
                     return DayScheduleResponseDto.of(date, scheduleDtos);
                 })
@@ -75,6 +80,39 @@ public class ScheduleService {
                 .build();
     }
 
+    /**
+     * 같은 sessionId를 가진 스케줄들을 하나로 통합하여 중복을 제거
+     */
+    private List<ScheduleResponseDto> removeDuplicateSchedulesBySessionId(List<Schedule> daySchedules) {
+        // sessionId가 null이 아닌 스케줄들을 sessionId로 그룹화
+        Map<String, List<Schedule>> schedulesBySessionId = daySchedules.stream()
+                .filter(schedule -> schedule.getSession() != null)
+                .collect(Collectors.groupingBy(schedule -> schedule.getSession().getId().toString()));
+
+        // sessionId가 null인 스케줄들 (개인 일정 등)은 그대로 유지
+        List<Schedule> schedulesWithoutSession = daySchedules.stream()
+                .filter(schedule -> schedule.getSession() == null)
+                .collect(Collectors.toList());
+
+        List<ScheduleResponseDto> result = new ArrayList<>();
+
+        // sessionId가 있는 스케줄들을 통합
+        schedulesBySessionId.forEach((sessionId, schedules) -> {
+            if (!schedules.isEmpty()) {
+                // 첫 번째 스케줄을 대표로 사용 (모든 스케줄이 같은 내용을 가짐)
+                Schedule representativeSchedule = schedules.get(0);
+                result.add(ScheduleResponseDto.from(representativeSchedule));
+            }
+        });
+
+        // sessionId가 없는 스케줄들 추가
+        schedulesWithoutSession.forEach(schedule -> 
+            result.add(ScheduleResponseDto.from(schedule))
+        );
+
+        return result;
+    }
+
     public ScheduleDetailResponseDto getPersonalScheduleDetail(Long memberId, Long scheduleId) {
         Schedule schedule = scheduleRepository.findByIdAndMemberIdAndType(scheduleId, memberId, ScheduleType.PERSONAL)
                 .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
@@ -85,6 +123,13 @@ public class ScheduleService {
     public ScheduleDetailResponseDto getPerformanceScheduleDetail(Long memberId, Long scheduleId) {
         Schedule schedule = scheduleRepository.findByIdAndMemberIdAndType(scheduleId, memberId, ScheduleType.PERFORMANCE)
                 .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+
+        // 해당 공연의 모든 티켓을 조회하여 스케줄에 설정
+        if (schedule.getSession() != null) {
+            List<Ticket> tickets = ticketRepository.findBySessionIdAndMemberId(
+                    schedule.getSession().getId(), memberId);
+            schedule.updateTickets(tickets);
+        }
 
         return convertToDetailResponseDto(schedule);
     }
