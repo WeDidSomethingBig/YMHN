@@ -8,6 +8,9 @@ import { ThemeProvider } from "styled-components";
 import { GlobalStyles, theme } from "./styles/GlobalStyles";
 import { AuthProvider } from "./contexts/AuthContext";
 
+// 간단한 캐시 디버거 초기화 (개발 환경에서만)
+// import "./utils/simpleCacheDebugger";
+
 // 페이지 컴포넌트들
 import TicketingPage from "./pages/TicketingPage";
 import SearchResultPage from "./pages/SearchResultPage";
@@ -47,8 +50,14 @@ function App() {
             <Route path="/" element={<TicketingPage />} />
             <Route path="/ticketing" element={<TicketingPage />} />
             <Route path="/performances" element={<PerformancePage />} />
-            <Route path="/performances/:id" element={<PerformanceDetailPage />} />
-            <Route path="/performance/:id" element={<PerformanceDetailPage />} />
+            <Route
+              path="/performances/:id"
+              element={<PerformanceDetailPage />}
+            />
+            <Route
+              path="/performance/:id"
+              element={<PerformanceDetailPage />}
+            />
             <Route path="/tickets" element={<TicketPage />} />
             <Route path="/ticket-detail/:id" element={<TicketDetailPage />} />
             <Route path="/register-ticket" element={<RegisterTicketPage />} />
