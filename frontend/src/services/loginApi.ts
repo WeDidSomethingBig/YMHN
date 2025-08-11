@@ -7,7 +7,9 @@ interface LoginResponse {
   status: string;
   code: string;
   message: string;
-  result: any;
+  result: {
+    name: string;
+  };
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://i13a308.p.ssafy.io';

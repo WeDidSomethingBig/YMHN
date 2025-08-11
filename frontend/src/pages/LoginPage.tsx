@@ -201,7 +201,7 @@ const SignupHighlight = styled.span`
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, setUserId } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -230,9 +230,15 @@ const LoginPage = () => {
 
       if (response.status === "201 CREATED") {
         console.log("🎉 로그인 성공! 홈페이지로 이동합니다.");
-        // AuthContext 업데이트
-        await login(email.trim(), password);
-        // localStorage에 사용자 이름 저장 (AuthContext에서 처리됨)
+        
+        // 사용자 ID 설정 (API 응답에서 가져오거나 이메일을 ID로 사용)
+        const userId = email.trim();
+        setUserId(userId);
+        
+        // AuthContext 업데이트 (API에서 받은 name 전달)
+        const userName = response.result?.name; // 안전한 접근
+        await login(email.trim(), password, userName);
+        
         // 로그인 성공 시 홈페이지로 이동
         navigate("/");
       } else {

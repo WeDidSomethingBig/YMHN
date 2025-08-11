@@ -290,7 +290,13 @@ const UserMenuTab = ({
         <HeaderSection>
           <UserName>{currentIsLoggedIn ? currentUserName : ""}</UserName>
           <UserGreeting>
-            {currentIsLoggedIn ? "오늘도 예매했냥?" : "로그인하고 예매해보라냥!"}
+            {currentIsLoggedIn ? 
+              (currentUserName ? 
+                `오늘도 예매했냥?` : 
+                "사용자님 오늘도 예매했냥?"
+              ) : 
+              "로그인하고 예매해보라냥!"
+            }
           </UserGreeting>
           <CloseButton onClick={onClose} aria-label="닫기">
             <CloseIcon />

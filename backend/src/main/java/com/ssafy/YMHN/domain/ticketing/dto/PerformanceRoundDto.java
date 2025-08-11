@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class PerformanceRoundDto {
     // Round 정보
     private Long roundId;
-    private LocalDateTime ticketingDatetime;
+    private String ticketingDatetime;
     private Long roundNum;
     private Long performanceId;
     
@@ -19,8 +19,8 @@ public class PerformanceRoundDto {
     private String kopisId;
     private String poster;
     private String place;
-    private LocalDateTime startDatetime;
-    private LocalDateTime endDatetime;
+    private String startDatetime;
+    private String endDatetime;
     
     // 선호 여부
     private Boolean isPreferred;

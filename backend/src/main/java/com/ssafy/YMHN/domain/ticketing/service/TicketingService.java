@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -62,6 +63,7 @@ public class TicketingService {
     }
 
     private PerformanceRoundDto convertToPerformanceRoundDto(Round round, Long memberId) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         Performance performance = round.getPerformance();
 
         // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
@@ -70,17 +72,19 @@ public class TicketingService {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
         }
 
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+
         return PerformanceRoundDto.builder()
                 .roundId(round.getId())
-                .ticketingDatetime(round.getTicketingDatetime())
+                .ticketingDatetime(formatter.format(round.getTicketingDatetime()))
                 .roundNum(round.getRoundNum())
                 .performanceId(performance.getId())
                 .name(performance.getName())
                 .kopisId(performance.getKopisId())
-                .poster(s3Service.generatePresignedUrl(performance.getPoster()))
+                .poster(posterUrl)
                 .place(performance.getPlace())
-                .startDatetime(performance.getStartDatetime())
-                .endDatetime(performance.getEndDatetime())
+                .startDatetime(formatter.format(performance.getStartDatetime()))
+                .endDatetime(formatter.format(performance.getEndDatetime()))
                 .isPreferred(isPreferred)
                 .build();
     }
@@ -110,18 +114,22 @@ public class TicketingService {
     }
 
     private RoundDetailDto convertToRoundDetailDto(Round round) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
+
         return RoundDetailDto.builder()
                 .roundId(round.getId())
                 .roundNum(round.getRoundNum())
-                .ticketingDatetime(round.getTicketingDatetime())
-                .openStart(round.getOpenStart())
-                .openEnd(round.getOpenEnd())
+                .ticketingDatetime(formatter.format(round.getTicketingDatetime()))
+                .openStart(formatter.format(round.getOpenStart()))
+                .openEnd(formatter.format(round.getOpenEnd()))
                 .build();
     }
 
     private PerformanceDetailDto convertToPerformanceDetailDto(Performance performance, Long memberId) {
         // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         Boolean isPreferred = false;
+
         if (memberId != null) {
             isPreferred = preferredPerformanceRepository.existsByMemberIdAndPerformanceId(memberId, performance.getId());
         }
@@ -136,14 +144,16 @@ public class TicketingService {
                 .map(s3Service::generatePresignedUrl)
                 .toList();
 
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+
         return PerformanceDetailDto.builder()
                 .performanceId(performance.getId())
                 .name(performance.getName())
                 .kopisId(performance.getKopisId())
-                .poster(s3Service.generatePresignedUrl(performance.getPoster()))
+                .poster(posterUrl)
                 .place(performance.getPlace())
-                .startDatetime(performance.getStartDatetime())
-                .endDatetime(performance.getEndDatetime())
+                .startDatetime(formatter.format(performance.getStartDatetime()))
+                .endDatetime(formatter.format(performance.getEndDatetime()))
                 .genre(performance.getGenre())
                 .cast(performance.getCast())
                 .runtime(performance.getRuntime())
@@ -166,6 +176,7 @@ public class TicketingService {
     }
 
     private SessionDto convertToSessionDto(Session session, Long memberId) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
         // 배우 이름 목록을 쉼표로 구분된 문자열로 변환
         String actorList = session.getCasts().stream()
                 .map(Cast::getActor)
@@ -183,10 +194,10 @@ public class TicketingService {
                 ticketingState = TicketingState.OWNED;
             }
         }
-
+        
         return SessionDto.builder()
                 .sessionId(session.getId())
-                .datetime(session.getDatetime())
+                .datetime(formatter.format(session.getDatetime()))
                 .performanceId(session.getPerformance().getId())
                 .actorList(actorList)
                 .ticketingState(ticketingState)

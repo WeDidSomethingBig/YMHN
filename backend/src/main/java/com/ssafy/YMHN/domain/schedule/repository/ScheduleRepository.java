@@ -57,4 +57,8 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             @Param("type") ScheduleType type,
             @Param("memberId") Long memberId
     );
+
+    @Query("SELECT s FROM Schedule s WHERE s.type IN :types " +
+            "AND s.datetime BETWEEN :startDateTime AND :endDateTime ")
+    List<Schedule> findByDatetimeBetweenAndTypeIn(LocalDateTime startDateTime, LocalDateTime endDateTime, List<ScheduleType> types);
 } 

@@ -43,11 +43,6 @@ const Tab = styled.button<{ active?: boolean }>`
   &:focus {
     outline: none;
   }
-
-  @media (max-width: 360px) {
-    font-size: 18px;
-    padding: 2px 8px;
-  }
 `;
 
 const DateTitle = styled.div`
@@ -95,12 +90,6 @@ const TicketCard = styled.div<{ type: '양수' | '양도' | '직접 예매' }>`
   &:active {
     transform: scale(0.98);
   }
-
-  @media (max-width: 360px) {
-    width: 90%;
-    height: 160px;
-    margin-bottom: 1rem;
-  }
 `;
 
 const TicketLeft = styled.div`
@@ -114,11 +103,6 @@ const TicketLeft = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
-  @media (max-width: 360px) {
-    left: 20px;
-    width: 50px;
-  }
 `;
 
 const TicketTypeBadge = styled.div<{ type: "양수" | "양도" | "직접 예매" }>`
@@ -140,14 +124,6 @@ const TicketTypeBadge = styled.div<{ type: "양수" | "양도" | "직접 예매"
   align-items: center;
   justify-content: center;
   text-align: center;
-
-  @media (max-width: 360px) {
-    width: 55px;
-    height: 22px;
-    font-size: 11px;
-    top: 15px;
-    right: 15px;
-  }
 `;
 
 const TicketLabel = styled.div`
@@ -159,10 +135,6 @@ const TicketLabel = styled.div`
   color: #8B6852;
   margin-bottom: 0.125rem;
   text-align: center;
-
-  @media (max-width: 360px) {
-    font-size: 12px;
-  }
 `;
 
 const TicketTitle = styled.div`
@@ -176,10 +148,6 @@ const TicketTitle = styled.div`
   text-align: center;
   width:70px;
   margin-left: 3px;
-
-  @media (max-width: 360px) {
-    font-size: 14px;
-  }
 `;
 
 const TicketRight = styled.div`
@@ -192,11 +160,6 @@ const TicketRight = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-
-  @media (max-width: 360px) {
-    left: 80px;
-    width: 150px;
-  }
 `;
 
 const TicketInfo = styled.div`
@@ -209,11 +172,6 @@ const TicketInfo = styled.div`
   font-weight: 450;
   font-size: 15px;
   line-height: 100%;
-
-  @media (max-width: 360px) {
-    font-size: 14px;
-    gap: 0.125rem;
-  }
 `;
 
 const TicketPoster = styled.img`
@@ -224,12 +182,6 @@ const TicketPoster = styled.img`
   top: 47%;
   transform: translateY(-50%);
   object-fit: cover;
-
-  @media (max-width: 360px) {
-    width: 50px;
-    height: 70px;
-    right: 15px;
-  }
 `;
 
 const ChevronButton = styled.div`
@@ -281,6 +233,7 @@ interface OwnedTicketItem {
 // API 응답 데이터 타입
 interface TicketWishlistItem {
   id: number;
+  performanceId: number;
   name: string;
   actorList: string;
   date: string;
@@ -333,10 +286,6 @@ const UpcomingCard = styled.div<{ isClicked?: boolean }>`
   &:hover {
     background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#FFF8E0'};
   }
-
-  @media (max-width: 360px) {
-    width: 90%;
-  }
 `;
 const UpcomingInfo = styled.div`
   flex: 1;
@@ -383,8 +332,18 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>('보유 티켓');
-  const [sort, setSort] = useState<'날짜순' | '공연명순'>('날짜순');
+  
+  // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
+  const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {
+    const savedTab = sessionStorage.getItem('ticketPageTab');
+    return (savedTab as '보유 티켓' | '예매 예정') || '보유 티켓';
+  });
+  
+  // 세션스토리지에서 정렬 상태 복원, 없으면 기본값 '날짜순'
+  const [sort, setSort] = useState<'날짜순' | '공연명순'>(() => {
+    const savedSort = sessionStorage.getItem('ticketPageSort');
+    return (savedSort as '날짜순' | '공연명순') || '날짜순';
+  });
   const [clickedCard, setClickedCard] = useState<number | null>(null);
   
   // API에서 받아온 예매 예정 데이터
@@ -517,13 +476,13 @@ const TicketPage = () => {
   }, [loading, upcomingTickets.length]);
 
   // 카드 클릭 핸들러
-  const handleCardClick = (id: number, isUpcoming: boolean = false) => {
+  const handleCardClick = (id: number, isUpcoming: boolean = false, performanceId?: number) => {
     setClickedCard(id);
     // 0.2초 후 페이지 이동
     setTimeout(() => {
       if (isUpcoming) {
-        // 예매 예정 탭에서는 공연 상세 페이지로 이동
-        navigate(`/performances/${id}`);
+        // 예매 예정 탭에서는 performanceId를 사용하여 공연 상세 페이지로 이동
+        navigate(`/performances/${performanceId}`);
       } else {
         // 보유 티켓 탭에서는 티켓 상세 페이지로 이동
         navigate(`/ticket-detail/${id}`);
@@ -569,6 +528,7 @@ const TicketPage = () => {
   // 정렬 변경 핸들러
   const handleSortChange = (newSort: '날짜순' | '공연명순') => {
     setSort(newSort);
+    sessionStorage.setItem('ticketPageSort', newSort);
   };
 
   return (
@@ -578,15 +538,22 @@ const TicketPage = () => {
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
+      mainSectionStyle={{ paddingBottom: '75px' }}
     >
-      <TabRow>
-        <Tab active={tab === "보유 티켓"} onClick={() => setTab("보유 티켓")}>
-          보유 티켓
-        </Tab>
-        <Tab active={tab === "예매 예정"} onClick={() => setTab("예매 예정")}>
-          예매 예정
-        </Tab>
-      </TabRow>
+             <TabRow>
+         <Tab active={tab === "보유 티켓"} onClick={() => {
+           setTab("보유 티켓");
+           sessionStorage.setItem('ticketPageTab', '보유 티켓');
+         }}>
+           보유 티켓
+         </Tab>
+         <Tab active={tab === "예매 예정"} onClick={() => {
+           setTab("예매 예정");
+           sessionStorage.setItem('ticketPageTab', '예매 예정');
+         }}>
+           예매 예정
+         </Tab>
+       </TabRow>
       {tab === '보유 티켓' && (
         <>
           {ownedTicketsLoading && (
@@ -673,7 +640,7 @@ const TicketPage = () => {
             <UpcomingCard 
               key={item.id} 
               isClicked={clickedCard === item.id}
-              onClick={() => handleCardClick(item.id, true)}
+              onClick={() => handleCardClick(item.id, true, item.performanceId)}
             >
               <UpcomingInfo>
                 <UpcomingTitle>이름 : {item.name}</UpcomingTitle>
