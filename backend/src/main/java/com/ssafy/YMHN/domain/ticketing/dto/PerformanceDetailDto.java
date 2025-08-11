@@ -15,8 +15,8 @@ public class PerformanceDetailDto {
     private String kopisId;
     private String poster;
     private String place;
-    private LocalDateTime startDatetime;
-    private LocalDateTime endDatetime;
+    private String startDatetime;
+    private String endDatetime;
     private String genre;
     private String cast;
     private String runtime;
