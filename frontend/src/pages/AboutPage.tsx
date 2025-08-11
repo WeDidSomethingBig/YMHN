@@ -17,10 +17,10 @@ const PageContainer = styled.div<{ background: string }>`
 
 const DarkOverlay = styled.div`
   position: absolute;
-  width: 417px;
-  height: 917px;
-  left: calc(50% - 417px/2 + 0.5px);
-  top: calc(50% - 917px/2);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(217, 217, 217, 0.4);
   z-index: 1;
 `;
@@ -129,7 +129,7 @@ const AboutPage = () => {
   const handleCatClick = () => {
     if (isStarted) {
       // 마지막 메시지에서 한 번 더 클릭하면 이전 화면으로 돌아가기
-      if (currentMessageIndex === messages.length - 1) {
+      if (currentMessageIndex === messages.length-1) {
         navigate(-1);
         return;
       }
