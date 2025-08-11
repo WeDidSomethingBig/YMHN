@@ -14,10 +14,10 @@ def main():
         database=DB_NAME,
     )
 
-    interpark_drama_crawler = InterparkOngoingCrawler(minio_client, db_conn, "DRAMA")
-    interpark_drama_crawler.run()
     interpark_musical_crawler = InterparkOngoingCrawler(minio_client, db_conn, "MUSICAL")
     interpark_musical_crawler.run()
+    interpark_drama_crawler = InterparkOngoingCrawler(minio_client, db_conn, "DRAMA")
+    interpark_drama_crawler.run()
 
 
 if __name__ == "__main__":
