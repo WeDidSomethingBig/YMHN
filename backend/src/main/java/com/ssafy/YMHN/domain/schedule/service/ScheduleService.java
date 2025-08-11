@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor
@@ -61,8 +62,8 @@ public class ScheduleService {
 
                     // 시간순으로 정렬
                     scheduleDtos.sort((s1, s2) -> {
-                        LocalDateTime time1 = LocalDateTime.parse(s1.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
-                        LocalDateTime time2 = LocalDateTime.parse(s2.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        LocalTime time1 = LocalTime.parse(s1.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        LocalTime time2 = LocalTime.parse(s2.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
                         return time1.compareTo(time2);
                     });
 
