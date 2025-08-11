@@ -1,6 +1,7 @@
 package com.ssafy.YMHN.domain.ticket.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.performance.entity.Performance;
 import com.ssafy.YMHN.domain.performance.entity.PreferredSession;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
@@ -72,10 +73,10 @@ public class TicketService {
                         .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
                 // 티켓 저장
-                Ticket ticket = Ticket.of(ocrResponseDto, s3Service.generatePresignedUrl(s3key), member, session);
+                Ticket ticket = Ticket.of(ocrResponseDto, s3key, member, session);
 
                 // 성공 리스트에 추가
-                responseDto.addSuccessTicket(ticket);
+                responseDto.addSuccessTicket(ticket, s3key);
             } catch (Exception e) {
                 // 실패 리스트에 추가
                 responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
@@ -113,7 +114,9 @@ public class TicketService {
 
                 preferredSession.updateStateToOwned();
                 preferredSessionRepository.save(preferredSession);
-                responseDto.addSuccessTicket(ticket);
+
+                String ticketUrl = requestDto.getReceiptImg();
+                responseDto.addSuccessTicket(ticket, ticketUrl);
             } catch (RuntimeException e) {
                 responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
             }
@@ -126,7 +129,8 @@ public class TicketService {
 
         List<TicketResponseDto> ticketResponseDtoList = new ArrayList<>();
         for (Ticket ticket : ownedTicketList) {
-            ticketResponseDtoList.add(TicketResponseDto.of(ticket));
+            String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
+            ticketResponseDtoList.add(TicketResponseDto.of(ticket, ticketUrl));
         }
 
         return ticketResponseDtoList;
@@ -136,7 +140,11 @@ public class TicketService {
         Ticket ticket = ticketRepository.findByIdAndMember(ticketId, member)
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
-        return TicketDetailResponseDto.of(ticket);
+        Performance performance = ticket.getSession().getPerformance();
+        String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+        String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
+
+        return TicketDetailResponseDto.of(ticket, posterUrl, ticketUrl);
     }
 
     // 티켓 수정
