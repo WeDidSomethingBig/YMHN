@@ -72,9 +72,13 @@ public class PerformanceService {
         Page<Performance> performancePage = performanceRepository.findPerformancesByConditions(
                 genre, states, pageRequest);
 
-        List<PerformanceResponse> performanceResponses = performancePage.getContent()
-                .stream()
-                .map(PerformanceResponse::from)
+        List<PerformanceResponse> performanceResponses = performancePage.getContent().stream()
+                .map(performance ->
+                        PerformanceResponse.from(
+                                performance,
+                                s3Service.generatePresignedUrl(performance.getPoster())
+                        )
+                )
                 .collect(Collectors.toList());
 
         int nextPage = performancePage.hasNext() ? request.getPage() + 1 : -1;
@@ -98,8 +102,17 @@ public class PerformanceService {
                 request.getName(), states);
 
         List<PerformanceResponse> performanceResponses = performances.stream()
-                .map(PerformanceResponse::from)
+                .map(performance ->
+                        PerformanceResponse.from(
+                                performance,
+                                s3Service.generatePresignedUrl(performance.getPoster())
+                        )
+                )
                 .collect(Collectors.toList());
+
+//        List<PerformanceResponse> performanceResponses = performances.stream()
+//                .map(PerformanceResponse::from)
+//                .collect(Collectors.toList());
 
         return PerformanceListResponse.builder()
                 .nextPage(-1) // 이름 검색은 페이지네이션 없음
@@ -222,12 +235,17 @@ public class PerformanceService {
 
         List<Performance> recommendedPerformances = performanceRepository.findAllById(recommendedIds);
 
-        List<PerformanceResponse> recommendationList = recommendedPerformances.stream()
-                .map(PerformanceResponse::from)
+        List<PerformanceResponse> performanceResponses = recommendedPerformances.stream()
+                .map(performance ->
+                        PerformanceResponse.from(
+                                performance,
+                                s3Service.generatePresignedUrl(performance.getPoster())
+                        )
+                )
                 .collect(Collectors.toList());
 
         return PerformanceRecommendationResponse.builder()
-                .recommendationList(recommendationList)
+                .recommendationList(performanceResponses)
                 .build();
     }
 
@@ -236,7 +254,12 @@ public class PerformanceService {
         List<PreferredPerformance> preferredPerformances = preferredPerformanceRepository.findAllByMemberId(memberId);
 
         List<PerformanceResponse> preferredPerformanceList = preferredPerformances.stream()
-                .map(preferredPerformance -> PerformanceResponse.from(preferredPerformance.getPerformance()))
+                .map(preferredPerformance ->
+                        PerformanceResponse.from(
+                                preferredPerformance.getPerformance(),
+                                s3Service.generatePresignedUrl(preferredPerformance.getPerformance().getPoster())
+                        )
+                )
                 .collect(Collectors.toList());
 
         return new PerformancePreferenceResponseDto(preferredPerformanceList);
