@@ -11,6 +11,7 @@ import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
+import com.ssafy.YMHN.global.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,14 +23,15 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class PerformanceService {
-    
+
     private final PerformanceRepository performanceRepository;
     private final RoundRepository roundRepository;
     private final CastRepository castRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredSessionRepository preferredSessionRepository;
-    
+    private final S3Service s3Service;
+
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
         if ("name".equals(request.getType())) {
             return searchPerformancesByName(request);
@@ -37,14 +39,14 @@ public class PerformanceService {
             return searchPerformancesByPage(request);
         }
     }
-    
+
     private PerformanceListResponse searchPerformancesByPage(PerformanceSearchRequest request) {
         // 장르 필터링
         String genre = null;
         if (request.getGenre() != null && !"all".equals(request.getGenre())) {
             genre = request.getGenre();
         }
-        
+
         // 상태 필터링
         List<PerformanceState> states = getActiveStates();
         if ("inactive".equals(request.getState())) {
@@ -52,38 +54,38 @@ public class PerformanceService {
         } else if ("active".equals(request.getState())) {
             states = getActiveStates();
         }
-        
+
         PageRequest pageRequest = PageRequest.of(request.getPage(), request.getSize());
-        
+
         // 정렬 조건에 따른 PageRequest 생성
         if ("rank".equals(request.getOrder())) {
-            pageRequest = PageRequest.of(request.getPage(), request.getSize(), 
+            pageRequest = PageRequest.of(request.getPage(), request.getSize(),
                     org.springframework.data.domain.Sort.by("performanceRank").ascending());
         } else if ("latest".equals(request.getOrder())) {
-            pageRequest = PageRequest.of(request.getPage(), request.getSize(), 
+            pageRequest = PageRequest.of(request.getPage(), request.getSize(),
                     org.springframework.data.domain.Sort.by("startDatetime").descending());
         } else {
-            pageRequest = PageRequest.of(request.getPage(), request.getSize(), 
+            pageRequest = PageRequest.of(request.getPage(), request.getSize(),
                     org.springframework.data.domain.Sort.by("startDatetime").ascending());
         }
-        
+
         Page<Performance> performancePage = performanceRepository.findPerformancesByConditions(
                 genre, states, pageRequest);
-        
+
         List<PerformanceResponse> performanceResponses = performancePage.getContent()
                 .stream()
                 .map(PerformanceResponse::from)
                 .collect(Collectors.toList());
-        
+
         int nextPage = performancePage.hasNext() ? request.getPage() + 1 : -1;
-        
+
         return PerformanceListResponse.builder()
                 .nextPage(nextPage)
                 .size(performanceResponses.size())
                 .performanceList(performanceResponses)
                 .build();
     }
-    
+
     private PerformanceListResponse searchPerformancesByName(PerformanceSearchRequest request) {
         List<PerformanceState> states = getActiveStates();
         if ("inactive".equals(request.getState())) {
@@ -91,21 +93,21 @@ public class PerformanceService {
         } else if ("active".equals(request.getState())) {
             states = getActiveStates();
         }
-        
+
         List<Performance> performances = performanceRepository.findPerformancesByName(
                 request.getName(), states);
-        
+
         List<PerformanceResponse> performanceResponses = performances.stream()
                 .map(PerformanceResponse::from)
                 .collect(Collectors.toList());
-        
+
         return PerformanceListResponse.builder()
                 .nextPage(-1) // 이름 검색은 페이지네이션 없음
                 .size(performanceResponses.size())
                 .performanceList(performanceResponses)
                 .build();
     }
-    
+
     private List<PerformanceState> getActiveStates() {
         return Arrays.asList(
                 PerformanceState.ONGOING,
@@ -115,57 +117,62 @@ public class PerformanceService {
                 PerformanceState.CLOSING_SOON
         );
     }
-    
+
     private List<PerformanceState> getInactiveStates() {
         return Arrays.asList(PerformanceState.ENDED);
     }
-    
+
     public PerformanceDetailListResponse getPerformanceDetail(Long performanceId, PerformanceDetailRequest request) {
         // 공연 정보 조회
         Performance performance = performanceRepository.findByIdAndNotDeleted(performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
-        
+
         // 회차 정보 조회
         List<Round> rounds = roundRepository.findByPerformanceId(performanceId);
-        
+
         // 배우 정보 조회 (필터링 조건에 따라)
         List<Cast> casts = getCastsByFilter(performanceId, request);
-        
+
         // 회차별 배우 정보 매핑
         List<RoundResponse> roundResponses = createRoundResponses(rounds, casts);
-        
+
         // 배역별 배우 정보 매핑
         List<RoleResponse> roleResponses = createRoleResponses(casts);
-        
+
+        String presignedPoster = s3Service.generatePresignedUrl(performance.getPoster());
+
+        List<String> presignedUrls = performance.getInfoImg().stream()
+                .map(s3Service::generatePresignedUrl)
+                .toList();
+
         return PerformanceDetailListResponse.builder()
-                .performance(PerformanceDetailResponse.from(performance))
+                .performance(PerformanceDetailResponse.from(performance, presignedPoster, presignedUrls))
                 .roundList(roundResponses)
                 .roleList(roleResponses)
                 .build();
     }
-    
 
-    
+
     private List<Cast> getCastsByFilter(Long performanceId, PerformanceDetailRequest request) {
         if (request == null || request.getType() == null) {
             return castRepository.findByPerformanceId(performanceId);
         }
-        
+
         switch (request.getType()) {
             case "cast":
                 // 배역과 배우 모두 지정된 경우: 해당 배역의 특정 배우만 필터링
-                if (request.getCharacter() != null && !request.getCharacter().isEmpty() && 
-                    request.getActor() != null && !request.getActor().isEmpty()) {
+                if (request.getCharacter() != null && !request.getCharacter().isEmpty() &&
+                        request.getActor() != null && !request.getActor().isEmpty()) {
                     return castRepository.findByPerformanceIdAndCharactersAndActors(performanceId, request.getCharacter(), request.getActor());
                 }
                 // 배우만 지정된 경우
                 else if (request.getActor() != null && !request.getActor().isEmpty()) {
                     return castRepository.findByPerformanceIdAndActors(performanceId, request.getActor());
-                } 
+                }
                 // 배역만 지정된 경우
                 else if (request.getCharacter() != null && !request.getCharacter().isEmpty()) {
                     return castRepository.findByPerformanceIdAndCharacters(performanceId, request.getCharacter());
-                } 
+                }
                 // 둘 다 지정되지 않은 경우
                 else {
                     return castRepository.findByPerformanceId(performanceId);
@@ -174,10 +181,10 @@ public class PerformanceService {
                 // 날짜별 조회는 회차 정보를 통해 처리
                 break;
         }
-        
+
         return castRepository.findByPerformanceId(performanceId);
     }
-    
+
     private List<RoundResponse> createRoundResponses(List<Round> rounds, List<Cast> casts) {
         return rounds.stream()
                 .map(round -> {
@@ -187,20 +194,20 @@ public class PerformanceService {
                             .map(Cast::getActor)
                             .distinct()
                             .collect(Collectors.toList());
-                    
+
                     return RoundResponse.from(round, actorList);
                 })
                 .filter(roundResponse -> !roundResponse.getActorList().isEmpty()) // 빈 배우 리스트는 제외
                 .collect(Collectors.toList());
     }
-    
+
     private List<RoleResponse> createRoleResponses(List<Cast> casts) {
         Map<String, List<String>> roleActorMap = casts.stream()
                 .collect(Collectors.groupingBy(
                         Cast::getRoleName,
                         Collectors.mapping(Cast::getActor, Collectors.toList())
                 ));
-        
+
         return roleActorMap.entrySet().stream()
                 .map(entry -> RoleResponse.builder()
                         .roleName(entry.getKey())
@@ -208,17 +215,17 @@ public class PerformanceService {
                         .build())
                 .collect(Collectors.toList());
     }
-    
+
     public PerformanceRecommendationResponse getRecommendedPerformances() {
         // 관리자가 선정한 추천 공연 5개 (ID: 1,2,3,4,5)
         List<Long> recommendedIds = Arrays.asList(1L, 2L, 3L, 4L, 5L);
-        
+
         List<Performance> recommendedPerformances = performanceRepository.findAllById(recommendedIds);
-        
+
         List<PerformanceResponse> recommendationList = recommendedPerformances.stream()
                 .map(PerformanceResponse::from)
                 .collect(Collectors.toList());
-        
+
         return PerformanceRecommendationResponse.builder()
                 .recommendationList(recommendationList)
                 .build();
@@ -229,7 +236,7 @@ public class PerformanceService {
         List<PreferredPerformance> preferredPerformances = preferredPerformanceRepository.findAllByMemberId(memberId);
 
         List<PerformanceResponse> preferredPerformanceList = preferredPerformances.stream()
-                .map( preferredPerformance -> PerformanceResponse.from(preferredPerformance.getPerformance()))
+                .map(preferredPerformance -> PerformanceResponse.from(preferredPerformance.getPerformance()))
                 .collect(Collectors.toList());
 
         return new PerformancePreferenceResponseDto(preferredPerformanceList);
@@ -240,7 +247,7 @@ public class PerformanceService {
         Performance performance = performanceRepository.findById(performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
-        if(preferredPerformanceRepository.existsByMemberIdAndPerformanceId(member.getId(), performanceId)) {
+        if (preferredPerformanceRepository.existsByMemberIdAndPerformanceId(member.getId(), performanceId)) {
             throw new PerformanceException(ErrorCode.PERFORMANCE_ALREADY_EXISTS);
         }
 
@@ -255,7 +262,7 @@ public class PerformanceService {
     // 선호 공연 삭제
     public void deletePreferencePerformance(Member member, Long performanceId) {
         PreferredPerformance preferredPerformance = preferredPerformanceRepository.findByMemberIdAndPerformanceId(member.getId(), performanceId)
-                        .orElseThrow(() ->  new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
 
         preferredPerformanceRepository.delete(preferredPerformance);
 
