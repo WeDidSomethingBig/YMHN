@@ -10,6 +10,7 @@ import requests
 class MinioClient:
     def __init__(self):
         self._session = None
+        self.MAX_WEBP_DIMENSION = 16383
 
         try:
             self.client = Minio(
@@ -53,46 +54,55 @@ class MinioClient:
                   text, fill=(100, 100, 100), font=font)
         return img
 
-    def upload_webp(self, prefix: str, src: str):
+    from typing import Optional, Tuple
+    def upload_webp(
+            self,
+            prefix: str,
+            src: str,
+            quality: int = 70,
+            target_size: Optional[Tuple[int, int]] = None,
+            keep_original_ratio: bool = True
+    ):
         object_name = f"{prefix}/{uuid.uuid4()}.webp"
-        target_size = (480, 720)
-
-        if not src.strip():
-            img = self.generate_placeholder(target_size)
-            webp_buffer = BytesIO()
-            img.save(webp_buffer, format="WEBP", quality=70)
-            webp_buffer.seek(0)
-            self.upload_file("ymhn", object_name, webp_buffer)
-            return object_name
 
         session = getattr(self, "_session", None) or requests.session()
         self._session = session
-        response = session.get(src, timeout=5)
-        if response.status_code == 200:
+
+        if not src or not src.strip():
+            img = self.generate_placeholder(target_size or (480, 720))
+        else:
+            response = session.get(src, timeout=5)
+            if response.status_code != 200:
+                return None
             original_data = BytesIO(response.content)
-            with Image.open(original_data) as img:
-                img = img.convert("RGB")
+            img = Image.open(original_data).convert("RGB")
 
-                reduce_factor = max(
-                    1,
-                    min(img.width // target_size[0], img.height // target_size[1])
-                )
+        if keep_original_ratio:
+            if img.width > self.MAX_WEBP_DIMENSION or img.height > self.MAX_WEBP_DIMENSION:
+                scale = min(self.MAX_WEBP_DIMENSION / img.width, self.MAX_WEBP_DIMENSION / img.height)
+                new_size = (int(img.width * scale), int(img.height * scale))
+                img = img.resize(new_size, Image.Resampling.LANCZOS)
+        else:
+            if not target_size:
+                raise ValueError("target_size must be specified when keep_original_ratio=False")
 
-                if reduce_factor > 1:
-                    img = img.reduce(reduce_factor)
+            img.thumbnail(target_size, Image.Resampling.LANCZOS)
 
-                img.thumbnail(target_size, Image.Resampling.LANCZOS)
+            background = Image.new("RGB", target_size, (255, 255, 255))
+            offset = (
+                (target_size[0] - img.width) // 2,
+                (target_size[1] - img.height) // 2
+            )
+            background.paste(img, offset)
+            img = background
 
-                background = Image.new("RGB", target_size, (255, 255, 255))
-                offset = (
-                    (target_size[0] - img.width) // 2,
-                    (target_size[1] - img.height) // 2
-                )
-                background.paste(img, offset)
-
-                webp_buffer = BytesIO()
-                background.save(webp_buffer, format="WEBP", quality=70)
-                webp_buffer.seek(0)
-                self.upload_file("ymhn", object_name, webp_buffer)
+        # WebP 저장
+        webp_buffer = BytesIO()
+        img.save(webp_buffer, format="WEBP", quality=quality)
+        webp_buffer.seek(0)
+        self.upload_file("ymhn", object_name, webp_buffer)
 
         return object_name
+
+
+
