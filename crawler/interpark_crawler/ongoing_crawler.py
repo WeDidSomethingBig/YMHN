@@ -94,9 +94,10 @@ class InterparkOngoingCrawler:
                 src = img_tags.nth(i).get_attribute('src')
                 if src:
                     if src.startswith('//'):
-                        info_images.append('https:' + src)
+                        info_images.append(
+                            self.minio_client.upload_webp('open', 'https:' + src, 90))
                     else:
-                        info_images.append(src)
+                        info_images.append(self.minio_client.upload_webp('open', src, 90))
 
             target = page.locator('.contentTitle.false', has_text="공연상세 / 캐스팅일정")
             sibling = target.locator('xpath=following-sibling::*[1]')
@@ -174,7 +175,7 @@ class InterparkOngoingCrawler:
         return sessions
 
     def is_casting_image(self, src: str):
-        object_name = f"{uuid.uuid4()}.jpg"
+        object_name = f"casting/{uuid.uuid4()}.jpg"
         response = requests.get(src, stream=True)
         if response.status_code == 200:
             image_data = BytesIO(response.content)
