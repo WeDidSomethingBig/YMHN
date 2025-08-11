@@ -20,8 +20,8 @@ public class TicketRegisterResultResponseDto {
         failureTicketList = new ArrayList<>();
     }
 
-    public void addSuccessTicket(Ticket ticket) {
-        successTicketList.add(TicketRegisterSuccessResponseDto.of(ticket));
+    public void addSuccessTicket(Ticket ticket, String ticketUrl) {
+        successTicketList.add(TicketRegisterSuccessResponseDto.of(ticket, ticketUrl));
         successCount++;
     }
 

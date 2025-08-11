@@ -4,13 +4,15 @@ from config import KOPIS_API_KEY
 from bs4 import BeautifulSoup
 
 from utils.db import MySQLConnection
+from utils.minio_util import MinioClient
 
 
 class KopisCrawler:
-    def __init__(self, db_conn: MySQLConnection):
+    def __init__(self, db_conn: MySQLConnection, minio_client: MinioClient):
         self.base_url = "http://www.kopis.or.kr/openApi/restful"
         self.api_key = KOPIS_API_KEY
         self.db = db_conn
+        self.minio = minio_client
         self.headers = {
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
@@ -78,6 +80,8 @@ class KopisCrawler:
         state = PERFORMANCE_STATE_ENUM_MAP.get(soup.find('prfstate').text.strip() if soup.find('prfstate') else None,
                                                None)
 
+        poster = self.minio.upload_webp("/poster", poster, 70, (480, 720), keep_original_ratio=False)
+
         relates = soup.find_all('relate')
         relates_data = []
         for relate in relates:
@@ -93,7 +97,7 @@ class KopisCrawler:
         styurls = soup.find('styurls')
         if styurls:
             for styurl in styurls.find_all('styurl'):
-                url = styurl.text.strip()
+                url = self.minio.upload_webp("/info", styurl.text.strip())
                 if url:
                     info_imgs.append(url)
 

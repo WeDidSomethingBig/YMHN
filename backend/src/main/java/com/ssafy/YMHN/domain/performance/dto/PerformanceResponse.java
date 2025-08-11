@@ -1,5 +1,6 @@
 package com.ssafy.YMHN.domain.performance.dto;
 
+import com.ssafy.YMHN.domain.performance.entity.Performance;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -16,13 +17,13 @@ public class PerformanceResponse {
     private String endDateTime;
     private String genre;
 
-    public static PerformanceResponse from(com.ssafy.YMHN.domain.performance.entity.Performance performance) {
+    public static PerformanceResponse from(Performance performance, String posterUrl) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E)");
-        
+
         return PerformanceResponse.builder()
                 .id(performance.getId())
                 .name(performance.getName())
-                .poster(performance.getPoster())
+                .poster(posterUrl)
                 .place(performance.getPlace())
                 .startDateTime(performance.getStartDatetime().format(formatter))
                 .endDateTime(performance.getEndDatetime().format(formatter))

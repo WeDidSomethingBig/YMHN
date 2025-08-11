@@ -140,6 +140,10 @@ public class TicketingService {
                 .map(this::convertToPlatformDto)
                 .collect(Collectors.toList());
 
+        List<String> infoImgs = performance.getInfoImg().stream()
+                .map(s3Service::generatePresignedUrl)
+                .toList();
+
         String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
 
         return PerformanceDetailDto.builder()
@@ -157,7 +161,7 @@ public class TicketingService {
                 .price(performance.getPrice())
                 .state(performance.getState())
                 .performanceRank(performance.getPerformanceRank())
-                .infoImages(performance.getInfoImg())
+                .infoImages(infoImgs)
                 .isPreferred(isPreferred)
                 .platforms(platformDtos)
                 .build();
@@ -190,8 +194,7 @@ public class TicketingService {
                 ticketingState = TicketingState.OWNED;
             }
         }
-
-
+        
         return SessionDto.builder()
                 .sessionId(session.getId())
                 .datetime(formatter.format(session.getDatetime()))
