@@ -78,8 +78,9 @@ public class TicketService {
                 Performance performance = session.getPerformance();
                 String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
                 String ticketUrl = s3Service.generatePresignedUrl(s3key);
+
                 // 성공 리스트에 추가
-                responseDto.addSuccessTicket(ticket, posterUrl, ticketUrl);
+                responseDto.addSuccessTicket(ticket, s3key, posterUrl, ticketUrl);
             } catch (Exception e) {
                 // 실패 리스트에 추가
                 responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
@@ -122,7 +123,7 @@ public class TicketService {
                 String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
                 String ticketUrl = s3Service.generatePresignedUrl(requestDto.getReceiptImg());
 
-                responseDto.addSuccessTicket(ticket, posterUrl, ticketUrl);
+                responseDto.addSuccessTicket(ticket, requestDto.getReceiptImg(), posterUrl, ticketUrl);
             } catch (RuntimeException e) {
                 responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
             }
@@ -148,6 +149,7 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         Performance performance = ticket.getSession().getPerformance();
+
         String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
         String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
 

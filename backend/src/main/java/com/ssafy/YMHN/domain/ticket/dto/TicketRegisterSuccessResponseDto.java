@@ -15,11 +15,12 @@ public class TicketRegisterSuccessResponseDto {
     private String discountType;
     private String ticketType;
     private String receiptImg;
+    private String imageKey;
     private String note;
     private SessionResponseDto session;
     private String code;
 
-    public static TicketRegisterSuccessResponseDto of(Ticket ticket, String posterUrl, String ticketUrl) {
+    public static TicketRegisterSuccessResponseDto of(Ticket ticket, String imageKey, String posterUrl, String ticketUrl) {
         return TicketRegisterSuccessResponseDto.builder()
                 .ticketId(ticket.getId())
                 .seat(ticket.getSeat())
@@ -27,6 +28,7 @@ public class TicketRegisterSuccessResponseDto {
                 .phoneTail(ticket.getPhoneTail())
                 .discountType(ticket.getDiscountType())
                 .ticketType(ticket.getTicketType().getLabel())
+                .imageKey(imageKey)
                 .receiptImg(ticketUrl)
                 .note(ticket.getNote())
                 .session(SessionResponseDto.of(ticket.getSession(), posterUrl))
