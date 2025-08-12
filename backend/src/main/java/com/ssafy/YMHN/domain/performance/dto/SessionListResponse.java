@@ -57,12 +57,14 @@ public class SessionListResponse {
     }
 
     public static SessionListResponse from(Performance performance, List<Session> sessions, List<Cast> casts,
-                                           boolean isPreferred, Long memberId, PreferredSessionRepository preferredSessionRepository) {
+                                           boolean isPreferred, Long memberId, PreferredSessionRepository preferredSessionRepository,
+                                           String posterUrl, List<String> infoUrls) {
         // 공연 정보
         String runtime = performance.getRuntime();
         if (runtime != null && !runtime.endsWith("분")) {
             runtime += "분";
         }
+
         PerformanceInfo performanceInfo = PerformanceInfo.builder()
                 .id(performance.getId())
                 .name(performance.getName())
@@ -71,9 +73,9 @@ public class SessionListResponse {
                 .endDateTime(performance.getEndDatetime().format(DateTimeFormatter.ofPattern("yyyy.MM.dd (E)")))
                 .runTime(runtime)
                 .genre(performance.getGenre())
-                .poster(performance.getPoster())
+                .poster(posterUrl)
                 .is_preferred(isPreferred)
-                .infoImg(performance.getInfoImg())
+                .infoImg(infoUrls)
                 .build();
 
         // 세션 정보

@@ -1,8 +1,10 @@
 import styled from "styled-components";
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useAuth } from "../contexts/AuthContext";
+import { useNotifications } from "../contexts/NotificationContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -35,7 +37,7 @@ const NotificationList = styled.div`
 
 const NotificationItem = styled.div`
   width: 100%;
-  height: 80px;
+  height: 60px;
   background: #fffaec;
   border-width: 1px 0px;
   border-style: solid;
@@ -69,27 +71,10 @@ const NotificationContent = styled.div`
   }
 `;
 
-const NotificationDate = styled.div`
+const NotificationTitle = styled.div<{ isHighlighted?: boolean }>`
   font-family: "Pretendard", sans-serif;
   font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 24px;
-  color: rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  @media (max-width: 480px) {
-    font-size: 13px;
-    line-height: 18px;
-  }
-`;
-
-const NotificationText = styled.div<{ isHighlighted?: boolean }>`
-  font-family: "Pretendard", sans-serif;
-  font-style: normal;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 15px;
   line-height: 24px;
   color: ${(props) => (props.isHighlighted ? "#EC5655" : "#8B6852")};
@@ -100,6 +85,23 @@ const NotificationText = styled.div<{ isHighlighted?: boolean }>`
   @media (max-width: 480px) {
     font-size: 13px;
     line-height: 18px;
+  }
+`;
+
+const NotificationBody = styled.div`
+  font-family: "Pretendard", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: #8b6852;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+    line-height: 16px;
   }
 `;
 
@@ -164,52 +166,22 @@ const EmptyState = styled.div`
 
 const NotificationPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      text: "티켓팅 알림: [뮤지컬] 위키드 내한 공연 티켓팅이 시작되었습니다.",
-      date: "2024.01.15",
-      isHighlighted: true,
-    },
-    {
-      id: 2,
-      text: "일정 알림: 내일 [뮤지컬] 멤피스 공연이 있습니다.",
-      date: "2024.01.14",
-      isHighlighted: false,
-    },
-    {
-      id: 3,
-      text: "양도 알림: [뮤지컬] 와일드 그레이 양도 요청이 들어왔습니다.",
-      date: "2024.01.13",
-      isHighlighted: false,
-    },
-  ]);
-
-  // 로그인 상태 체크 및 리다이렉트
-  useEffect(() => {
-    if (!isLoggedIn) {
-      navigate("/login");
-      return;
-    }
-  }, [isLoggedIn, navigate]);
-
-  // 로그인되지 않은 경우 렌더링하지 않음
-  if (!isLoggedIn) {
-    return null;
-  }
+  const { notifications, removeNotification, markAsRead } = useNotifications();
 
   console.log("NotificationPage 렌더링됨");
+  console.log("현재 알림 목록:", notifications);
 
-  const handleCloseNotification = (notificationId: number) => {
+  const handleCloseNotification = (notificationId: string) => {
     console.log("알림 삭제:", notificationId);
-    setNotifications((prev) =>
-      prev.filter((notification) => notification.id !== notificationId)
-    );
+    removeNotification(notificationId);
   };
 
   const handleNotificationClick = (notification: any) => {
     console.log("알림 클릭:", notification);
+
+    // 알림을 읽음으로 표시
+    markAsRead(notification.id);
+
     // 알림 타입에 따라 다른 페이지로 이동
     if (notification.type === "ticketing") {
       navigate("/ticketing");
@@ -240,10 +212,10 @@ const NotificationPage = () => {
                 <NotificationContent
                   onClick={() => handleNotificationClick(notification)}
                 >
-                  <NotificationDate>{notification.date}</NotificationDate>
-                  <NotificationText isHighlighted={notification.isHighlighted}>
-                    {notification.text}
-                  </NotificationText>
+                  <NotificationBody>{notification.body}</NotificationBody>
+                  <NotificationTitle isHighlighted={!notification.isRead}>
+                    {notification.title}
+                  </NotificationTitle>
                 </NotificationContent>
 
                 <CloseButton
@@ -256,15 +228,6 @@ const NotificationPage = () => {
             <EmptyState>
               <div style={{ fontSize: "48px", marginBottom: "16px" }}>🔔</div>
               <div>새로운 알림이 없습니다</div>
-              <div
-                style={{
-                  fontSize: "14px",
-                  marginTop: "8px",
-                  color: "rgba(0,0,0,0.5)",
-                }}
-              >
-                새로운 알림을 기다려보세요
-              </div>
             </EmptyState>
           )}
         </NotificationList>

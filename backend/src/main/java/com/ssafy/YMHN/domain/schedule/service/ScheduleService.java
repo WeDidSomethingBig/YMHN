@@ -9,6 +9,7 @@ import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +31,7 @@ public class ScheduleService {
 
     private final ScheduleRepository scheduleRepository;
     private final TicketRepository ticketRepository;
+    private final S3Service s3Service;
 
     public MonthlyScheduleResponseDto getMonthlySchedules(Long memberId, String dateParam) {
         // dateParam 파싱 (YYYYMM 형식)
@@ -61,8 +64,8 @@ public class ScheduleService {
 
                     // 시간순으로 정렬
                     scheduleDtos.sort((s1, s2) -> {
-                        LocalDateTime time1 = LocalDateTime.parse(s1.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
-                        LocalDateTime time2 = LocalDateTime.parse(s2.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        LocalTime time1 = LocalTime.parse(s1.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
+                        LocalTime time2 = LocalTime.parse(s2.getTime(), DateTimeFormatter.ofPattern("HH:mm"));
                         return time1.compareTo(time2);
                     });
 
@@ -199,6 +202,7 @@ public class ScheduleService {
                     builder.performanceId(schedule.getSession().getPerformance().getId().toString());
 
                     // poster 정보 추가 (infoImg의 첫 번째 이미지를 poster로 사용)
+
                     List<String> infoImages = schedule.getSession().getPerformance().getInfoImg();
                     if (infoImages != null && !infoImages.isEmpty()) {
                         builder.poster(infoImages.get(0));
@@ -210,7 +214,10 @@ public class ScheduleService {
         // 티켓 정보가 있는 경우
         if (schedule.getTickets() != null && !schedule.getTickets().isEmpty()) {
             List<TicketInfoDto> ticketDtos = schedule.getTickets().stream()
-                    .map(TicketInfoDto::from)
+                    .map(ticket -> {
+                        String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
+                        return TicketInfoDto.from(ticket, ticketUrl);
+                    })
                     .collect(Collectors.toList());
             builder.tickets(ticketDtos);
         }

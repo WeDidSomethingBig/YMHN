@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import apiClient from "../services/api";
 import { requestFcmToken } from "../services/notifications";
 import type { ReactNode } from "react";
@@ -6,9 +6,11 @@ import type { ReactNode } from "react";
 interface AuthContextType {
   isLoggedIn: boolean;
   userName: string;
+  userId: string | null;
   login: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
   setUserInfo: (name: string) => void;
+  setUserId: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,6 +40,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return savedUserName || "";
   });
 
+  const [userId, setUserId] = useState<string | null>(() => {
+    // localStorage에서 사용자 ID 가져오기
+    const savedUserId = localStorage.getItem("userId");
+    return savedUserId || null;
+  });
+
   // 컴포넌트 마운트 시 localStorage에서 토큰 확인
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
@@ -50,6 +58,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
     }
   }, []); // 의존성 배열을 빈 배열로 변경하여 마운트 시에만 실행
+
+  const handleSetUserId = useCallback((id: string) => {
+    console.log('사용자 ID 설정:', id);
+    setUserId(id);
+    localStorage.setItem("userId", id);
+  }, []);
 
   const login = async (email: string, password: string, name?: string) => {
     // 로그인 로직은 LoginPage에서 처리하고, 여기서는 상태만 업데이트
@@ -76,9 +90,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const logout = () => {
     setIsLoggedIn(false);
     setUserName("");
+    setUserId(null);
     // localStorage에서 토큰과 사용자 정보 제거
     localStorage.removeItem("accessToken");
     localStorage.removeItem("userName");
+    localStorage.removeItem("userId");
   };
 
   const setUserInfo = (name: string) => {
@@ -90,9 +106,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const value = {
     isLoggedIn,
     userName,
+    userId,
     login,
     logout,
     setUserInfo,
+    setUserId: handleSetUserId,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

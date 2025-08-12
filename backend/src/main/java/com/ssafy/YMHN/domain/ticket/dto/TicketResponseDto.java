@@ -23,10 +23,10 @@ public class TicketResponseDto {
     private String poster;
     private String datetime;
 
-    public static TicketResponseDto of(Ticket ticket) {
+    public static TicketResponseDto of(Ticket ticket, String posterUrl) {
         Performance performance = ticket.getSession().getPerformance();
         LocalDateTime sessionDateTime = ticket.getSession().getDatetime();
-        
+
         // 한국어 날짜 형식으로 포맷팅
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E) HH:mm", Locale.KOREAN);
         String formattedDateTime = sessionDateTime.format(formatter);
@@ -40,7 +40,7 @@ public class TicketResponseDto {
                 .bookerName(ticket.getName())
                 .phoneTail(ticket.getPhoneTail())
                 .ticketType(ticket.getTicketType().getLabel())
-                .poster(performance.getPoster())
+                .poster(posterUrl)
                 .datetime(formattedDateTime)
                 .build();
     }

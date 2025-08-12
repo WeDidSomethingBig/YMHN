@@ -28,12 +28,33 @@ const NotificationIcon = styled.button`
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  position: relative;
 
   & > img {
     width: 24px;
     height: 24px;
     object-fit: contain;
   }
+`;
+
+const NotificationBadge = styled.div`
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: #EC5655;
+  color: white;
+  border-radius: 50%;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: "Pretendard", sans-serif;
+  line-height: 1;
+  padding: 2px;
+  box-sizing: border-box;
 `;
 
 const Logo = styled.button`
@@ -103,6 +124,7 @@ interface HeaderProps {
   onNotificationClick?: () => void;
   onMenuClick?: () => void;
   hasNotification?: boolean;
+  notificationCount?: number;
   userName?: string;
   isLoggedIn?: boolean;
   onInfoManagementClick?: () => void;
@@ -114,6 +136,7 @@ const Header = ({
   onNotificationClick,
   onMenuClick,
   hasNotification = false,
+  notificationCount = 0,
   userName = "OOO님",
   isLoggedIn = false,
   onInfoManagementClick,
@@ -149,6 +172,11 @@ const Header = ({
               alt="알림"
               style={{ width: 24, height: 24, objectFit: "contain" }}
             />
+            {notificationCount > 0 && (
+              <NotificationBadge>
+                {notificationCount > 99 ? '99+' : notificationCount}
+              </NotificationBadge>
+            )}
           </NotificationIcon>
         </Side>
         <Logo onClick={handleLogoClick} aria-label="홈으로 이동">

@@ -21,7 +21,7 @@ public class TicketInfoDto {
     private String ticketNote;
     private String ticketImg;
 
-    public static TicketInfoDto from(Ticket ticket) {
+    public static TicketInfoDto from(Ticket ticket, String ticketUrl) {
         return TicketInfoDto.builder()
                 .ticketId(ticket.getId().toString())
                 .seat(ticket.getSeat())
@@ -31,7 +31,7 @@ public class TicketInfoDto {
                 .ticketType(ticket.getTicketType().toString())
                 .discountType(ticket.getDiscountType())
                 .ticketNote(ticket.getNote())
-                .ticketImg(ticket.getImg())
+                .ticketImg(ticketUrl)
                 .build();
     }
 } 
