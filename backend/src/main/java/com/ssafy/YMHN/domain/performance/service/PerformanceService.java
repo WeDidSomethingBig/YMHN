@@ -231,7 +231,7 @@ public class PerformanceService {
 
     public PerformanceRecommendationResponse getRecommendedPerformances() {
         // 관리자가 선정한 추천 공연 5개 (ID: 1,2,3,4,5)
-        List<Long> recommendedIds = Arrays.asList(1038L, 998L, 849L, 619L, 404L, 796L, 992L);
+        List<Long> recommendedIds = Arrays.asList(1038L, 998L, 849L, 619L, 404L, 977L, 992L);
         
         List<Performance> recommendedPerformances = performanceRepository.findAllById(recommendedIds);
 
