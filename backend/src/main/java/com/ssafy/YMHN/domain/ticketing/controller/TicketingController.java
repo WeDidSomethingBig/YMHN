@@ -9,19 +9,19 @@ import com.ssafy.YMHN.global.exception.TicketingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/ticketing")
 @RequiredArgsConstructor
 public class TicketingController {
-    
+
     private final TicketingService ticketingService;
-    
+
     @GetMapping
     public ResponseEntity<TicketingSearchResponseDto> searchTicketing(
             @RequestParam String type,
@@ -30,12 +30,12 @@ public class TicketingController {
             @RequestParam(required = false) Integer day,
             @RequestParam(required = false) String name,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        
+
         // 현재 로그인한 사용자 ID 가져오기
         Long memberId = userDetails != null ? userDetails.getId() : null;
-        
+
         TicketingSearchResponseDto response;
-        
+
         if ("date".equals(type)) {
             if (year == null || month == null || day == null) {
                 throw new TicketingException(ErrorCode.MISSING_REQUIRED_FIELD, "날짜 검색 시 year, month, day는 필수입니다.");
@@ -49,18 +49,28 @@ public class TicketingController {
         } else {
             throw new TicketingException(ErrorCode.INVALID_TYPE_VALUE, "type은 'date' 또는 'name'이어야 합니다.");
         }
-        
+
         return ResponseEntity.ok(response);
     }
-    
+
+    @PostMapping
+    public ResponseEntity<?> registerTicketing(
+            @RequestParam("performanceId") Long performanceId,
+            @RequestParam("ticketingDatetime") LocalDateTime ticketingDatetime,
+            @RequestParam("roundNum") Long roundNum,
+            @RequestParam("castingImg") MultipartFile castingImg) throws IOException {
+        ticketingService.insertRound(performanceId, ticketingDatetime, roundNum, castingImg);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{roundId}")
     public ResponseEntity<RoundDetailResponseDto> getRoundDetail(
             @PathVariable Long roundId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        
+
         // 현재 로그인한 사용자 ID 가져오기
         Long memberId = userDetails != null ? userDetails.getId() : null;
-        
+
         RoundDetailResponseDto response = ticketingService.findRoundDetail(roundId, memberId);
         return ResponseEntity.ok(response);
     }
