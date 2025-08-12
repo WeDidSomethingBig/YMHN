@@ -56,7 +56,7 @@ const FormInput = styled.input`
   }
 `;
 
-const DateInput = styled.input`
+const DateInput = styled.div`
   width: 100%;
   height: 37px;
   padding: 12px 16px;
@@ -65,15 +65,171 @@ const DateInput = styled.input`
   background: #ffffff;
   font-size: 15px;
   color: #77513a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  transition: all 0.2s ease;
 
-  &:focus {
-    outline: none;
+  &:hover {
     border-color: #77513a;
+    background: #f8f8f8;
   }
+`;
 
-  &::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
+const DateDisplay = styled.div`
+  color: #77513a;
+  font-weight: 500;
+`;
+
+const DateIcon = styled.div`
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b6852'%3E%3Cpath d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+`;
+
+const DatePickerDropdown = styled.div<{ isOpen: boolean }>`
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  display: ${props => props.isOpen ? 'block' : 'none'};
+  padding: 20px;
+  min-height: 340px;
+  max-height: 420px;
+  overflow: hidden;
+  
+  @media (max-width: 768px) {
+    position: fixed;
+  top: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    max-width: 360px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+`;
+
+const DatePickerHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+`;
+
+const DatePickerTitle = styled.div`
+  font-size: 18px;
+  font-weight: 600;
+  color: #77513a;
+`;
+
+const DatePickerNav = styled.div`
+  display: flex;
+  gap: 8px;
+`;
+
+const DatePickerNavButton = styled.button`
+  width: 36px;
+  height: 36px;
+  border: 1px solid #8b6852;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #77513a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f8f8f8;
+    border-color: #77513a;
+    transform: scale(1.05);
+  }
+`;
+
+const DatePickerWeekdays = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+`;
+
+const DatePickerWeekday = styled.div`
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b6852;
+  padding: 8px 4px;
+`;
+
+const DatePickerGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+`;
+
+const DatePickerDay = styled.button<{ isCurrentMonth: boolean; isSelected: boolean; isToday: boolean }>`
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: ${props => {
+    if (props.isSelected) return '#8b6852';
+    if (props.isToday) return '#f0e6d9';
+    return 'transparent';
+  }};
+  color: ${props => {
+    if (props.isSelected) return '#ffffff';
+    if (props.isCurrentMonth) return '#77513a';
+    return '#c0c0c0';
+  }};
+  cursor: ${props => props.isCurrentMonth ? 'pointer' : 'default'};
+  font-size: 13px;
+  font-weight: ${props => props.isSelected || props.isToday ? '600' : '400'};
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: ${props => props.isCurrentMonth ? '#f0e6d9' : 'transparent'};
+  }
+`;
+
+const DatePickerFooter = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+`;
+
+const DatePickerFooterButton = styled.button`
+  padding: 8px 16px;
+  border: 1px solid #8b6852;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #77513a;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f8f8f8;
+    border-color: #77513a;
   }
 `;
 
@@ -259,6 +415,8 @@ const ScheduleFormPage = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   // 시간과 분 옵션 생성
   const generateHourOptions = () => {
@@ -336,12 +494,13 @@ const ScheduleFormPage = () => {
      }
   }, [id]);
 
-  // 외부 클릭 시 시간 선택기 닫기
+  // 외부 클릭 시 날짜/시간 선택기 닫기
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (!target.closest('.time-input-container')) {
+      if (!target.closest('.time-input-container') && !target.closest('.date-input-container')) {
         setIsTimePickerOpen(false);
+        setIsDatePickerOpen(false);
       }
     };
 
@@ -376,6 +535,88 @@ const ScheduleFormPage = () => {
     const weekday = weekdays[date.getDay()];
 
     return `${year}.${month}.${day} (${weekday})`;
+  };
+
+  // 날짜 선택기 관련 함수들
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDay = firstDay.getDay();
+    
+    const days = [];
+    
+    // 이전 달의 마지막 날들
+    const prevMonth = new Date(year, month, 0);
+    const prevMonthDays = prevMonth.getDate();
+    for (let i = startingDay - 1; i >= 0; i--) {
+      days.push({
+        date: new Date(year, month - 1, prevMonthDays - i),
+        isCurrentMonth: false
+      });
+    }
+    
+    // 현재 달의 날들
+    for (let i = 1; i <= daysInMonth; i++) {
+      days.push({
+        date: new Date(year, month, i),
+        isCurrentMonth: true
+      });
+    }
+    
+    // 다음 달의 첫날들 (7의 배수로 맞추기)
+    const remainingDays = 42 - days.length;
+    for (let i = 1; i <= remainingDays; i++) {
+      days.push({
+        date: new Date(year, month + 1, i),
+        isCurrentMonth: false
+      });
+    }
+    
+    return days;
+  };
+
+  const isToday = (date: Date) => {
+    const today = new Date();
+    return date.toDateString() === today.toDateString();
+  };
+
+  const isSelected = (date: Date) => {
+    const selected = new Date(formData.date);
+    return date.toDateString() === selected.toDateString();
+  };
+
+  const handleDateSelect = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    setFormData({ ...formData, date: `${year}-${month}-${day}` });
+    setIsDatePickerOpen(false);
+  };
+
+  const goToPreviousMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
+  };
+
+  const goToNextMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
+  };
+
+  const goToToday = () => {
+    const today = new Date();
+    setCurrentMonth(today);
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    setFormData({ ...formData, date: `${year}-${month}-${day}` });
+    setIsDatePickerOpen(false);
+  };
+
+  const clearDate = () => {
+    setFormData({ ...formData, date: '' });
+    setIsDatePickerOpen(false);
   };
 
   const handleSave = async () => {
@@ -451,13 +692,51 @@ const ScheduleFormPage = () => {
           <FormFieldRow>
             <FormField>
               <FormLabel>날짜</FormLabel>
-              <DateInput
-                type="date"
-                value={formData.date}
-                onChange={(e) =>
-                  setFormData({ ...formData, date: e.target.value })
-                }
-              />
+              <DateInput className="date-input-container" onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}>
+                <DateDisplay>{formData.date}</DateDisplay>
+                <DateIcon />
+                <DatePickerDropdown isOpen={isDatePickerOpen}>
+                  <DatePickerHeader>
+                    <DatePickerTitle>
+                      {currentMonth.getFullYear()}년 {String(currentMonth.getMonth() + 1).padStart(2, '0')}월
+                    </DatePickerTitle>
+                    <DatePickerNav>
+                      <DatePickerNavButton onClick={(e) => { e.stopPropagation(); goToPreviousMonth(); }}>
+                        ‹
+                      </DatePickerNavButton>
+                      <DatePickerNavButton onClick={(e) => { e.stopPropagation(); goToNextMonth(); }}>
+                        ›
+                      </DatePickerNavButton>
+                    </DatePickerNav>
+                  </DatePickerHeader>
+                  <DatePickerWeekdays>
+                    {['일', '월', '화', '수', '목', '금', '토'].map(day => (
+                      <DatePickerWeekday key={day}>{day}</DatePickerWeekday>
+                    ))}
+                  </DatePickerWeekdays>
+                  <DatePickerGrid>
+                    {getDaysInMonth(currentMonth).map((dayData, index) => (
+                      <DatePickerDay
+                        key={index}
+                        isCurrentMonth={dayData.isCurrentMonth}
+                        isSelected={isSelected(dayData.date)}
+                        isToday={isToday(dayData.date)}
+                        onClick={(e) => { e.stopPropagation(); handleDateSelect(dayData.date); }}
+                      >
+                        {dayData.date.getDate()}
+                      </DatePickerDay>
+                    ))}
+                  </DatePickerGrid>
+                  <DatePickerFooter>
+                    <DatePickerFooterButton onClick={(e) => { e.stopPropagation(); clearDate(); }}>
+                      삭제
+                    </DatePickerFooterButton>
+                    <DatePickerFooterButton onClick={(e) => { e.stopPropagation(); goToToday(); }}>
+                      오늘
+                    </DatePickerFooterButton>
+                  </DatePickerFooter>
+                </DatePickerDropdown>
+              </DateInput>
             </FormField>
 
                         <FormField>
