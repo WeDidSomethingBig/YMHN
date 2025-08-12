@@ -2,6 +2,7 @@ import styled from 'styled-components';
 import PageContainer from '../components/Layout/PageContainer';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import ticketYellow from '/ticket_yellow.svg';
 import ticketGray from '/ticket_gray.svg';
 import ticketPink from '/ticket_pink.svg';
@@ -332,6 +333,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
   
   // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
   const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {
@@ -535,6 +537,7 @@ const TicketPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
