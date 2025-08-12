@@ -254,6 +254,17 @@ const TicketingDetailPage = () => {
     if (!ticketingData) return;
 
     try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) {
+        setModalConfig({
+          isOpen: true,
+          title: "로그인이 필요합니다",
+          message: "위시리스트 기능을 사용하려면 로그인이 필요합니다.",
+          type: "error",
+        });
+        return;
+      }
+
       setUpdatingSession(sessionId);
 
       if (currentStatus === "normal") {
