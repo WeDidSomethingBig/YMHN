@@ -336,7 +336,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn, userId } = useAuth();
+  const { isLoggedIn } = useAuth();
   const [activeTab, setActiveTab] = useState<"owned" | "wishlist">("owned");
   const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
   const [wishlistTickets, setWishlistTickets] = useState<TicketWishlistItem[]>(
