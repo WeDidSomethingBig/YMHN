@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { TicketingService } from "../services/TicketingService";
 import type { TicketingPerformanceRO } from "../services/TicketingService";
+import { useAuth } from "../contexts/AuthContext";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -214,6 +215,7 @@ const generateMonthData = (year: number, month: number) => {
 
 const TicketingPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
 
   // 오늘 날짜 계산
   const today = new Date();
@@ -354,6 +356,7 @@ const TicketingPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
