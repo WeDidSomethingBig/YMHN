@@ -580,6 +580,7 @@ const TicketPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
