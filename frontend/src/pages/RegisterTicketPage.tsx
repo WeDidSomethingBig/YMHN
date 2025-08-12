@@ -443,6 +443,7 @@ interface TicketFormData {
   image: File;
   imagePreview: string;
   imageSaveLink: string;
+  imageKey: string; // imageKey 필드 추가
   seatInfo: string;
   reservationNumber: string;
   buyerName: string;
@@ -537,6 +538,7 @@ const RegisterTicketPage = () => {
                 image: files[index], // 원본 파일 유지
                 imagePreview: URL.createObjectURL(files[index]),
                 imageSaveLink: ticket.receiptImg,
+                imageKey: ticket.imageKey, // imageKey 추가
                 seatInfo: ticket.seat || '',
                 reservationNumber: ticket.code || '',
                 buyerName: ticket.name || '',
@@ -647,8 +649,9 @@ const RegisterTicketPage = () => {
           phoneTail: form.phoneLastDigits || '',
           discountType: form.discountType || '',
           ticketType: form.ticketType || '직접예매',
-          receiptImg: form.imageSaveLink || '',
+          receiptImg: form.imageKey || '', // imageKey를 receiptImg로 사용
           note: form.notes || '',
+          imageKey: form.imageKey || '',
           sessionId: form.session?.sessionId || 0
         };
         
