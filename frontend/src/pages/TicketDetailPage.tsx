@@ -234,11 +234,11 @@ const ModalContent = styled.div`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.7rem;
+  right: 0.6rem;
   background: none;
   border: none;
-  font-size: 14px;
+  font-size: 23px;
   cursor: pointer;
   color: #8B6852;
   width: 30px;
