@@ -202,6 +202,7 @@ const PerformancePage = () => {
       />
     </PageContainer>
   );
+  
 };
 
 export default PerformancePage;
