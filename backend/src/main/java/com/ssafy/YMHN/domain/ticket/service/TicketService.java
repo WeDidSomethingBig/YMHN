@@ -75,8 +75,11 @@ public class TicketService {
                 // 티켓 저장
                 Ticket ticket = Ticket.of(ocrResponseDto, s3key, member, session);
 
+                Performance performance = session.getPerformance();
+                String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+                String ticketUrl = s3Service.generatePresignedUrl(s3key);
                 // 성공 리스트에 추가
-                responseDto.addSuccessTicket(ticket, s3key);
+                responseDto.addSuccessTicket(ticket, posterUrl, ticketUrl);
             } catch (Exception e) {
                 // 실패 리스트에 추가
                 responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
@@ -115,8 +118,11 @@ public class TicketService {
                 preferredSession.updateStateToOwned();
                 preferredSessionRepository.save(preferredSession);
 
-                String ticketUrl = requestDto.getReceiptImg();
-                responseDto.addSuccessTicket(ticket, ticketUrl);
+                Performance performance = session.getPerformance();
+                String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+                String ticketUrl = s3Service.generatePresignedUrl(requestDto.getReceiptImg());
+
+                responseDto.addSuccessTicket(ticket, posterUrl, ticketUrl);
             } catch (RuntimeException e) {
                 responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
             }
