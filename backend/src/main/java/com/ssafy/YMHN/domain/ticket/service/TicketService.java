@@ -170,7 +170,7 @@ public class TicketService {
         ScheduleType newScheduleType = getScheduleTypeFromTicketType(requestDto.getTicketType());
         Schedule schedule = ticket.getSchedule();
 
-        if (schedule != null) {
+        if (schedule != null && newScheduleType != null) {
             schedule.updateScheduleType(newScheduleType);
         }
 
