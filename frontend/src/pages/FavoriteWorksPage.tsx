@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import { useAuth } from "../contexts/AuthContext";
 import favWorksApiClient from "../services/FavoriteWorksApi";
 import type { FavoriteWork } from "../services/FavoriteWorksApi";
 
@@ -224,15 +225,26 @@ const EmptyState = styled.div`
 
 const FavoriteWorksPage = () => {
   const navigate = useNavigate();
-
-  // console.log("FavoriteWorksPage 렌더링됨");
-
+  const { isLoggedIn } = useAuth();
   const [favoriteWorks, setFavoriteWorks] = useState<FavoriteWork[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
 
   // 관심 작품 데이터 가져오기
   const fetchFavoriteWorks = async () => {
-    setIsLoading(true);
+    setLoading(true);
     try {
       const works = await favWorksApiClient.getFavoriteWorks();
       // console.log("관심 작품 데이터:", works);
@@ -242,7 +254,7 @@ const FavoriteWorksPage = () => {
       // 오류 시 빈 배열로 설정
       setFavoriteWorks([]);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
@@ -272,7 +284,7 @@ const FavoriteWorksPage = () => {
         <PageTitle>관심 작품</PageTitle>
 
         <WorksList>
-          {isLoading ? (
+          {loading ? (
             <div
               style={{
                 display: "flex",

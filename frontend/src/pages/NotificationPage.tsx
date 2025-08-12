@@ -1,7 +1,8 @@
 import styled from "styled-components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -163,32 +164,42 @@ const EmptyState = styled.div`
 
 const NotificationPage = () => {
   const navigate = useNavigate();
-
-  console.log("NotificationPage 렌더링됨");
-
+  const { isLoggedIn } = useAuth();
   const [notifications, setNotifications] = useState([
     {
       id: 1,
-      date: "2025년 7월 12일 (화) 20:00",
-      text: "[뮤지컬] 멤피스 티켓팅이 등록되었습니다.",
+      text: "티켓팅 알림: [뮤지컬] 위키드 내한 공연 티켓팅이 시작되었습니다.",
+      date: "2024.01.15",
       isHighlighted: true,
-      type: "ticketing",
     },
     {
       id: 2,
-      date: "2025년 7월 12일 (화) 20:00",
-      text: "개인 일정 : 저녁 약속",
+      text: "일정 알림: 내일 [뮤지컬] 멤피스 공연이 있습니다.",
+      date: "2024.01.14",
       isHighlighted: false,
-      type: "schedule",
     },
     {
       id: 3,
-      date: "2025년 7월 12일 (화) 20:00",
-      text: "티켓팅 : [뮤지컬] 멤피스",
+      text: "양도 알림: [뮤지컬] 와일드 그레이 양도 요청이 들어왔습니다.",
+      date: "2024.01.13",
       isHighlighted: false,
-      type: "ticketing",
     },
   ]);
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
+
+  console.log("NotificationPage 렌더링됨");
 
   const handleCloseNotification = (notificationId: number) => {
     console.log("알림 삭제:", notificationId);
