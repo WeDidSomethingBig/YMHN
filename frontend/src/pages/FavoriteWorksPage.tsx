@@ -225,11 +225,7 @@ const EmptyState = styled.div`
 
 const FavoriteWorksPage = () => {
   const navigate = useNavigate();
-  const { userId } = useAuth();
-  const isLoggedIn = !!userId;
-
-  // console.log("FavoriteWorksPage 렌더링됨");
-
+  const { isLoggedIn } = useAuth();
   const [favoriteWorks, setFavoriteWorks] = useState<FavoriteWork[]>([]);
   const [loading, setLoading] = useState(true);
 
