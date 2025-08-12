@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import { useAuth } from "../contexts/AuthContext";
 import { UserService } from "../services/UserService";
 import type { UpdateUserInfoRequest } from "../services/UserService";
 import Modal from "../components/Modal";
@@ -137,6 +138,23 @@ const SubmitButton = styled.button`
 
 const InfoEditPage = () => {
   const navigate = useNavigate();
+  const { isLoggedIn } = useAuth();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
 
   console.log("InfoEditPage 렌더링됨");
 
@@ -157,12 +175,12 @@ const InfoEditPage = () => {
     isOpen: boolean;
     title: string;
     message: string;
-    type: 'success' | 'error' | 'warning';
+    type: "success" | "error" | "warning";
   }>({
     isOpen: false,
-    title: '',
-    message: '',
-    type: 'success'
+    title: "",
+    message: "",
+    type: "success",
   });
 
   // 페이지 진입 시 사용자 정보 가져오기
@@ -171,23 +189,23 @@ const InfoEditPage = () => {
       try {
         setLoading(true);
         setError(null);
-        
+
         const userInfo = await UserService.getMyInfo();
-        
+
         setFormData({
           name: userInfo.name,
           phone: userInfo.phone,
           password: "", // 비밀번호는 보안상 빈 값으로 설정
         });
       } catch (err: any) {
-        console.error('사용자 정보 조회 실패:', err);
-        setError(err.message || '사용자 정보를 불러오는데 실패했습니다.');
-        
+        console.error("사용자 정보 조회 실패:", err);
+        setError(err.message || "사용자 정보를 불러오는데 실패했습니다.");
+
         setModalConfig({
           isOpen: true,
-          title: '오류 발생',
-          message: err.message || '사용자 정보를 불러오는데 실패했습니다.',
-          type: 'error'
+          title: "오류 발생",
+          message: err.message || "사용자 정보를 불러오는데 실패했습니다.",
+          type: "error",
         });
       } finally {
         setLoading(false);
@@ -207,39 +225,38 @@ const InfoEditPage = () => {
   const handleSubmit = async () => {
     try {
       console.log("정보 수정 시작:", formData);
-      
+
       // 이름과 전화번호만 전송 (비밀번호는 제외)
       const updateData: UpdateUserInfoRequest = {
         name: formData.name,
-        phone: formData.phone
+        phone: formData.phone,
       };
-      
+
       await UserService.updateMyInfo(updateData);
-      
+
       console.log("정보 수정 성공!");
-      
+
       // 성공 모달 표시
       setModalConfig({
         isOpen: true,
-        title: '수정 완료',
-        message: '정보가 성공적으로 수정되었습니다.',
-        type: 'success'
+        title: "수정 완료",
+        message: "정보가 성공적으로 수정되었습니다.",
+        type: "success",
       });
-      
+
       // 2초 후 티켓팅 페이지로 이동
       setTimeout(() => {
         navigate("/ticketing");
       }, 2000);
-      
     } catch (error: any) {
       console.error("정보 수정 실패:", error);
-      
+
       // 에러 모달 표시
       setModalConfig({
         isOpen: true,
-        title: '수정 실패',
-        message: error.message || '정보 수정에 실패했습니다.',
-        type: 'error'
+        title: "수정 실패",
+        message: error.message || "정보 수정에 실패했습니다.",
+        type: "error",
       });
     }
   };
@@ -249,21 +266,19 @@ const InfoEditPage = () => {
   };
 
   const handleCloseModal = () => {
-    setModalConfig(prev => ({ ...prev, isOpen: false }));
+    setModalConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   // 스크롤 함수 (SignupPage와 동일)
   const scrollToInput = (ref: React.RefObject<HTMLInputElement | null>) => {
     setTimeout(() => {
-      ref.current?.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center',
-        inline: 'nearest'
+      ref.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest",
       });
     }, 300);
   };
-
-
 
   return (
     <PageContainer
@@ -293,21 +308,25 @@ const InfoEditPage = () => {
         </LogoSection>
 
         {loading ? (
-          <div style={{ 
-            textAlign: 'center', 
-            color: '#8b6852', 
-            padding: '40px 20px',
-            fontSize: '14px'
-          }}>
+          <div
+            style={{
+              textAlign: "center",
+              color: "#8b6852",
+              padding: "40px 20px",
+              fontSize: "14px",
+            }}
+          >
             사용자 정보를 불러오는 중...
           </div>
         ) : error ? (
-          <div style={{ 
-            textAlign: 'center', 
-            color: '#ff6b6b', 
-            padding: '40px 20px',
-            fontSize: '14px'
-          }}>
+          <div
+            style={{
+              textAlign: "center",
+              color: "#ff6b6b",
+              padding: "40px 20px",
+              fontSize: "14px",
+            }}
+          >
             {error}
           </div>
         ) : (
