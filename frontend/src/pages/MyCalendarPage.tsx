@@ -443,7 +443,20 @@ const generateWeekData = async (
 
 const MyCalendarPage = () => {
   const navigate = useNavigate();
-  const { userId } = useAuth();
+  const { isLoggedIn } = useAuth();
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
 
   // 오늘 날짜 계산
   const today = new Date();
