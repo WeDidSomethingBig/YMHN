@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { data, useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
+import { useAuth } from "../contexts/AuthContext";
 
 import myCalApiClient from "../services/MyCalendarApi";
 import type { DaySchedule, Schedule } from "../services/MyCalendarApi";

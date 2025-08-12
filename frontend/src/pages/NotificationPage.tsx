@@ -1,6 +1,9 @@
 import styled from "styled-components";
+
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
+import { useAuth } from "../contexts/AuthContext";
 import { useNotifications } from "../contexts/NotificationContext";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -92,7 +95,7 @@ const NotificationBody = styled.div`
   font-weight: 400;
   font-size: 13px;
   line-height: 18px;
-  color: #8B6852;
+  color: #8b6852;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -177,10 +180,10 @@ const NotificationPage = () => {
 
   const handleNotificationClick = (notification: any) => {
     console.log("알림 클릭:", notification);
-    
+
     // 알림을 읽음으로 표시
     markAsRead(notification.id);
-    
+
     // 알림 타입에 따라 다른 페이지로 이동
     if (notification.type === "ticketing") {
       navigate("/ticketing");
@@ -212,9 +215,7 @@ const NotificationPage = () => {
                 <NotificationContent
                   onClick={() => handleNotificationClick(notification)}
                 >
-                  <NotificationBody>
-                    {notification.body}
-                  </NotificationBody>
+                  <NotificationBody>{notification.body}</NotificationBody>
                   <NotificationTitle isHighlighted={!notification.isRead}>
                     {notification.title}
                   </NotificationTitle>

@@ -75,8 +75,12 @@ public class TicketService {
                 // 티켓 저장
                 Ticket ticket = Ticket.of(ocrResponseDto, s3key, member, session);
 
+                Performance performance = session.getPerformance();
+                String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+                String ticketUrl = s3Service.generatePresignedUrl(s3key);
+
                 // 성공 리스트에 추가
-                responseDto.addSuccessTicket(ticket, s3key);
+                responseDto.addSuccessTicket(ticket, s3key, posterUrl, ticketUrl);
             } catch (Exception e) {
                 // 실패 리스트에 추가
                 responseDto.addFailureTicket(receipt.getOriginalFilename(), e.getMessage());
@@ -115,8 +119,11 @@ public class TicketService {
                 preferredSession.updateStateToOwned();
                 preferredSessionRepository.save(preferredSession);
 
-                String ticketUrl = requestDto.getReceiptImg();
-                responseDto.addSuccessTicket(ticket, ticketUrl);
+                Performance performance = session.getPerformance();
+                String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
+                String ticketUrl = s3Service.generatePresignedUrl(requestDto.getReceiptImg());
+
+                responseDto.addSuccessTicket(ticket, requestDto.getReceiptImg(), posterUrl, ticketUrl);
             } catch (RuntimeException e) {
                 responseDto.addFailureTicket(requestDto.getCode(), e.getMessage());
             }
@@ -129,7 +136,8 @@ public class TicketService {
 
         List<TicketResponseDto> ticketResponseDtoList = new ArrayList<>();
         for (Ticket ticket : ownedTicketList) {
-            String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
+            Performance performance = ticket.getSession().getPerformance();
+            String ticketUrl = s3Service.generatePresignedUrl(performance.getPoster());
             ticketResponseDtoList.add(TicketResponseDto.of(ticket, ticketUrl));
         }
 
@@ -141,6 +149,7 @@ public class TicketService {
                 .orElseThrow(() -> new TicketException(ErrorCode.TICKET_NOT_FOUND));
 
         Performance performance = ticket.getSession().getPerformance();
+
         String posterUrl = s3Service.generatePresignedUrl(performance.getPoster());
         String ticketUrl = s3Service.generatePresignedUrl(ticket.getImg());
 
@@ -197,10 +206,10 @@ public class TicketService {
 
         // 티켓이 참조하는 스케줄이 있는지 확인
         Schedule schedule = ticket.getSchedule();
-        
+
         // 티켓 삭제
         ticketRepository.delete(ticket);
-        
+
         // 스케줄이 존재한다면 함께 삭제 (하나의 티켓이 하나의 스케줄을 생성하므로)
         if (schedule != null) {
             scheduleService.deleteSchedule(memberId, schedule.getId());
