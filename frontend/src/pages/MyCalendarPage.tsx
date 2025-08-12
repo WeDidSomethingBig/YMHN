@@ -7,7 +7,6 @@ import { useAuth } from "../contexts/AuthContext";
 
 import myCalApiClient from "../services/MyCalendarApi";
 import type { DaySchedule, Schedule } from "../services/MyCalendarApi";
-import { useAuth } from "../contexts/AuthContext";
 
 // Month Navigation
 const MonthNav = styled.div`

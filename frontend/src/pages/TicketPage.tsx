@@ -333,6 +333,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
 const TicketPage = () => {
   const navigate = useNavigate();
   const { userId } = useAuth();
+  const isLoggedIn = !!userId;
   
   // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
   const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {

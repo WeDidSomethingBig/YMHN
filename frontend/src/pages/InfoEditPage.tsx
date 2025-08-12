@@ -6,7 +6,6 @@ import { useAuth } from "../contexts/AuthContext";
 import { UserService } from "../services/UserService";
 import type { UpdateUserInfoRequest } from "../services/UserService";
 import Modal from "../components/Modal";
-import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
