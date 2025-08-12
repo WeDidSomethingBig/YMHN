@@ -9,6 +9,7 @@ import catGarbage from '/cat_garbage.svg';
 import chevronDown from '/Chevron_down.svg';
 import CommonButton from '../components/CommonButton';
 import { getTicketWishlist, deleteTicketWishlist, getOwnedTickets } from '../services/ticketApi';
+import Modal from '../components/Modal';
 
 const TabRow = styled.div`
   display: flex;
@@ -287,35 +288,46 @@ const UpcomingCard = styled.div<{ isClicked?: boolean }>`
     background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#FFF8E0'};
   }
 `;
+
 const UpcomingInfo = styled.div`
   flex: 1;
   padding: 16px 0 16px 24px;
+  min-width: 0; // 텍스트 오버플로우 방지
 `;
+
 const UpcomingTitle = styled.div`
   font-size: 16px;
   font-weight: 600;
   color: #8b6852;
   margin-bottom: 2px;
-  width: 265px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
+
 const UpcomingCast = styled.div`
   font-size: 16px;
   color: #8b6852;
   margin-bottom: 2px;
-  width: 265px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
+
 const UpcomingDate = styled.div`
   font-size: 16px;
   color: #8b6852;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
+
 const CatIcon = styled.div<{ active?: boolean }>`
   width: 36px;
   height: 54px;
   background: url(${catGarbage}) no-repeat center/contain;
-  position: absolute;
-  right: 16px;
-  top: 25px;
-  opacity: 1;
+  flex-shrink: 0; // 크기 고정
+  margin-right: 16px;
   cursor: pointer;
   transition: transform 0.2s ease;
 
@@ -357,6 +369,34 @@ const TicketPage = () => {
   const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
   const [ownedTicketsLoading, setOwnedTicketsLoading] = useState(false);
   const [ownedTicketsError, setOwnedTicketsError] = useState<string | null>(null);
+
+  // 모달 상태 관리
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error' | 'warning';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success'
+  });
+
+  // 모달 열기 함수
+  const openModal = (title: string, message: string, type: 'success' | 'error' | 'warning' = 'success') => {
+    setModalConfig({
+      isOpen: true,
+      title,
+      message,
+      type
+    });
+  };
+
+  // 모달 닫기 함수
+  const closeModal = () => {
+    setModalConfig(prev => ({ ...prev, isOpen: false }));
+  };
 
   // 날짜별 그룹핑
   const grouped = ownedTickets.reduce((acc, t) => {
@@ -490,33 +530,31 @@ const TicketPage = () => {
     }, 200);
   };
 
-  // 고양이 아이콘 클릭 핸들러 (삭제 확인)
+  // 고양이 아이콘 클릭 핸들러 (삭제)
   const handleCatIconClick = async (e: React.MouseEvent, itemId: number) => {
     e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
     
-    if (window.confirm('정말로 삭제하시겠습니까?')) {
-      try {
-        console.log('🗑️ 삭제할 아이템 ID:', itemId);
-        
-        // 삭제 API 호출
-        await deleteTicketWishlist(itemId);
-        
-        // 삭제 성공 시 목록에서 제거
-        setUpcomingTickets(prev => prev.filter(item => item.id !== itemId));
-        
-        alert('삭제되었습니다.');
-      } catch (error: any) {
-        console.error('❌ 삭제 실패:', error);
-        
-        // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-        if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
-          console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
-          window.location.href = 'https://ymhn.site/login';
-          return;
-        }
-        
-        alert('삭제에 실패했습니다.');
+    try {
+      console.log('🗑️ 삭제할 아이템 ID:', itemId);
+      
+      // 삭제 API 호출
+      await deleteTicketWishlist(itemId);
+      
+      // 삭제 성공 시 목록에서 제거
+      setUpcomingTickets(prev => prev.filter(item => item.id !== itemId));
+      
+      openModal('삭제 완료', '예매 예정 티켓이 삭제되었습니다.', 'success');
+    } catch (error: any) {
+      console.error('❌ 삭제 실패:', error);
+      
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
+        window.location.href = 'https://ymhn.site/login';
+        return;
       }
+      
+      openModal('삭제 실패', '예매 예정 티켓 삭제에 실패했습니다.', 'error');
     }
   };
 
@@ -676,11 +714,20 @@ const TicketPage = () => {
             >
               <img src={chevronDown} alt="더보기" />
             </ChevronButton>
-          )}
-        </>
-      )}
-    </PageContainer>
-  );
-};
+                     )}
+         </>
+       )}
+       
+       {/* Modal 컴포넌트 */}
+       <Modal
+         isOpen={modalConfig.isOpen}
+         onClose={closeModal}
+         title={modalConfig.title}
+         message={modalConfig.message}
+         type={modalConfig.type}
+       />
+     </PageContainer>
+   );
+ };
 
 export default TicketPage;
