@@ -6,6 +6,7 @@ import { useSwipeable } from "react-swipeable";
 
 import myCalApiClient from "../services/MyCalendarApi";
 import type { DaySchedule, Schedule } from "../services/MyCalendarApi";
+import { useAuth } from "../contexts/AuthContext";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -442,6 +443,7 @@ const generateWeekData = async (
 
 const MyCalendarPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
 
   // 오늘 날짜 계산
   const today = new Date();
@@ -745,6 +747,7 @@ const MyCalendarPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

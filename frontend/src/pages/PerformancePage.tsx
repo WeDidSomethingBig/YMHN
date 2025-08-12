@@ -10,6 +10,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { performanceService } from "../services/PerformanceService";
 import type { PerformanceSearchResponse } from "../services/PerformanceService";
+import { useAuth } from "../contexts/AuthContext";
 
 const PerformancePage = () => {
   const [mainTab, setMainTab] = useState<"뮤지컬" | "연극">("뮤지컬");
@@ -28,6 +29,7 @@ const PerformancePage = () => {
   const [hasMore, setHasMore] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
+  const { userId } = useAuth();
 
   // 카테고리에 따른 API 파라미터 생성
   const getApiParams = () => {
@@ -174,6 +176,7 @@ const PerformancePage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

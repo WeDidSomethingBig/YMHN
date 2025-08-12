@@ -9,6 +9,7 @@ import catGarbage from '/cat_garbage.svg';
 import chevronDown from '/Chevron_down.svg';
 import CommonButton from '../components/CommonButton';
 import { getTicketWishlist, deleteTicketWishlist, getOwnedTickets } from '../services/ticketApi';
+import { useAuth } from '../contexts/AuthContext';
 
 const TabRow = styled.div`
   display: flex;
@@ -332,6 +333,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
   
   // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
   const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {
@@ -535,6 +537,7 @@ const TicketPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

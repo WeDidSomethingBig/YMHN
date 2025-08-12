@@ -1,8 +1,16 @@
 import PageContainer from '../components/Layout/PageContainer';
+import { useAuth } from '../contexts/AuthContext';
 
 const HomePage = () => {
+  const { userId } = useAuth();
+  
   return (
-    <PageContainer>
+    <PageContainer
+      isLoggedIn={!!userId}
+      onNotificationClick={() => {}}
+      onInfoManagementClick={() => {}}
+      onFavoriteWorksClick={() => {}}
+    >
       {/* 기존 MainSection 내부 내용만 이곳에 */}
     </PageContainer>
   );

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import favWorksApiClient from "../services/FavoriteWorksApi";
 import type { FavoriteWork } from "../services/FavoriteWorksApi";
+import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -224,6 +225,7 @@ const EmptyState = styled.div`
 
 const FavoriteWorksPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
 
   // console.log("FavoriteWorksPage 렌더링됨");
 
@@ -264,6 +266,7 @@ const FavoriteWorksPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

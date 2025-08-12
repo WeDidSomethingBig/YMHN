@@ -5,6 +5,7 @@ import PageContainer from "../components/Layout/PageContainer";
 import { UserService } from "../services/UserService";
 import type { UpdateUserInfoRequest } from "../services/UserService";
 import Modal from "../components/Modal";
+import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -137,6 +138,7 @@ const SubmitButton = styled.button`
 
 const InfoEditPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
 
   console.log("InfoEditPage 렌더링됨");
 
@@ -269,6 +271,7 @@ const InfoEditPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
