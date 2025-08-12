@@ -160,19 +160,33 @@ const Header = ({
     navigate("/");
   };
 
+  const handleNotificationClick = () => {
+    if (isLoggedIn) {
+      // 로그인된 경우 알림 기능
+      onNotificationClick?.();
+    } else {
+      // 로그인되지 않은 경우 about 페이지로 이동
+      navigate("/about");
+    }
+  };
+
   return (
     <>
       <HeaderContainer>
         <Side>
-          <NotificationIcon onClick={onNotificationClick} aria-label="알림">
+          <NotificationIcon onClick={handleNotificationClick} aria-label={isLoggedIn ? "알림" : "정보"}>
             <img
               src={
-                hasNotification ? "/bell_notification.svg" : "/bell_default.svg"
+                isLoggedIn && hasNotification 
+                  ? "/bell_notification.svg" 
+                  : isLoggedIn 
+                    ? "/bell_default.svg" 
+                    : "/AboutIcon.svg"
               }
-              alt="알림"
+              alt={isLoggedIn ? "알림" : "정보"}
               style={{ width: 24, height: 24, objectFit: "contain" }}
             />
-            {notificationCount > 0 && (
+            {isLoggedIn && notificationCount > 0 && (
               <NotificationBadge>
                 {notificationCount > 99 ? '99+' : notificationCount}
               </NotificationBadge>

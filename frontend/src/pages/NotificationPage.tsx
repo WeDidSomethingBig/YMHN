@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useAuth } from "../contexts/AuthContext";
 import { useNotifications } from "../contexts/NotificationContext";
+import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -167,6 +168,7 @@ const EmptyState = styled.div`
 const NotificationPage = () => {
   const navigate = useNavigate();
   const { notifications, removeNotification, markAsRead } = useNotifications();
+  const { userId } = useAuth();
 
   console.log("NotificationPage 렌더링됨");
   console.log("현재 알림 목록:", notifications);
@@ -198,6 +200,7 @@ const NotificationPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

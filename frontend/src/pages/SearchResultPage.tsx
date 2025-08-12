@@ -6,6 +6,7 @@ import SearchBar from "../components/SearchBar";
 import SearchTabs from "../components/SearchTabs";
 import SearchResultCard from "../components/SearchResultCard";
 import { TicketingService, type TicketingPerformanceRO } from "../services/TicketingService";
+import { useAuth } from "../contexts/AuthContext";
 
 const SeparatorLine = styled.div`
   width: 100%;
@@ -24,6 +25,7 @@ const SearchResultPage = () => {
   const [searchSource, setSearchSource] = useState<"ticketing" | "performance">("performance");
   const navigate = useNavigate();
   const location = useLocation();
+  const { userId } = useAuth();
 
   // URL state에서 검색어와 검색 소스 가져오기
   useEffect(() => {
@@ -73,6 +75,7 @@ const SearchResultPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

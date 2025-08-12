@@ -6,6 +6,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { UserService } from "../services/UserService";
 import type { UpdateUserInfoRequest } from "../services/UserService";
 import Modal from "../components/Modal";
+import { useAuth } from "../contexts/AuthContext";
 
 const PageWrapper = styled.div`
   position: relative;
@@ -138,23 +139,7 @@ const SubmitButton = styled.button`
 
 const InfoEditPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalMessage, setModalMessage] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-
-  // 로그인 상태 체크 및 리다이렉트
-  useEffect(() => {
-    if (!isLoggedIn) {
-      navigate("/login");
-      return;
-    }
-  }, [isLoggedIn, navigate]);
-
-  // 로그인되지 않은 경우 렌더링하지 않음
-  if (!isLoggedIn) {
-    return null;
-  }
+  const { userId } = useAuth();
 
   console.log("InfoEditPage 렌더링됨");
 
@@ -284,6 +269,7 @@ const InfoEditPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}

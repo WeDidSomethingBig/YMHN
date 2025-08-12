@@ -84,6 +84,7 @@ function App() {
                 <Route path="/info-edit" element={<InfoEditPage />} />
                 <Route path="/favorite-works" element={<FavoriteWorksPage />} />
                 <Route path="/notifications" element={<NotificationPage />} />
+                <Route path="/about" element={<AboutPage />} />
                 <Route
                   path="/ticketing/:ticketingId"
                   element={<TicketingDetailPage />}

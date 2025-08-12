@@ -1,19 +1,15 @@
-import styled from "styled-components";
-import PageContainer from "../components/Layout/PageContainer";
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
-import ticketYellow from "/ticket_yellow.svg";
-import ticketGray from "/ticket_gray.svg";
-import ticketPink from "/ticket_pink.svg";
-import catGarbage from "/cat_garbage.svg";
-import chevronDown from "/Chevron_down.svg";
-import CommonButton from "../components/CommonButton";
-import {
-  getTicketWishlist,
-  deleteTicketWishlist,
-  getOwnedTickets,
-} from "../services/ticketApi";
+import styled from 'styled-components';
+import PageContainer from '../components/Layout/PageContainer';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ticketYellow from '/ticket_yellow.svg';
+import ticketGray from '/ticket_gray.svg';
+import ticketPink from '/ticket_pink.svg';
+import catGarbage from '/cat_garbage.svg';
+import chevronDown from '/Chevron_down.svg';
+import CommonButton from '../components/CommonButton';
+import { getTicketWishlist, deleteTicketWishlist, getOwnedTickets } from '../services/ticketApi';
+import { useAuth } from '../contexts/AuthContext';
 
 const TabRow = styled.div`
   display: flex;
@@ -336,19 +332,18 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
-  const [activeTab, setActiveTab] = useState<"owned" | "wishlist">("owned");
-  const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
-  const [wishlistTickets, setWishlistTickets] = useState<TicketWishlistItem[]>(
-    []
-  );
-  const [loading, setLoading] = useState(true);
-  const [expandedTickets, setExpandedTickets] = useState<Set<number>>(
-    new Set()
-  );
-  const [sort, setSort] = useState<"날짜순" | "공연명순">(() => {
-    const savedSort = sessionStorage.getItem("ticketPageSort");
-    return (savedSort as "날짜순" | "공연명순") || "날짜순";
+  const { userId } = useAuth();
+  
+  // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
+  const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {
+    const savedTab = sessionStorage.getItem('ticketPageTab');
+    return (savedTab as '보유 티켓' | '예매 예정') || '보유 티켓';
+  });
+  
+  // 세션스토리지에서 정렬 상태 복원, 없으면 기본값 '날짜순'
+  const [sort, setSort] = useState<'날짜순' | '공연명순'>(() => {
+    const savedSort = sessionStorage.getItem('ticketPageSort');
+    return (savedSort as '날짜순' | '공연명순') || '날짜순';
   });
   const [clickedCard, setClickedCard] = useState<number | null>(null);
 
@@ -580,6 +575,7 @@ const TicketPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
