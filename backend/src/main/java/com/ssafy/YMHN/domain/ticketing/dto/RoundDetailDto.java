@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class RoundDetailDto {
     private Long roundId;
     private Long roundNum;
-    private LocalDateTime ticketingDatetime;
-    private LocalDateTime openStart;
-    private LocalDateTime openEnd;
+    private String ticketingDatetime;
+    private String openStart;
+    private String openEnd;
 } 

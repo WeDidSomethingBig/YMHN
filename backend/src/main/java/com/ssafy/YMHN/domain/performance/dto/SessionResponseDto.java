@@ -17,7 +17,7 @@ public class SessionResponseDto {
     private String actorList;
     private String datetime;
 
-    public static SessionResponseDto of(Session session) {
+    public static SessionResponseDto of(Session session, String posterUrl) {
         LocalDateTime sessionDateTime = session.getDatetime();
         
         // 한국어 날짜 형식으로 포맷팅
@@ -26,7 +26,7 @@ public class SessionResponseDto {
         
         return SessionResponseDto.builder()
                 .sessionId(session.getId())
-                .poster(session.getPerformance().getPoster())
+                .poster(posterUrl)
                 .name(session.getPerformance().getName())
                 .actorList(session.getPerformance().getCast())
                 .datetime(formattedDateTime)
