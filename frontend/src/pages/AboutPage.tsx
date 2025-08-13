@@ -120,7 +120,7 @@ const AboutPage = () => {
     // 페이지 로드 시 About.gif 재생
     const gifTimer = setTimeout(() => {
       setShowGif(false);
-    }, 4600); // 3초 후 gif 숨김
+    }, 4550); // 3초 후 gif 숨김
 
     // gif 재생 완료 후 설명 시작
     const startTimer = setTimeout(() => {
