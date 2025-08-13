@@ -1,6 +1,7 @@
 package com.ssafy.YMHN.domain.schedule.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.schedule.dto.*;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
@@ -109,8 +110,8 @@ public class ScheduleService {
         });
 
         // sessionId가 없는 스케줄들 추가
-        schedulesWithoutSession.forEach(schedule -> 
-            result.add(ScheduleResponseDto.from(schedule))
+        schedulesWithoutSession.forEach(schedule ->
+                result.add(ScheduleResponseDto.from(schedule))
         );
 
         return result;
@@ -248,6 +249,12 @@ public class ScheduleService {
         Schedule schedule = Schedule.of(member, ticket);
         scheduleRepository.save(schedule);
         return schedule;
+    }
+
+    @Transactional
+    public void createTicketingSchedule(Member member, Round round) {
+        Schedule schedule = Schedule.of(member, round);
+        scheduleRepository.save(schedule);
     }
 
     // 개인 일정 수정
