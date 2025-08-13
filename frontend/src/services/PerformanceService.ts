@@ -138,6 +138,19 @@ class PerformanceService {
     }
   }
 
+  async searchPerformancesByName(name: string): Promise<PerformanceSearchResponse> {
+    try {
+      const data = await apiClient.searchPerformances({
+        type: 'name',
+        query: name
+      });
+      return data;
+    } catch (error) {
+      console.error('Error searching performances by name:', error);
+      throw error;
+    }
+  }
+
   async getTop5Performances(): Promise<PerformanceSearchResponse> {
     try {
       const data = await this.searchPerformances({
