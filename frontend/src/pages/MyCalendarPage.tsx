@@ -188,11 +188,12 @@ const MonthEventIndicator = styled.div<{ color: string }>`
 
 // Schedule Section
 const ScheduleSection = styled.div`
-  background: #fffdf7;
   flex: 1;
+  height: 100%;
 `;
 
 const ScheduleHeader = styled.div`
+  background: #fffdf7;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -217,6 +218,7 @@ const AddButton = styled.img`
 const ScheduleList = styled.div`
   display: flex;
   flex-direction: column;
+  padding-bottom: 36px;
 `;
 
 const ScheduleItem = styled.div`
@@ -876,7 +878,13 @@ const MyCalendarPage = () => {
           <AddButton
             src="/plus_icon.svg"
             alt="Add"
-            onClick={() => navigate(`/schedule-form?date=${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`)}
+            onClick={() =>
+              navigate(
+                `/schedule-form?date=${currentYear}-${String(
+                  currentMonth
+                ).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`
+              )
+            }
           />
         </ScheduleHeader>
 
