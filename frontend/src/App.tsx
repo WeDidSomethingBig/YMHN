@@ -7,7 +7,10 @@ import {
 import { ThemeProvider } from "styled-components";
 import { GlobalStyles, theme } from "./styles/GlobalStyles";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { NotificationProvider, useNotifications } from "./contexts/NotificationContext";
+import {
+  NotificationProvider,
+  useNotifications,
+} from "./contexts/NotificationContext";
 import { useEffect } from "react";
 
 // 간단한 캐시 디버거 초기화 (개발 환경에서만)
@@ -41,9 +44,10 @@ const ContextConnector = ({ children }: { children: React.ReactNode }) => {
   const { setCurrentUserId } = useNotifications();
 
   useEffect(() => {
-    console.log('ContextConnector: 사용자 ID 변경 감지:', userId);
-    setCurrentUserId(userId);
-  }, [userId, setCurrentUserId]);
+    if (userId !== prevUserId.current) {
+      prevUserId.current = userId;
+    }
+  }, [userId]);
 
   return <>{children}</>;
 };
@@ -62,17 +66,32 @@ function App() {
                 <Route path="/signup" element={<SignupPage />} />
                 {/* 데모용: 개인 일정 등록/수정 페이지 */}
                 <Route path="/schedule-form" element={<ScheduleFormPage />} />
-                <Route path="/schedule-form/:id" element={<ScheduleFormPage />} />
+                <Route
+                  path="/schedule-form/:id"
+                  element={<ScheduleFormPage />}
+                />
 
                 {/* 보호된 라우트 */}
                 <Route path="/" element={<TicketingPage />} />
                 <Route path="/ticketing" element={<TicketingPage />} />
                 <Route path="/performances" element={<PerformancePage />} />
-                <Route path="/performances/:id" element={<PerformanceDetailPage />} />
-                <Route path="/performance/:id" element={<PerformanceDetailPage />} />
+                <Route
+                  path="/performances/:id"
+                  element={<PerformanceDetailPage />}
+                />
+                <Route
+                  path="/performance/:id"
+                  element={<PerformanceDetailPage />}
+                />
                 <Route path="/tickets" element={<TicketPage />} />
-                <Route path="/ticket-detail/:id" element={<TicketDetailPage />} />
-                <Route path="/register-ticket" element={<RegisterTicketPage />} />
+                <Route
+                  path="/ticket-detail/:id"
+                  element={<TicketDetailPage />}
+                />
+                <Route
+                  path="/register-ticket"
+                  element={<RegisterTicketPage />}
+                />
                 <Route path="/schedules" element={<MyCalendarPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/search" element={<SearchResultPage />} />
@@ -80,7 +99,10 @@ function App() {
                   path="/ticketing/:ticketingId"
                   element={<TicketingDetailPage />}
                 />
-                <Route path="/viewing/:viewingId" element={<ViewingDetailPage />} />
+                <Route
+                  path="/viewing/:viewingId"
+                  element={<ViewingDetailPage />}
+                />
                 <Route path="/info-edit" element={<InfoEditPage />} />
                 <Route path="/favorite-works" element={<FavoriteWorksPage />} />
                 <Route path="/notifications" element={<NotificationPage />} />

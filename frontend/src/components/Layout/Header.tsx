@@ -41,7 +41,7 @@ const NotificationBadge = styled.div`
   position: absolute;
   top: -2px;
   right: -2px;
-  background: #EC5655;
+  background: #ec5655;
   color: white;
   border-radius: 50%;
   min-width: 16px;
@@ -156,7 +156,6 @@ const Header = ({
   };
 
   const handleLogoClick = () => {
-    console.log("로고 클릭 - 홈페이지로 이동");
     navigate("/");
   };
 
@@ -174,21 +173,24 @@ const Header = ({
     <>
       <HeaderContainer>
         <Side>
-          <NotificationIcon onClick={handleNotificationClick} aria-label={isLoggedIn ? "알림" : "정보"}>
+          <NotificationIcon
+            onClick={handleNotificationClick}
+            aria-label={isLoggedIn ? "알림" : "정보"}
+          >
             <img
               src={
-                isLoggedIn && hasNotification 
-                  ? "/bell_notification.svg" 
-                  : isLoggedIn 
-                    ? "/bell_default.svg" 
-                    : "/AboutIcon.svg"
+                isLoggedIn && hasNotification
+                  ? "/bell_notification.svg"
+                  : isLoggedIn
+                  ? "/bell_default.svg"
+                  : "/AboutIcon.svg"
               }
               alt={isLoggedIn ? "알림" : "정보"}
               style={{ width: 24, height: 24, objectFit: "contain" }}
             />
             {isLoggedIn && notificationCount > 0 && (
               <NotificationBadge>
-                {notificationCount > 99 ? '99+' : notificationCount}
+                {notificationCount > 99 ? "99+" : notificationCount}
               </NotificationBadge>
             )}
           </NotificationIcon>

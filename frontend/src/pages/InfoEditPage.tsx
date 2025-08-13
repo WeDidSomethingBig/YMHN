@@ -156,8 +156,6 @@ const InfoEditPage = () => {
     return null;
   }
 
-  console.log("InfoEditPage 렌더링됨");
-
   // refs for input fields
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -224,40 +222,12 @@ const InfoEditPage = () => {
 
   const handleSubmit = async () => {
     try {
-      console.log("정보 수정 시작:", formData);
-
-      // 이름과 전화번호만 전송 (비밀번호는 제외)
-      const updateData: UpdateUserInfoRequest = {
-        name: formData.name,
-        phone: formData.phone,
-      };
-
-      await UserService.updateMyInfo(updateData);
-
-      console.log("정보 수정 성공!");
-
-      // 성공 모달 표시
-      setModalConfig({
-        isOpen: true,
-        title: "수정 완료",
-        message: "정보가 성공적으로 수정되었습니다.",
-        type: "success",
-      });
-
-      // 2초 후 티켓팅 페이지로 이동
-      setTimeout(() => {
-        navigate("/ticketing");
-      }, 2000);
-    } catch (error: any) {
+      await UserService.updateMyInfo(formData);
+      // 성공 시 홈페이지로 이동
+      navigate("/");
+    } catch (error) {
       console.error("정보 수정 실패:", error);
-
-      // 에러 모달 표시
-      setModalConfig({
-        isOpen: true,
-        title: "수정 실패",
-        message: error.message || "정보 수정에 실패했습니다.",
-        type: "error",
-      });
+      setError("정보 수정에 실패했습니다.");
     }
   };
 

@@ -229,16 +229,14 @@ const LoginPage = () => {
       const response = await loginApi(loginData);
 
       if (response.status === "201 CREATED") {
-        console.log("🎉 로그인 성공! 홈페이지로 이동합니다.");
-        
         // 사용자 ID 설정 (API 응답에서 가져오거나 이메일을 ID로 사용)
         const userId = email.trim();
         setUserId(userId);
-        
+
         // AuthContext 업데이트 (API에서 받은 name 전달)
         const userName = response.result?.name; // 안전한 접근
         await login(email.trim(), password, userName);
-        
+
         // 로그인 성공 시 홈페이지로 이동
         navigate("/");
       } else {
@@ -259,7 +257,7 @@ const LoginPage = () => {
 
   const handleForgotPassword = () => {
     // 비밀번호 찾기 로직 구현
-    console.log("Forgot password clicked");
+    navigate("/forgot-password");
   };
 
   const handleSignup = () => {

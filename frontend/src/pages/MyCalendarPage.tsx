@@ -700,7 +700,6 @@ const MyCalendarPage = () => {
   };
 
   const handleScheduleItemClick = (schedule: any) => {
-    // console.log(schedule);
     if (schedule.action === "티켓팅") {
       navigate("/ticketing/" + schedule.roundId);
     } else if (schedule.action === "양도") {
