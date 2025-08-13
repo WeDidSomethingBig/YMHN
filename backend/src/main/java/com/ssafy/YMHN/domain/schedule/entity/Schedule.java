@@ -81,4 +81,14 @@ public class Schedule extends BaseEntity {
                 .member(member)
                 .build();
     }
+
+    public static Schedule of(Member member, Round round) {
+        return Schedule.builder()
+                .datetime(round.getTicketingDatetime())
+                .content(round.getPerformance().getName())
+                .type(ScheduleType.TICKETING)
+                .round(round)
+                .member(member)
+                .build();
+    }
 }

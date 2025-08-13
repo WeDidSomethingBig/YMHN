@@ -9,9 +9,11 @@ import com.ssafy.YMHN.domain.performance.repository.RoundRepository;
 import com.ssafy.YMHN.domain.performance.repository.CastRepository;
 import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
 import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
+import com.ssafy.YMHN.domain.schedule.service.ScheduleService;
 import com.ssafy.YMHN.global.exception.ErrorCode;
 import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.service.S3Service;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,6 +32,7 @@ public class PerformanceService {
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredSessionRepository preferredSessionRepository;
+    private final ScheduleService scheduleService;
     private final S3Service s3Service;
 
     public PerformanceListResponse searchPerformances(PerformanceSearchRequest request) {
@@ -232,7 +235,7 @@ public class PerformanceService {
     public PerformanceRecommendationResponse getRecommendedPerformances() {
         // 관리자가 선정한 추천 공연 5개 (ID: 1,2,3,4,5)
         List<Long> recommendedIds = Arrays.asList(1038L, 998L, 849L, 619L, 404L, 977L, 992L);
-        
+
         List<Performance> recommendedPerformances = performanceRepository.findAllById(recommendedIds);
 
         List<PerformanceResponse> performanceResponses = recommendedPerformances.stream()
@@ -266,12 +269,18 @@ public class PerformanceService {
     }
 
     // 선호 공연 등록
+    @Transactional
     public void insertPreferencePerformance(Member member, Long performanceId) {
         Performance performance = performanceRepository.findById(performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
         if (preferredPerformanceRepository.existsByMemberIdAndPerformanceId(member.getId(), performanceId)) {
             throw new PerformanceException(ErrorCode.PERFORMANCE_ALREADY_EXISTS);
+        }
+
+        List<Round> roundList = roundRepository.findByPerformanceId(performanceId);
+        for (Round round : roundList) {
+            scheduleService.createTicketingSchedule(member, round);
         }
 
         PreferredPerformance preferredPerformance = PreferredPerformance.builder()
@@ -287,8 +296,12 @@ public class PerformanceService {
         PreferredPerformance preferredPerformance = preferredPerformanceRepository.findByMemberIdAndPerformanceId(member.getId(), performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
 
-        preferredPerformanceRepository.delete(preferredPerformance);
+        List<Round> roundList = roundRepository.findByPerformanceId(performanceId);
+        for (Round round : roundList) {
+            scheduleService.deleteTicketingSchedule(round);
+        }
 
+        preferredPerformanceRepository.delete(preferredPerformance);
     }
 
     // 공연의 세션 리스트 조회

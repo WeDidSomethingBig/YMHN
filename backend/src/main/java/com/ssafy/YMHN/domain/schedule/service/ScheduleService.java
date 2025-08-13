@@ -1,6 +1,7 @@
 package com.ssafy.YMHN.domain.schedule.service;
 
 import com.ssafy.YMHN.domain.member.entity.Member;
+import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.schedule.dto.*;
 import com.ssafy.YMHN.domain.schedule.entity.Schedule;
 import com.ssafy.YMHN.domain.schedule.entity.ScheduleType;
@@ -9,6 +10,7 @@ import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -109,8 +111,8 @@ public class ScheduleService {
         });
 
         // sessionId가 없는 스케줄들 추가
-        schedulesWithoutSession.forEach(schedule -> 
-            result.add(ScheduleResponseDto.from(schedule))
+        schedulesWithoutSession.forEach(schedule ->
+                result.add(ScheduleResponseDto.from(schedule))
         );
 
         return result;
@@ -250,6 +252,12 @@ public class ScheduleService {
         return schedule;
     }
 
+    @Transactional
+    public void createTicketingSchedule(Member member, Round round) {
+        Schedule schedule = Schedule.of(member, round);
+        scheduleRepository.save(schedule);
+    }
+
     // 개인 일정 수정
     @Transactional
     public void updatePersonalSchedule(Long memberId, Long scheduleId, PersonalScheduleUpdateRequestDto requestDto) {
@@ -267,6 +275,14 @@ public class ScheduleService {
     public void deleteSchedule(Long memberId, Long scheduleId) {
         Schedule schedule = scheduleRepository.findByIdAndMemberId(scheduleId, memberId)
                 .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+
+        scheduleRepository.delete(schedule);
+    }
+
+    @Transactional
+    public void deleteTicketingSchedule(Round round) {
+        Schedule schedule = scheduleRepository.findByRound(round)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
         scheduleRepository.delete(schedule);
     }

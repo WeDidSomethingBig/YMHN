@@ -1,53 +1,18 @@
-import styled, { keyframes, css } from 'styled-components';
+import styled from 'styled-components';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { performanceService } from '../services/PerformanceService';
 import type { PerformanceRecommendationResponse } from '../services/PerformanceService';
 
-const WaveCarousel = styled.div`
-  width: 100vw;
-  overflow: hidden;
+const CarouselContainer = styled.div`
+  width: 100%;
   position: relative;
   background: none;
-  margin: 0.5rem 0 1.5rem 0; /* 상단 마진을 줄임 */
-  padding: 32px 0;
-`;
-
-const moveTrack = keyframes`
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-`;
-
-const WaveTrack = styled.div`
+  margin: 0.5rem 0 1rem 0;
+  padding: 20px 0;
   display: flex;
-  width: 200%;
-  animation: ${moveTrack} 10s linear infinite;
-`;
-
-const waveY = (idx: number) => keyframes`
-  0% { transform: translateY(0); }
-  20% { transform: translateY(${Math.sin(idx * 0.7) * 32}px); }
-  50% { transform: translateY(0); }
-  80% { transform: translateY(${-Math.sin(idx * 0.7) * 32}px); }
-  100% { transform: translateY(0); }
-`;
-
-const Poster = styled.img<{ idx: number }>`
-  width: 7.5rem;
-  height: 9.375rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 0.4375rem 0.25rem rgba(0,0,0,0.5);
-  object-fit: cover;
-  margin: 0 1.2rem;
-  opacity: 0.9;
-  animation: ${({ idx }) => css`${waveY(idx)} 2.5s ease-in-out infinite`};
-  cursor: pointer;
-  @media (max-width: 360px) {
-    width: 6.5rem;
-    height: 8rem;
-    margin: 0 0.7rem;
-    border-radius: 1.25rem;
-  }
+  flex-direction: column;
+  align-items: center;
 `;
 
 const Title = styled.div`
@@ -56,10 +21,85 @@ const Title = styled.div`
   color: #8B6852;
   margin-bottom: 0.75rem;
   margin-top: 10px;
-  margin-left: 20px; /* 좌측 여백 추가 */
+  margin-left: 20px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  align-self: flex-start;
+`;
+
+const CarouselWrapper = styled.div`
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+
+const Poster = styled.img`
+  width: 12rem;
+  height: 15rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 0.4375rem 0.25rem rgba(0,0,0,0.5);
+  object-fit: cover;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.05);
+  }
+  
+  @media (max-width: 360px) {
+    width: 10.5rem;
+    height: 13rem;
+    border-radius: 1.25rem;
+  }
+`;
+
+const NavigationButton = styled.button<{ direction: 'left' | 'right' }>`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${props => props.direction === 'left' ? 'left: calc(50% - 6rem - 75px);' : 'right: calc(50% - 6rem - 75px);'}
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #8b6852;
+  transition: all 0.2s ease;
+  z-index: 1000;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  
+  &:hover {
+    background: #e0e0e0;
+    transform: translateY(-50%) scale(1.1);
+  }
+  
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: translateY(-50%) scale(1);
+  }
+  
+  &:focus {
+    outline: 2px solid #8b6852;
+    outline-offset: 2px;
+  }
 `;
 
 const LoadingText = styled.div`
@@ -81,6 +121,7 @@ const PickCarousel = () => {
   const [recommendations, setRecommendations] = useState<Array<{id: number, name: string, poster: string}>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     const fetchRecommendations = async () => {
@@ -90,7 +131,6 @@ const PickCarousel = () => {
         const response: PerformanceRecommendationResponse = await performanceService.getPerformanceRecommendation();
         
         if (response.result && response.result.recommendationList) {
-          // API 응답 데이터를 컴포넌트에서 사용하는 형태로 변환
           const transformedData = response.result.recommendationList.map(item => ({
             id: item.id,
             name: item.name,
@@ -110,49 +150,77 @@ const PickCarousel = () => {
     fetchRecommendations();
   }, []);
 
-  const posters = [...recommendations, ...recommendations];
+  const handlePrevious = () => {
+    const newIndex = currentIndex === 0 ? recommendations.length - 1 : currentIndex - 1;
+    setCurrentIndex(newIndex);
+  };
+
+  const handleNext = () => {
+    const newIndex = currentIndex === recommendations.length - 1 ? 0 : currentIndex + 1;
+    setCurrentIndex(newIndex);
+  };
 
   if (loading) {
     return (
-      <div style={{width:'100vw', overflow:'hidden'}}>
+      <CarouselContainer>
         <Title>
           연뮤덕 Pick <span role="img" aria-label="paw">🐾</span>
         </Title>
         <LoadingText>추천 공연을 불러오는 중...</LoadingText>
-      </div>
+      </CarouselContainer>
     );
   }
 
   if (error || recommendations.length === 0) {
     return (
-      <div style={{width:'100vw', overflow:'hidden'}}>
+      <CarouselContainer>
         <Title>
           연뮤덕 Pick <span role="img" aria-label="paw">🐾</span>
         </Title>
         <ErrorText>추천 공연을 불러올 수 없습니다.</ErrorText>
-      </div>
+      </CarouselContainer>
     );
   }
 
+  const currentPick = recommendations[currentIndex];
+
   return (
-    <div style={{width:'100vw', overflow:'hidden'}}>
+    <CarouselContainer>
       <Title>
         연뮤덕 Pick <span role="img" aria-label="paw">🐾</span>
       </Title>
-      <WaveCarousel>
-        <WaveTrack>
-          {posters.map((pick, idx) => (
-            <Poster
-              key={idx + pick.id}
-              src={pick.poster}
-              alt={pick.name}
-              idx={idx}
-              onClick={() => navigate(`/performances/${pick.id}`)}
-            />
-          ))}
-        </WaveTrack>
-      </WaveCarousel>
-    </div>
+      <CarouselWrapper>
+        <NavigationButton 
+          direction="left" 
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handlePrevious();
+          }}
+          disabled={recommendations.length <= 1}
+        >
+          ‹
+        </NavigationButton>
+        
+        <Poster
+          src={currentPick.poster}
+          alt={currentPick.name}
+          onClick={() => navigate(`/performances/${currentPick.id}`)}
+        />
+        
+        <NavigationButton 
+          direction="right" 
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleNext();
+          }}
+          disabled={recommendations.length <= 1}
+        >
+          ›
+        </NavigationButton>
+      </CarouselWrapper>
+    </CarouselContainer>
   );
 };
 
