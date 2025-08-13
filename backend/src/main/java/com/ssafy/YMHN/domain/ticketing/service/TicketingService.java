@@ -70,7 +70,7 @@ public class TicketingService {
     }
 
     private PerformanceRoundDto convertToPerformanceRoundDto(Round round, Long memberId) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) HH:mm");
         Performance performance = round.getPerformance();
 
         // isPreferred 정보 확인 - 비회원이거나 선호하지 않으면 false
@@ -121,7 +121,7 @@ public class TicketingService {
     }
 
     private RoundDetailDto convertToRoundDetailDto(Round round) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) HH:mm");
 
         return RoundDetailDto.builder()
                 .roundId(round.getId())
@@ -183,7 +183,7 @@ public class TicketingService {
     }
 
     private SessionDto convertToSessionDto(Session session, Long memberId) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) hh:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd (E) HH:mm");
         // 배우 이름 목록을 쉼표로 구분된 문자열로 변환
         String actorList = session.getCasts().stream()
                 .map(Cast::getActor)
@@ -220,8 +220,6 @@ public class TicketingService {
 
         // ocr 서버 호출
         CastingOCRResponseDto ocrResponseDto = ocrComponent.callCastingOcr(s3key);
-
-        System.out.println("ocrResponseDto = " + ocrResponseDto);
 
         Performance performance = performanceRepository.findById(performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
