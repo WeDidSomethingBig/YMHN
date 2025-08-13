@@ -120,7 +120,7 @@ const AboutPage = () => {
     // 페이지 로드 시 About.gif 재생
     const gifTimer = setTimeout(() => {
       setShowGif(false);
-    }, 6300); // 3초 후 gif 숨김
+    }, 4600); // 3초 후 gif 숨김
 
     // gif 재생 완료 후 설명 시작
     const startTimer = setTimeout(() => {
@@ -167,7 +167,6 @@ const AboutPage = () => {
 
   const handleCatClick = () => {
     if (isStarted) {
-      // 마지막 메시지에서 한 번 더 클릭하면 이전 화면으로 돌아가기
       if (currentMessageIndex === messages.length-1) {
         navigate(-1);
         return;
@@ -176,22 +175,18 @@ const AboutPage = () => {
       const nextIndex = currentMessageIndex + 1;
       setCurrentMessageIndex(nextIndex);
       
-      // 티켓팅 설명이 끝나면 배경을 공연 페이지로 변경
       if (currentMessageIndex === 5) { // "이제 티켓팅을 시작해보라냥!" 다음
         setCurrentBackground("About_Perform.svg");
       }
 
-      // 공연 일정과 장소 정보 설명 시 배경 변경
       if (currentMessageIndex === 7) { // "공연 일정과 장소 정보도 확인할 수 있다냥!" 다음
         setCurrentBackground("About_Perform_Actor.svg");
       }
 
-      // 공연 이미지와 설명 설명 시 배경 변경
       if (currentMessageIndex === 9) { // "공연 이미지와 설명을 공연 정보를 확인할 수 있다 냥!" 다음
         setCurrentBackground("About_Perform_Detail.svg");
       }
 
-      // 공연 설명이 끝나면 배경을 티켓 페이지로 변경
       if (currentMessageIndex === 10) { // "이제 공연을 둘러보라냥!" 다음
         setCurrentBackground("About_Perform.svg");
       }
@@ -200,8 +195,6 @@ const AboutPage = () => {
         setCurrentBackground("About_Ticket.svg");
       }
 
-      
-      // 티켓 상세 설명이 끝나면 배경을 미소유 티켓 페이지로 변경
       if (currentMessageIndex === 14) { // "티켓 상세 정보와 QR코드도 볼 수 있다냥!" 다음
         setCurrentBackground("About_Ticket_Unowned.svg");
       }
