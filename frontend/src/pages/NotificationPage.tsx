@@ -169,32 +169,13 @@ const NotificationPage = () => {
   const { notifications, removeNotification, markAsRead } = useNotifications();
   const { userId } = useAuth();
 
-  useEffect(() => {
-    // 컴포넌트가 마운트될 때 알림 목록을 가져옵니다
-    const loadNotifications = async () => {
-      try {
-        const savedNotifications = localStorage.getItem(
-          `notifications_${userId}`
-        );
-        if (savedNotifications) {
-          const parsed = JSON.parse(savedNotifications);
-          // setNotifications(parsed); // useState를 사용하지 않아서 이 부분은 제거
-        }
-      } catch (error) {
-        console.error("알림 로드 중 오류 발생:", error);
-      }
-    };
-
-    if (userId) {
-      loadNotifications();
-    }
-  }, [userId]);
 
   const handleCloseNotification = (notificationId: string) => {
     removeNotification(notificationId);
   };
 
   const handleNotificationClick = (notification: any) => {
+
     // 알림을 읽음으로 표시
     markAsRead(notification.id);
 
