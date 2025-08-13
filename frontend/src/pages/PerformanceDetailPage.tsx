@@ -487,7 +487,9 @@ const PerformanceDetailPage = () => {
           : ("normal" as SessionStatus),
       isSelected: session.sessionStatus === "WISH",
     })),
-    roles: performanceData.result.roles.filter((role) => role.roleName.trim() !== ""), // 빈 역할명 필터링
+    roles: performanceData.result.roles.filter(
+      (role) => role.roleName.trim() !== ""
+    ), // 빈 역할명 필터링
   };
 
   // 날짜별 필터링 시 달별로 그룹화된 세션
@@ -724,6 +726,7 @@ const PerformanceDetailPage = () => {
                           isSelected={session.isSelected}
                           sessionId={session.id}
                           onSessionClick={handleSessionClick}
+                          selectedActor={selectedActor}
                         />
                       ))}
                     </SessionList>
@@ -742,6 +745,7 @@ const PerformanceDetailPage = () => {
                     isSelected={session.isSelected}
                     sessionId={session.id}
                     onSessionClick={handleSessionClick}
+                    selectedActor={selectedActor}
                   />
                 ))}
               </SessionList>
