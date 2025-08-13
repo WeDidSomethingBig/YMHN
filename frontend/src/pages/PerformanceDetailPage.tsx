@@ -466,16 +466,16 @@ const PerformanceDetailPage = () => {
 
   // API 데이터를 기반으로 표시할 정보 구성
   const show = {
-    title: performanceData.performance.name,
-    status: performanceData.performance.state,
-    poster: performanceData.performance.poster,
-    startDate: performanceData.performance.startDateTime,
-    endDate: performanceData.performance.endDateTime,
-    runTime: performanceData.performance.runTime,
-    genre: performanceData.performance.genre,
-    infoImages: performanceData.performance.infoImg,
-    isPreferred: performanceData.performance.is_preferred,
-    sessions: performanceData.sessions.map((session) => ({
+    title: performanceData.result.performance.name,
+    status: performanceData.result.performance.state,
+    poster: performanceData.result.performance.poster,
+    startDate: performanceData.result.performance.startDateTime,
+    endDate: performanceData.result.performance.endDateTime,
+    runTime: performanceData.result.performance.runTime,
+    genre: performanceData.result.performance.genre,
+    infoImages: performanceData.result.performance.infoImg,
+    isPreferred: performanceData.result.performance.is_preferred,
+    sessions: performanceData.result.sessions.map((session) => ({
       id: session.sessionId,
       time: `${session.date} ${session.time}`,
       cast: session.actors.replace(/^,\s*/, "").trim(), // 앞의 쉼표 제거
@@ -487,7 +487,7 @@ const PerformanceDetailPage = () => {
           : ("normal" as SessionStatus),
       isSelected: session.sessionStatus === "WISH",
     })),
-    roles: performanceData.roles.filter((role) => role.roleName.trim() !== ""), // 빈 역할명 필터링
+    roles: performanceData.result.roles.filter((role) => role.roleName.trim() !== ""), // 빈 역할명 필터링
   };
 
   // 날짜별 필터링 시 달별로 그룹화된 세션
@@ -553,7 +553,7 @@ const PerformanceDetailPage = () => {
 
                   // API 호출
                   await PreferenceService.togglePreference(
-                    performanceData.performance.id,
+                    performanceData.result.performance.id,
                     isLiked
                   );
 
