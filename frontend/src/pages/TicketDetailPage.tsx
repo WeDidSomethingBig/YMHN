@@ -8,6 +8,7 @@ import {
   updateTicket,
   deleteTicket,
 } from "../services/ticketApi";
+import Modal from "../components/Modal";
 import detailTicketGray from "/detail_ticket_gray.svg";
 import detailTicketYellow from "/detail_ticket_yellow.svg";
 import detailTicketPink from "/detail_ticket_pink.svg";
@@ -337,6 +338,24 @@ const TicketDetailPage = () => {
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  // 삭제 확인 Modal 상태 관리
+  const [deleteModalConfig, setDeleteModalConfig] = useState<{
+    isOpen: boolean;
+  }>({
+    isOpen: false
+  });
+
+  // 성공 Modal 상태 관리
+  const [successModalConfig, setSuccessModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+  }>({
+    isOpen: false,
+    title: '',
+    message: ''
+  });
+
   // 로그인 상태 체크 및 리다이렉트
   useEffect(() => {
     if (!isLoggedIn) {
@@ -390,15 +409,28 @@ const TicketDetailPage = () => {
     fetchTicketDetail();
   }, [id]);
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!ticketData) return;
+    
+    // 삭제 확인 Modal 열기
+    setDeleteModalConfig({ isOpen: true });
+  };
 
-    // 삭제 확인 경고문
-    const isConfirmed = window.confirm("정말로 이 티켓을 삭제하시겠습니까?");
-    if (!isConfirmed) return;
+  // 티켓 삭제 실행 함수
+  const handleDeleteConfirm = async () => {
+    if (!ticketData) return;
 
     try {
       await deleteTicket(ticketData.ticketId);
+      setDeleteModalConfig({ isOpen: false });
+      
+      // 성공 Modal 표시 후 페이지 이동
+      setSuccessModalConfig({
+        isOpen: true,
+        title: '삭제 완료',
+        message: '티켓이 삭제되었습니다.'
+      });
+      
       navigate("/tickets");
     } catch (error: any) {
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
@@ -411,7 +443,13 @@ const TicketDetailPage = () => {
         return;
       }
       setError("티켓 삭제에 실패했습니다.");
+      setDeleteModalConfig({ isOpen: false });
     }
+  };
+
+  // 삭제 Modal 닫기 함수
+  const closeDeleteModal = () => {
+    setDeleteModalConfig({ isOpen: false });
   };
 
   const handleModify = () => {
@@ -669,13 +707,34 @@ const TicketDetailPage = () => {
               }
               alt="예매 이미지"
               onError={(e) => {
-                console.error("이미지 로드 실패:", ticketData.receiptImg);
                 e.currentTarget.src = "/Booking_statement.jpg"; // 기본 이미지로 대체
               }}
             />
           </ModalContent>
         </ModalOverlay>
       )}
+
+      {/* 삭제 확인 Modal 컴포넌트 */}
+      <Modal
+        isOpen={deleteModalConfig.isOpen}
+        onClose={closeDeleteModal}
+        title="티켓 삭제"
+        message="티켓을 삭제하시겠습니까?"
+        type="warning"
+        showConfirm={true}
+        onConfirm={handleDeleteConfirm}
+        confirmText="삭제"
+        cancelText="취소"
+      />
+
+      {/* 성공 Modal 컴포넌트 */}
+      <Modal
+        isOpen={successModalConfig.isOpen}
+        onClose={() => setSuccessModalConfig({ isOpen: false, title: '', message: '' })}
+        title={successModalConfig.title}
+        message={successModalConfig.message}
+        type="success"
+      />
     </>
   );
 };
