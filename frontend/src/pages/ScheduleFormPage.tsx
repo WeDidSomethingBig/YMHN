@@ -6,6 +6,7 @@ import { useAuth } from "../contexts/AuthContext";
 import myCalApiClient from "../services/MyCalendarApi";
 import type { Schedule } from "../services/MyCalendarApi";
 import CustomTimePicker from "../components/CustomTimePicker";
+import Modal from "../components/Modal";
 
 const ScheduleFormTitle = styled.div`
   font-size: 24px;
@@ -92,7 +93,7 @@ const TimeInputWrapper = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
+
   &:hover {
     border-color: #77513a;
   }
@@ -191,6 +192,17 @@ const ScheduleFormPage = () => {
     content: "",
     note: "",
   });
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "success" | "error" | "warning";
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success",
+  });
 
   // 로그인 상태 체크 및 리다이렉트
   useEffect(() => {
@@ -232,9 +244,9 @@ const ScheduleFormPage = () => {
       fetchScheduleData();
     } else {
       // 새 일정 등록 시 URL 파라미터의 날짜 또는 오늘 날짜로 초기화
-      const dateParam = searchParams.get('date');
+      const dateParam = searchParams.get("date");
       let initialDate: string;
-      
+
       if (dateParam) {
         // URL 파라미터에서 전달된 날짜 사용
         initialDate = dateParam;
@@ -246,11 +258,11 @@ const ScheduleFormPage = () => {
         const day = String(today.getDate()).padStart(2, "0");
         initialDate = `${year}-${month}-${day}`;
       }
-      
+
       const today = new Date();
       const hours = String(today.getHours()).padStart(2, "0");
       const minutes = String(today.getMinutes()).padStart(2, "0");
-      
+
       setFormData((prev) => ({
         ...prev,
         date: initialDate,
@@ -266,8 +278,13 @@ const ScheduleFormPage = () => {
       const transformedData = transformScheduleData(schedule);
       setFormData(transformedData);
     } catch (error) {
-      console.error("API 요청 오류:", error);
-      alert("일정 데이터를 가져오는 중 오류가 발생했습니다.");
+      // console.error("API 요청 오류:", error);
+      setModalConfig({
+        isOpen: true,
+        title: "일정 조회 오류",
+        message: "일정 데이터를 가져오는 중 오류가 발생했습니다.",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -299,13 +316,26 @@ const ScheduleFormPage = () => {
       if (id) {
         // 수정
         await myCalApiClient.updateSchedule(Number(id), scheduleData);
+        // 성공 모달 표시
+        setModalConfig({
+          isOpen: true,
+          title: "개인 일정 수정 완료",
+          message: "개인 일정이 수정되었습니다.",
+          type: "success",
+        });
       } else {
         // 새로 등록
         await myCalApiClient.addSchedule(scheduleData);
+        // 성공 모달 표시
+        setModalConfig({
+          isOpen: true,
+          title: "개인 일정 등록 완료",
+          message: "개인 일정이 등록되었습니다.",
+          type: "success",
+        });
       }
-
       // 이전 페이지로 돌아가기
-      navigate(-1);
+      // navigate(-1);
     } catch (error) {
       console.error("API 요청 오류:", error);
       alert("일정 저장 중 오류가 발생했습니다.");
@@ -317,7 +347,6 @@ const ScheduleFormPage = () => {
     if (window.confirm("정말로 이 일정을 삭제하시겠습니까?")) {
       try {
         await myCalApiClient.deleteSchedule(Number(id));
-
         // 이전 페이지로 돌아가기
         navigate(-1);
       } catch (error) {
@@ -327,6 +356,11 @@ const ScheduleFormPage = () => {
     }
   };
 
+  // 모달 닫기 핸들러
+  const handleCloseModal = () => {
+    setModalConfig((prev) => ({ ...prev, isOpen: false }));
+  };
+
   return (
     <PageContainer
       showBackButton={true}
@@ -334,6 +368,13 @@ const ScheduleFormPage = () => {
       onBack={() => navigate(-1)}
       onUserClick={() => navigate("/profile")}
     >
+      <Modal
+        isOpen={modalConfig.isOpen}
+        onClose={handleCloseModal}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
       <ScheduleFormTitle>
         {id ? "개인 일정 수정" : "개인 일정 등록"}
       </ScheduleFormTitle>
@@ -368,7 +409,7 @@ const ScheduleFormPage = () => {
             <FormField>
               <FormLabel>시간</FormLabel>
               <TimeInputWrapper onClick={() => setShowTimePicker(true)}>
-                <span>{formData.time || '시간 선택'}</span>
+                <span>{formData.time || "시간 선택"}</span>
                 <TimeIcon>🕐</TimeIcon>
               </TimeInputWrapper>
             </FormField>
