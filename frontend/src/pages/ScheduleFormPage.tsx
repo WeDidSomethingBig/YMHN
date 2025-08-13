@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import PageContainer from "../components/Layout/PageContainerNav";
 import { useAuth } from "../contexts/AuthContext";
@@ -180,6 +180,7 @@ const ButtonContainer = styled.div`
 const ScheduleFormPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { isLoggedIn } = useAuth();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loading, setLoading] = useState(false);
@@ -230,20 +231,33 @@ const ScheduleFormPage = () => {
     if (id) {
       fetchScheduleData();
     } else {
-      // 새 일정 등록 시 오늘 날짜와 현재 시간으로 초기화
+      // 새 일정 등록 시 URL 파라미터의 날짜 또는 오늘 날짜로 초기화
+      const dateParam = searchParams.get('date');
+      let initialDate: string;
+      
+      if (dateParam) {
+        // URL 파라미터에서 전달된 날짜 사용
+        initialDate = dateParam;
+      } else {
+        // 오늘 날짜 사용
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        initialDate = `${year}-${month}-${day}`;
+      }
+      
       const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const day = String(today.getDate()).padStart(2, "0");
       const hours = String(today.getHours()).padStart(2, "0");
       const minutes = String(today.getMinutes()).padStart(2, "0");
+      
       setFormData((prev) => ({
         ...prev,
-        date: `${year}-${month}-${day}`,
+        date: initialDate,
         time: `${hours}:${minutes}`,
       }));
     }
-  }, [id]);
+  }, [id, searchParams]);
 
   const fetchScheduleData = async () => {
     setLoading(true);
