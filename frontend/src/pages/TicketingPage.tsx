@@ -332,7 +332,7 @@ const TicketingPage = () => {
         schedule.performanceId,
         schedule.isPreferred
       );
-      if (response.code === 200) {
+      if (Number(response.code) === 1000) {
         // 성공적으로 처리된 경우
         setSchedules((prevSchedules) =>
           prevSchedules.map((s) =>
