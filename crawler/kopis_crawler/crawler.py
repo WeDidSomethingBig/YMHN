@@ -27,8 +27,8 @@ class KopisCrawler:
         while True:
             params = {
                 'service': self.api_key,
-                'stdate': '20230601',
-                'eddate': '20290630',
+                'stdate': '20250101',
+                'eddate': '20251231',
                 'cpage': str(cpage),
                 'rows': '100',
                 'shcate': catecode
@@ -80,7 +80,7 @@ class KopisCrawler:
         state = PERFORMANCE_STATE_ENUM_MAP.get(soup.find('prfstate').text.strip() if soup.find('prfstate') else None,
                                                None)
 
-        poster = self.minio.upload_webp("/poster", poster, 70, (480, 720), keep_original_ratio=False)
+        poster = self.minio.upload_webp("/poster", poster, 70, (120, 160), keep_original_ratio=False)
 
         relates = soup.find_all('relate')
         relates_data = []

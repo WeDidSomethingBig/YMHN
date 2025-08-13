@@ -16,9 +16,7 @@ def main():
 
     crawler = KopisCrawler(db_conn, minio_client)
     crawler.fetch_performance('GGGA')
-    crawler.fetch_performance_rank('GGGA')
     crawler.fetch_performance('AAAA')
-    crawler.fetch_performance_rank('AAAA')
 
     db_conn.close()
 
