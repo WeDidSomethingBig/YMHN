@@ -63,7 +63,7 @@ const SpeechBubble = styled.div`
   text-align: center;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  white-space: normal;
+  white-space: pre-wrap;
   z-index: 10;
   
   &::after {
@@ -97,30 +97,30 @@ const AboutPage = () => {
   // 고양이의 설명 메시지들
   const messages = [
     "티켓팅을 설명하겠다냥!",
-    "티켓팅 일정을 확인하고 검색할 수 있다냥!",
-    "캘린더에서 원하는 날짜를 선택하면 해당 날짜의 티켓팅 정보를 볼 수 있다냥!",
-    "하트 버튼을 누르면 좋아하는 공연을 즐겨찾기에 추가할 수 있다냥!",
-    "검색창에서 원하는 공연을 빠르게 찾을 수 있다냥!",
+    "티켓팅 일정을 확인하고\n검색할 수 있다냥!",
+    "캘린더에서 원하는 날짜를 선택하면\n티켓팅 정보를 볼 수 있다냥!",
+    "하트 버튼을 누르면 좋아하는 공연을\n즐겨찾기에 추가할 수 있다냥!",
+    "검색창에서 원하는 공연을\n빠르게 찾을 수 있다냥!",
     "이제 티켓팅을 시작해보라냥!",
     "공연 페이지를 설명하겠다냥!",
-    "공연 목록을 확인하고 상세 정보를 볼 수 있다냥!",
-    "공연 일정과 장소 정보도 확인할 수 있다냥!",
-    "배우별 필터링을 통한 검색이 가능하다 냥!",
-    "공연 이미지를 통해 공연 정보를 확인할 수 있다 냥!",
+    "공연 목록을 확인하고\n상세 정보를 볼 수 있다냥!",
+    "공연 일정과 장소 정보도\n확인할 수 있다냥!",
+    "배우별 필터링을 통한\n검색이 가능하다 냥!",
+    "공연 이미지를 통해\n공연 정보를 확인할 수 있다 냥!",
     "이제 공연을 둘러보라냥!",
     "티켓 페이지를 설명하겠다냥!",
-    "내가 가진 티켓들을 한눈에 볼 수 있다냥!",
-    "티켓 상태와 사용 여부를 확인할 수 있다냥!",
+    "내가 가진 티켓들을\n한눈에 볼 수 있다냥!",
+    "티켓 상태와 사용 여부를\n확인할 수 있다냥!",
     "미소유 티켓 페이지를 설명하겠다냥!",
-    "아직 구매하지 않은 티켓들과 관심 공연을 확인할 수 있다냥!",
-    "이제 미소유 티켓도 확인해보라냥! "
+    "아직 구매하지 않은 티켓들과\n관심 공연을 확인할 수 있다냥!",
+    "이제 미소유 티켓도 확인해보라냥!"
   ];
 
   useEffect(() => {
     // 페이지 로드 시 About.gif 재생
     const gifTimer = setTimeout(() => {
       setShowGif(false);
-    }, 6300); // 3초 후 gif 숨김
+    }, 4550); // 3초 후 gif 숨김
 
     // gif 재생 완료 후 설명 시작
     const startTimer = setTimeout(() => {
@@ -167,7 +167,6 @@ const AboutPage = () => {
 
   const handleCatClick = () => {
     if (isStarted) {
-      // 마지막 메시지에서 한 번 더 클릭하면 이전 화면으로 돌아가기
       if (currentMessageIndex === messages.length-1) {
         navigate(-1);
         return;
@@ -176,22 +175,18 @@ const AboutPage = () => {
       const nextIndex = currentMessageIndex + 1;
       setCurrentMessageIndex(nextIndex);
       
-      // 티켓팅 설명이 끝나면 배경을 공연 페이지로 변경
       if (currentMessageIndex === 5) { // "이제 티켓팅을 시작해보라냥!" 다음
         setCurrentBackground("About_Perform.svg");
       }
 
-      // 공연 일정과 장소 정보 설명 시 배경 변경
       if (currentMessageIndex === 7) { // "공연 일정과 장소 정보도 확인할 수 있다냥!" 다음
         setCurrentBackground("About_Perform_Actor.svg");
       }
 
-      // 공연 이미지와 설명 설명 시 배경 변경
       if (currentMessageIndex === 9) { // "공연 이미지와 설명을 공연 정보를 확인할 수 있다 냥!" 다음
         setCurrentBackground("About_Perform_Detail.svg");
       }
 
-      // 공연 설명이 끝나면 배경을 티켓 페이지로 변경
       if (currentMessageIndex === 10) { // "이제 공연을 둘러보라냥!" 다음
         setCurrentBackground("About_Perform.svg");
       }
@@ -200,8 +195,6 @@ const AboutPage = () => {
         setCurrentBackground("About_Ticket.svg");
       }
 
-      
-      // 티켓 상세 설명이 끝나면 배경을 미소유 티켓 페이지로 변경
       if (currentMessageIndex === 14) { // "티켓 상세 정보와 QR코드도 볼 수 있다냥!" 다음
         setCurrentBackground("About_Ticket_Unowned.svg");
       }
