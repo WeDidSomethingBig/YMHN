@@ -7,6 +7,10 @@ interface ModalProps {
   title: string;
   message: string;
   type?: 'success' | 'error' | 'warning';
+  showConfirm?: boolean;
+  onConfirm?: () => void;
+  confirmText?: string;
+  cancelText?: string;
 }
 
 const Overlay = styled.div<{ isOpen: boolean }>`
@@ -86,7 +90,7 @@ const Message = styled.p`
 
 const Button = styled.button`
   width: 100%;
-  padding: 12px;
+  padding: 12px 24px;
   background: #8B6852;
   color: white;
   border: none;
@@ -105,7 +109,63 @@ const Button = styled.button`
   }
 `;
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, message, type = 'success' }) => {
+const ButtonContainer = styled.div`
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+`;
+
+const CancelButton = styled.button`
+  padding: 12px 24px;
+  background: #BCA89B;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background: #A89A8F;
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+`;
+
+const ConfirmButton = styled.button`
+  padding: 12px 24px;
+  background: #FF6B6B;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background: #FF5252;
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+`;
+
+const Modal: React.FC<ModalProps> = ({ 
+  isOpen, 
+  onClose, 
+  title, 
+  message, 
+  type = 'success',
+  showConfirm = false,
+  onConfirm,
+  confirmText = '확인',
+  cancelText = '취소'
+}) => {
   useEffect(() => {
     if (isOpen) {
       // 모달이 열렸을 때 body 스크롤 방지
@@ -141,9 +201,20 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, message, type = '
         <Icon type={type}>{getIcon()}</Icon>
         <Title>{title}</Title>
         <Message>{message}</Message>
-        <Button onClick={onClose}>
-          확인
-        </Button>
+        {showConfirm ? (
+          <ButtonContainer>
+            <CancelButton onClick={onClose}>
+              {cancelText}
+            </CancelButton>
+            <ConfirmButton onClick={onConfirm}>
+              {confirmText}
+            </ConfirmButton>
+          </ButtonContainer>
+        ) : (
+          <Button onClick={onClose}>
+            확인
+          </Button>
+        )}
       </ModalContainer>
     </Overlay>
   );

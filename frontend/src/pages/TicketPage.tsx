@@ -10,7 +10,6 @@ import chevronDown from '/Chevron_down.svg';
 import CommonButton from '../components/CommonButton';
 import { getTicketWishlist, deleteTicketWishlist, getOwnedTickets } from '../services/ticketApi';
 import Modal from '../components/Modal';
-import { useAuth } from '../contexts/AuthContext';
 
 const TabRow = styled.div`
   display: flex;
@@ -25,17 +24,16 @@ const TabRow = styled.div`
 `;
 
 const Tab = styled.button<{ active?: boolean }>`
-  background: ${({ active }) => (active ? "#FEECAA" : "transparent")};
-  color: ${({ active }) => (active ? "#8B6852" : "#BCA89B")};
+  background: ${({ active }) => active ? '#FEECAA' : 'transparent'};
+  color: ${({ active }) => active ? '#8B6852' : '#BCA89B'};
   border: none;
-  border-radius: ${({ active }) => (active ? "20px" : "0")};
-  font-family: "Pretendard";
+  border-radius: ${({ active }) => active ? '20px' : '0'};
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 600;
   font-size: 20px;
   line-height: 100%;
-  box-shadow: ${({ active }) =>
-    active ? "0px 2px 20px rgba(0,0,0,0.06)" : "none"};
+  box-shadow: ${({ active }) => active ? '0px 2px 20px rgba(0,0,0,0.06)' : 'none'};
   padding: 3px 10px;
   margin: 2px 2px;
   cursor: pointer;
@@ -49,33 +47,33 @@ const Tab = styled.button<{ active?: boolean }>`
 `;
 
 const DateTitle = styled.div`
-  font-family: "Pretendard";
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 700;
   font-size: 15px;
   line-height: 140%;
-  color: #8b6852;
+  color: #8B6852;
   margin: 2rem 0 0.5rem 0;
   width: 100%;
   text-align: center;
   padding-left: 0;
 `;
 
-const TicketCard = styled.div<{ type: "양수" | "양도" | "직접 예매" }>`
+const TicketCard = styled.div<{ type: '양수' | '양도' | '직접 예매' }>`
   position: relative;
   width: 368px;
   height: 187px;
   margin: 0 auto 1rem auto;
   background: ${({ type }) => {
     switch (type) {
-      case "양수":
+      case '양수':
         return `url(${ticketYellow}) no-repeat center/contain`;
-      case "양도":
+      case '양도':
         return `url(${ticketGray}) no-repeat center/contain`;
-      case "직접 예매":
+      case '직접 예매':
         return `url(${ticketPink}) no-repeat center/contain`;
       default:
-        return "#FFF1C8";
+        return '#FFF1C8';
     }
   }};
   border: none;
@@ -118,7 +116,7 @@ const TicketTypeBadge = styled.div<{ type: "양수" | "양도" | "직접 예매"
     type === "양수" ? "#FFB338" : type === "양도" ? "#8B8B8B" : "#FF87A7"};
   color: #fff;
   border-radius: 15px;
-  font-family: "Pretendard";
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 700;
   font-size: 12px;
@@ -130,26 +128,26 @@ const TicketTypeBadge = styled.div<{ type: "양수" | "양도" | "직접 예매"
 `;
 
 const TicketLabel = styled.div`
-  font-family: "Pretendard";
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
   line-height: 140%;
-  color: #8b6852;
+  color: #8B6852;
   margin-bottom: 0.125rem;
   text-align: center;
 `;
 
 const TicketTitle = styled.div`
-  font-family: "Pretendard";
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 900;
   font-size: 16px;
   line-height: 140%;
-  color: #8b6852;
+  color: #8B6852;
   margin-bottom: 0.125rem;
   text-align: center;
-  width: 70px;
+  width:70px;
   margin-left: 3px;
 `;
 
@@ -169,8 +167,8 @@ const TicketInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  color: #8b6852;
-  font-family: "Pretendard";
+  color: #8B6852;
+  font-family: 'Pretendard';
   font-style: normal;
   font-weight: 450;
   font-size: 15px;
@@ -273,9 +271,9 @@ const SegBtn = styled.button<{ active?: boolean }>`
 
 const UpcomingCard = styled.div<{ isClicked?: boolean }>`
   min-height: 82px;
-  background: ${({ isClicked }) => (isClicked ? "#FEECAA" : "#fff")};
-  border: 1px solid #8b6852;
-  box-shadow: 0 4px 4px rgba(139, 104, 82, 0.25);
+  background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#fff'};
+  border: 1px solid #8B6852;
+  box-shadow: 0 4px 4px rgba(139,104,82,0.25);
   border-radius: 15px;
   display: flex;
   align-items: center;
@@ -287,7 +285,7 @@ const UpcomingCard = styled.div<{ isClicked?: boolean }>`
   transition: background-color 0.2s ease;
 
   &:hover {
-    background: ${({ isClicked }) => (isClicked ? "#FEECAA" : "#FFF8E0")};
+    background: ${({ isClicked }) => isClicked ? '#FEECAA' : '#FFF8E0'};
   }
 `;
 
@@ -342,38 +340,35 @@ const CatIcon = styled.div<{ active?: boolean }>`
   }
 `;
 
+
+
 const TicketPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn, userId } = useAuth();
-  const [activeTab, setActiveTab] = useState<"owned" | "wishlist">("owned");
-  const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
-  const [wishlistTickets, setWishlistTickets] = useState<TicketWishlistItem[]>(
-    []
-  );
-  const [loading, setLoading] = useState(true);
-  const [expandedTickets, setExpandedTickets] = useState<Set<number>>(
-    new Set()
-  );
-  const [sort, setSort] = useState<"날짜순" | "공연명순">(() => {
-    const savedSort = sessionStorage.getItem("ticketPageSort");
-    return (savedSort as "날짜순" | "공연명순") || "날짜순";
+  
+  // 세션스토리지에서 탭 상태 복원, 없으면 기본값 '보유 티켓'
+  const [tab, setTab] = useState<'보유 티켓' | '예매 예정'>(() => {
+    const savedTab = sessionStorage.getItem('ticketPageTab');
+    return (savedTab as '보유 티켓' | '예매 예정') || '보유 티켓';
+  });
+  
+  // 세션스토리지에서 정렬 상태 복원, 없으면 기본값 '날짜순'
+  const [sort, setSort] = useState<'날짜순' | '공연명순'>(() => {
+    const savedSort = sessionStorage.getItem('ticketPageSort');
+    return (savedSort as '날짜순' | '공연명순') || '날짜순';
   });
   const [clickedCard, setClickedCard] = useState<number | null>(null);
-
+  
   // API에서 받아온 예매 예정 데이터
-  const [upcomingTickets, setUpcomingTickets] = useState<TicketWishlistItem[]>(
-    []
-  );
-  const [loadingUpcoming, setLoadingUpcoming] = useState(false);
-  const [errorUpcoming, setErrorUpcoming] = useState<string | null>(null);
+  const [upcomingTickets, setUpcomingTickets] = useState<TicketWishlistItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [nextPage, setNextPage] = useState<number>(-1);
   const scrollYRef = useRef(0);
-
+  
   // API에서 받아온 보유 티켓 데이터
+  const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
   const [ownedTicketsLoading, setOwnedTicketsLoading] = useState(false);
-  const [ownedTicketsError, setOwnedTicketsError] = useState<string | null>(
-    null
-  );
+  const [ownedTicketsError, setOwnedTicketsError] = useState<string | null>(null);
 
   // 모달 상태 관리
   const [modalConfig, setModalConfig] = useState<{
@@ -386,6 +381,15 @@ const TicketPage = () => {
     title: '',
     message: '',
     type: 'success'
+  });
+
+  // 삭제 확인 Modal 상태 관리
+  const [deleteModalConfig, setDeleteModalConfig] = useState<{
+    isOpen: boolean;
+    itemId: number;
+  }>({
+    isOpen: false,
+    itemId: 0
   });
 
   // 모달 열기 함수
@@ -411,89 +415,61 @@ const TicketPage = () => {
   }, {} as Record<string, OwnedTicketItem[]>);
   const dateKeys = Object.keys(grouped);
 
-  // 로그인 상태 체크 및 리다이렉트
-  useEffect(() => {
-    if (!isLoggedIn) {
-      navigate("/login");
-      return;
-    }
-  }, [isLoggedIn, navigate]);
-
-  // 로그인되지 않은 경우 렌더링하지 않음
-  if (!isLoggedIn) {
-    return null;
-  }
-
   // API에서 예매 예정 데이터 가져오기 (첫 페이지)
-  const fetchUpcomingTickets = async (sortType: "name" | "date") => {
-    setLoadingUpcoming(true);
-    setErrorUpcoming(null);
-
+  const fetchUpcomingTickets = async (sortType: 'name' | 'date') => {
+    setLoading(true);
+    setError(null);
+    
     try {
       const response = await getTicketWishlist(sortType, 0);
       setUpcomingTickets(response.result.ticketWishlist);
       setNextPage(response.result.nextPage);
     } catch (error: any) {
-      console.error("예매 예정 티켓 조회 실패:", error);
-
+      
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-      if (
-        error.status === 401 ||
-        error.status === 403 ||
-        error.message === "AccessToken이 없습니다."
-      ) {
-        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
-        window.location.href = "https://ymhn.site/login";
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
-
-      setErrorUpcoming("예매 예정 티켓을 불러오는데 실패했습니다.");
+      
+      setError('예매 예정 티켓을 불러오는데 실패했습니다.');
       setUpcomingTickets([]);
       setNextPage(-1);
     } finally {
-      setLoadingUpcoming(false);
+      setLoading(false);
     }
   };
 
   // 다음 페이지 데이터 가져오기
   const loadMoreTickets = async (e: React.MouseEvent) => {
     e.preventDefault();
-
-    if (nextPage === -1 || loadingUpcoming) return;
-
+    
+    if (nextPage === -1 || loading) return;
+    
     // 로드 전에 위치 저장
     scrollYRef.current = window.scrollY;
-
-    setLoadingUpcoming(true);
-    setErrorUpcoming(null);
-
+    
+    setLoading(true);
+    setError(null);
+    
     try {
-      const sortType = sort === "날짜순" ? "date" : "name";
+      const sortType = sort === '날짜순' ? 'date' : 'name';
       const response = await getTicketWishlist(sortType, nextPage);
-
+      
       // 기존 티켓 목록에 새로운 데이터 추가
-      setUpcomingTickets((prev) => [
-        ...prev,
-        ...response.result.ticketWishlist,
-      ]);
+      setUpcomingTickets(prev => [...prev, ...response.result.ticketWishlist]);
       setNextPage(response.result.nextPage);
     } catch (error: any) {
-      console.error("추가 티켓 조회 실패:", error);
-
+      
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-      if (
-        error.status === 401 ||
-        error.status === 403 ||
-        error.message === "AccessToken이 없습니다."
-      ) {
-        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
-        window.location.href = "https://ymhn.site/login";
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
-
-      setErrorUpcoming("추가 티켓을 불러오는데 실패했습니다.");
+      
+      setError('추가 티켓을 불러오는데 실패했습니다.');
     } finally {
-      setLoadingUpcoming(false);
+      setLoading(false);
     }
   };
 
@@ -501,25 +477,19 @@ const TicketPage = () => {
   const fetchOwnedTickets = async () => {
     setOwnedTicketsLoading(true);
     setOwnedTicketsError(null);
-
+    
     try {
       const response = await getOwnedTickets();
       setOwnedTickets(response.result);
     } catch (error: any) {
-      console.error("보유 티켓 조회 실패:", error);
-
+      
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-      if (
-        error.status === 401 ||
-        error.status === 403 ||
-        error.message === "AccessToken이 없습니다."
-      ) {
-        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
-        window.location.href = "https://ymhn.site/login";
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        window.location.href = 'https://ymhn.site/login';
         return;
       }
-
-      setOwnedTicketsError("보유 티켓을 불러오는데 실패했습니다.");
+      
+      setOwnedTicketsError('보유 티켓을 불러오는데 실패했습니다.');
       setOwnedTickets([]);
     } finally {
       setOwnedTicketsLoading(false);
@@ -528,32 +498,28 @@ const TicketPage = () => {
 
   // 탭 변경 시 데이터 로드
   useEffect(() => {
-    if (activeTab === "wishlist") {
-      const sortType = sort === "날짜순" ? "date" : "name";
+    if (tab === '예매 예정') {
+      const sortType = sort === '날짜순' ? 'date' : 'name';
       fetchUpcomingTickets(sortType);
-    } else if (activeTab === "owned") {
+    } else if (tab === '보유 티켓') {
       fetchOwnedTickets();
     }
-  }, [activeTab, sort]);
+  }, [tab, sort]);
 
   // loading이 false로 바뀌고, upcomingTickets가 늘어난 뒤에 스크롤 복원
   useEffect(() => {
-    if (!loadingUpcoming && scrollYRef.current !== 0) {
+    if (!loading && scrollYRef.current !== 0) {
       // 부드러운 스크롤 복원
       window.scrollTo({
         top: scrollYRef.current,
-        behavior: "instant", // 즉시 이동하여 애니메이션 효과 없음
+        behavior: 'instant' // 즉시 이동하여 애니메이션 효과 없음
       });
       scrollYRef.current = 0; // 복원 후 초기화
     }
-  }, [loadingUpcoming, upcomingTickets.length]);
+  }, [loading, upcomingTickets.length]);
 
   // 카드 클릭 핸들러
-  const handleCardClick = (
-    id: number,
-    isUpcoming: boolean = false,
-    performanceId?: number
-  ) => {
+  const handleCardClick = (id: number, isUpcoming: boolean = false, performanceId?: number) => {
     setClickedCard(id);
     // 0.2초 후 페이지 이동
     setTimeout(() => {
@@ -567,159 +533,135 @@ const TicketPage = () => {
     }, 200);
   };
 
-  // 고양이 아이콘 클릭 핸들러 (삭제)
-  const handleCatIconClick = async (e: React.MouseEvent, itemId: number) => {
+  // 고양이 아이콘 클릭 핸들러 (삭제 확인)
+  const handleCatIconClick = (e: React.MouseEvent, itemId: number) => {
     e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
+    setDeleteModalConfig({
+      isOpen: true,
+      itemId: itemId
+    });
+  };
 
-    if (window.confirm("정말로 삭제하시겠습니까?")) {
-      try {
-        // 삭제 API 호출
-        await deleteTicketWishlist(itemId);
-
-        // 삭제 성공 시 목록에서 제거
-        setUpcomingTickets((prev) => prev.filter((item) => item.id !== itemId));
-
-        alert("삭제되었습니다.");
-      } catch (error: any) {
-        console.error("❌ 삭제 실패:", error);
-
-        // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-        if (
-          error.status === 401 ||
-          error.status === 403 ||
-          error.message === "AccessToken이 없습니다."
-        ) {
-          // 인증이 필요합니다. 로그인 페이지로 이동합니다.
-          window.location.href = "https://ymhn.site/login";
-          return;
-        }
-
-        alert("삭제에 실패했습니다.");
+  // 티켓 삭제 실행 함수
+  // ... existing code ...
+  // 티켓 삭제 실행 함수
+  const handleDeleteTicket = async () => {
+    const itemId = deleteModalConfig.itemId;
+    
+    try {
+      // 삭제 API 호출
+      await deleteTicketWishlist(itemId);
+      
+      // 삭제 성공 시 목록에서 제거
+      setUpcomingTickets(prev => prev.filter(item => item.id !== itemId));
+      
+      setDeleteModalConfig({ isOpen: false, itemId: 0 });
+      // 성공 Modal 제거 - openModal 호출 안 함
+    } catch (error: any) {
+      
+      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
+        window.location.href = 'https://ymhn.site/login';
+        return;
       }
       
+      setDeleteModalConfig({ isOpen: false, itemId: 0 });
       openModal('삭제 실패', '예매 예정 티켓 삭제에 실패했습니다.', 'error');
     }
   };
 
+  // 삭제 Modal 닫기 함수
+  const closeDeleteModal = () => {
+    setDeleteModalConfig({ isOpen: false, itemId: 0 });
+  };
+
   // 티켓 등록 버튼 클릭 핸들러
   const handleRegisterTicket = () => {
-    navigate("/register-ticket");
+    navigate('/register-ticket');
   };
 
   // 정렬 변경 핸들러
-  const handleSortChange = (newSort: "날짜순" | "공연명순") => {
+  const handleSortChange = (newSort: '날짜순' | '공연명순') => {
     setSort(newSort);
-    sessionStorage.setItem("ticketPageSort", newSort);
+    sessionStorage.setItem('ticketPageSort', newSort);
   };
 
   return (
     <PageContainer
       userName="OOO님"
       hasNotification={false}
-      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
-      mainSectionStyle={{ paddingBottom: "75px" }}
+      mainSectionStyle={{ paddingBottom: '75px' }}
     >
-      <TabRow>
-        <Tab
-          active={activeTab === "owned"}
-          onClick={() => {
-            setActiveTab("owned");
-            sessionStorage.setItem("ticketPageTab", "owned");
-          }}
-        >
-          보유 티켓
-        </Tab>
-        <Tab
-          active={activeTab === "wishlist"}
-          onClick={() => {
-            setActiveTab("wishlist");
-            sessionStorage.setItem("ticketPageTab", "wishlist");
-          }}
-        >
-          예매 예정
-        </Tab>
-      </TabRow>
-      {activeTab === "owned" && (
+             <TabRow>
+         <Tab active={tab === "보유 티켓"} onClick={() => {
+           setTab("보유 티켓");
+           sessionStorage.setItem('ticketPageTab', '보유 티켓');
+         }}>
+           보유 티켓
+         </Tab>
+         <Tab active={tab === "예매 예정"} onClick={() => {
+           setTab("예매 예정");
+           sessionStorage.setItem('ticketPageTab', '예매 예정');
+         }}>
+           예매 예정
+         </Tab>
+       </TabRow>
+      {tab === '보유 티켓' && (
         <>
           {ownedTicketsLoading && (
-            <div
-              style={{ textAlign: "center", padding: "2rem", color: "#8B6852" }}
-            >
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#8B6852' }}>
               로딩 중...
             </div>
           )}
-
+          
           {ownedTicketsError && (
-            <div
-              style={{ textAlign: "center", padding: "2rem", color: "#DC3545" }}
-            >
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#DC3545' }}>
               {ownedTicketsError}
             </div>
           )}
-
-          {!ownedTicketsLoading &&
-            !ownedTicketsError &&
-            dateKeys.map((date) => (
-              <div key={date}>
-                <DateTitle>{date}</DateTitle>
-                {grouped[date].map((ticket) => (
-                  <TicketCard
-                    key={ticket.ticketId}
-                    type={ticket.ticketType as "양수" | "양도" | "직접 예매"}
-                    onClick={() => handleCardClick(ticket.ticketId)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <TicketLeft>
-                      <TicketLabel>{ticket.genre}</TicketLabel>
-                      <TicketTitle>{ticket.performanceName}</TicketTitle>
-                    </TicketLeft>
-                    <TicketRight>
-                      <TicketInfo>
-                        <div>좌석정보 : {ticket.seat}</div>
-                        <div>예매번호 : {ticket.code}</div>
-                        <div>예매자명 : {ticket.bookerName}</div>
-                        <div>전화번호 뒷자리 : {ticket.phoneTail}</div>
-                      </TicketInfo>
-                      <TicketPoster
-                        src={ticket.poster}
-                        alt={ticket.performanceName}
-                      />
-                    </TicketRight>
-                    <TicketTypeBadge
-                      type={ticket.ticketType as "양수" | "양도" | "직접 예매"}
-                    >
-                      {ticket.ticketType}
-                    </TicketTypeBadge>
-                  </TicketCard>
-                ))}
-              </div>
-            ))}
-
-          {!ownedTicketsLoading &&
-            !ownedTicketsError &&
-            ownedTickets.length === 0 && (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "2rem",
-                  color: "#8B6852",
-                }}
-              >
-                보유한 티켓이 없습니다.
-              </div>
-            )}
+          
+          {!ownedTicketsLoading && !ownedTicketsError && dateKeys.map(date => (
+            <div key={date}>
+              <DateTitle>{date}</DateTitle>
+              {grouped[date].map(ticket => (
+                <TicketCard 
+                  key={ticket.ticketId} 
+                  type={ticket.ticketType as '양수' | '양도' | '직접 예매'}
+                  onClick={() => handleCardClick(ticket.ticketId)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <TicketLeft>
+                    <TicketLabel>{ticket.genre}</TicketLabel>
+                    <TicketTitle>{ticket.performanceName}</TicketTitle>
+                  </TicketLeft>
+                  <TicketRight>
+                    <TicketInfo>
+                      <div>좌석정보 : {ticket.seat}</div>
+                      <div>예매번호 : {ticket.code}</div>
+                      <div>예매자명 : {ticket.bookerName}</div>
+                      <div>전화번호 뒷자리 : {ticket.phoneTail}</div>
+                    </TicketInfo>
+                    <TicketPoster src={ticket.poster} alt={ticket.performanceName} />
+                  </TicketRight>
+                  <TicketTypeBadge type={ticket.ticketType as '양수' | '양도' | '직접 예매'}>{ticket.ticketType}</TicketTypeBadge>
+                </TicketCard>
+              ))}
+            </div>
+          ))}
+          
+          {!ownedTicketsLoading && !ownedTicketsError && ownedTickets.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#8B6852' }}>
+              보유한 티켓이 없습니다.
+            </div>
+          )}
         </>
       )}
-      {activeTab === "wishlist" && (
+      {tab === '예매 예정' && (
         <>
-          <CommonButton
-            size="large"
-            variant="secondary"
-            onClick={handleRegisterTicket}
-          >
+          <CommonButton size="large" variant="secondary" onClick={handleRegisterTicket}>
             티켓 등록
           </CommonButton>
           <SegmentedControl>
@@ -736,70 +678,52 @@ const TicketPage = () => {
               공연명순
             </SegBtn>
           </SegmentedControl>
-
-          {loadingUpcoming && (
-            <div
-              style={{ textAlign: "center", padding: "2rem", color: "#8B6852" }}
-            >
+          
+          {loading && (
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#8B6852' }}>
               로딩 중...
             </div>
           )}
-
-          {errorUpcoming && (
-            <div
-              style={{ textAlign: "center", padding: "2rem", color: "#DC3545" }}
-            >
-              {errorUpcoming}
+          
+          {error && (
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#DC3545' }}>
+              {error}
             </div>
           )}
-
-          {!loadingUpcoming &&
-            !errorUpcoming &&
-            upcomingTickets.map((item: TicketWishlistItem) => (
-              <UpcomingCard
-                key={item.id}
-                isClicked={clickedCard === item.id}
-                onClick={() =>
-                  handleCardClick(item.id, true, item.performanceId)
-                }
-              >
-                <UpcomingInfo>
-                  <UpcomingTitle>이름 : {item.name}</UpcomingTitle>
-                  <UpcomingCast>
-                    캐스트 : {item.actorList || "정보 없음"}
-                  </UpcomingCast>
-                  <UpcomingDate>날짜 : {item.date}</UpcomingDate>
-                </UpcomingInfo>
-                <CatIcon
-                  active={false}
-                  onClick={(e) => handleCatIconClick(e, item.id)}
-                />
-              </UpcomingCard>
-            ))}
-
-          {!loadingUpcoming &&
-            !errorUpcoming &&
-            upcomingTickets.length === 0 && (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "2rem",
-                  color: "#8B6852",
-                }}
-              >
-                예매 예정인 티켓이 없습니다.
-              </div>
-            )}
-
+          
+          {!loading && !error && upcomingTickets.map((item: TicketWishlistItem) => (
+            <UpcomingCard 
+              key={item.id} 
+              isClicked={clickedCard === item.id}
+              onClick={() => handleCardClick(item.id, true, item.performanceId)}
+            >
+              <UpcomingInfo>
+                <UpcomingTitle>이름 : {item.name}</UpcomingTitle>
+                <UpcomingCast>캐스트 : {item.actorList || '정보 없음'}</UpcomingCast>
+                <UpcomingDate>날짜 : {item.date}</UpcomingDate>
+              </UpcomingInfo>
+              <CatIcon 
+                active={false} 
+                onClick={(e) => handleCatIconClick(e, item.id)}
+              />
+            </UpcomingCard>
+          ))}
+          
+          {!loading && !error && upcomingTickets.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '2rem', color: '#8B6852' }}>
+              예매 예정인 티켓이 없습니다.
+            </div>
+          )}
+          
           {/* nextPage가 -1이 아닐 때만 더보기 버튼 표시 */}
-          {nextPage !== -1 && !loadingUpcoming && !errorUpcoming && (
-            <ChevronButton
+          {nextPage !== -1 && !loading && !error && (
+            <ChevronButton 
               onMouseDown={(e) => e.preventDefault()}
               onClick={loadMoreTickets}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
+                if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   loadMoreTickets(e as any);
                 }
@@ -818,6 +742,19 @@ const TicketPage = () => {
          title={modalConfig.title}
          message={modalConfig.message}
          type={modalConfig.type}
+       />
+
+       {/* 삭제 확인 Modal 컴포넌트 */}
+       <Modal
+         isOpen={deleteModalConfig.isOpen}
+         onClose={closeDeleteModal}
+         title="티켓 삭제"
+         message="예매 예정 티켓을 삭제하시겠습니까?"
+         type="warning"
+         showConfirm={true}
+         onConfirm={handleDeleteTicket}
+         confirmText="삭제"
+         cancelText="취소"
        />
      </PageContainer>
    );
