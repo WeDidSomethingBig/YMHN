@@ -19,7 +19,6 @@ interface NotificationContextType {
   unreadCount: number;
   clearAllNotifications: () => void;
   setCurrentUserId: (userId: string | null) => void;
-  forceClearAllNotifications: () => void; // 강제 정리 함수 추가
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -40,31 +39,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const skipSaveRef = useRef(false); // 저장 잠시 막기 용도
 
   // 사용자별 알림 키 생성
   const getUserNotificationKey = (userId: string) => `notifications_${userId}`;
   const getUserTempNotificationKey = (userId: string) => `tempFcmNotifications_${userId}`;
-  const getLastRefreshDateKey = (userId: string) => `lastRefreshDate_${userId}`;
 
-  // KST 시간대 처리 및 유틸리티 함수
-  const KST = 'Asia/Seoul';
-  const ymd = (d = new Date()) =>
-    new Intl.DateTimeFormat('en-CA', { timeZone: KST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 
-  const isAfterTodayAt = (h: number, m: number) => {
-    const now = new Date();
-    const t = new Date(now);
-    t.setHours(h, m, 0, 0);
-    return now.getTime() >= t.getTime();
-  };
-
-  const isBetween = (sh: number, sm: number, eh: number, em: number) => {
-    const now = new Date();
-    const s = new Date(now); s.setHours(sh, sm, 0, 0);
-    const e = new Date(now); e.setHours(eh, em, 59, 999);
-    return now >= s && now <= e;
-  };
 
   const addNotification = useCallback((notification: Omit<NotificationItem, 'id' | 'timestamp' | 'isRead'>) => {
     if (!currentUserId) {
@@ -83,42 +63,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
     console.log('새로 생성된 알림:', newNotification);
 
-    // 시간대별 처리 로직
-    const now = new Date();
-    const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
-    
-    console.log(`현재 시간: ${currentHour}시 ${currentMinute}분`);
-    
-    // 시간 조건 디버깅
-    console.log(`02:49 이후: ${isAfterTodayAt(2, 49)}, 02:50 이후: ${isAfterTodayAt(2, 50)}`);
-    console.log(`02:50~02:51 구간: ${isBetween(2, 50, 2, 51)}`);
-    
-    if (isBetween(2, 49, 2, 50)) {
-      // 02:49 ~ 02:50 구간에 localStorage 완전 정리
-      console.log('✅ 02:49~02:50 구간 - localStorage 완전 정리');
-      skipSaveRef.current = true;
-      setNotifications([]);
-      localStorage.removeItem(getUserNotificationKey(currentUserId));
-      console.log(`localStorage 키 "${getUserNotificationKey(currentUserId)}" 삭제 완료`);
-      setTimeout(() => { skipSaveRef.current = false; }, 0);
-    } else if (isBetween(2, 50, 2, 51)) {
-      // 02:50 ~ 02:51 구간에 알림 조회 및 저장
-      console.log('✅ 02:50~02:51 구간 - 알림 조회 및 저장');
-      setNotifications(prev => {
-        const updated = [newNotification, ...prev];
-        console.log('저장된 알림 목록:', updated);
-        return updated;
-      });
-    } else {
-      // 그 외 시간대는 기존 알림에 추가 (누적)
-      console.log('❌ 특별한 시간대가 아닙니다 - 기존 알림에 추가');
-      setNotifications(prev => {
-        const updated = [newNotification, ...prev];
-        console.log('누적된 알림 목록:', updated);
-        return updated;
-      });
-    }
+    // 새로운 알림을 목록에 추가
+    setNotifications(prev => {
+      const updated = [newNotification, ...prev];
+      console.log('업데이트된 알림 목록:', updated);
+      return updated;
+    });
 
     // 브라우저 알림 표시 (권한이 허용된 경우)
     if (Notification.permission === 'granted') {
@@ -164,13 +114,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     }
   }, [currentUserId]);
 
-  const forceClearAllNotifications = useCallback(() => {
-    console.log('강제 모든 알림 삭제');
-    setNotifications([]);
-    if (currentUserId) {
-      localStorage.removeItem(getUserNotificationKey(currentUserId));
-    }
-  }, [currentUserId]);
+
 
   const handleSetCurrentUserId = useCallback((userId: string | null) => {
     console.log('현재 사용자 ID 설정:', userId);
@@ -271,9 +215,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     };
   }, [isInitialized, currentUserId, addNotification]);
 
-  // 알림이 변경될 때마다 로컬 스토리지에 저장 (의도적 초기화 시에는 스킵)
+  // 알림이 변경될 때마다 로컬 스토리지에 저장
   useEffect(() => {
-    if (!isInitialized || !currentUserId || skipSaveRef.current) return;
+    if (!isInitialized || !currentUserId) return;
     
     console.log('알림을 로컬스토리지에 저장:', notifications, '사용자:', currentUserId);
     const userNotificationKey = getUserNotificationKey(currentUserId);
@@ -291,7 +235,6 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     unreadCount,
     clearAllNotifications,
     setCurrentUserId: handleSetCurrentUserId,
-    forceClearAllNotifications,
   };
 
   return (

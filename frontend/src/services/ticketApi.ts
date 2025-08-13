@@ -113,6 +113,7 @@ interface TicketRegisterResponse {
       discountType: string;
       ticketType: string;
       receiptImg: string;
+      imageKey: string; // 추가된 필드
       note: string;
       session: {
         sessionId: number;
@@ -401,6 +402,7 @@ export const registerTickets = async (ticketDataList: Array<{
   discountType: string;
   ticketType: string;
   receiptImg: string;
+  imageKey: string; // imageKey 필드 추가
   note: string;
   sessionId: number;
 }>): Promise<any> => {
@@ -419,9 +421,10 @@ export const registerTickets = async (ticketDataList: Array<{
       '양수': 2
     };
     
-    // 각 티켓 데이터를 처리
+    // 각 티켓 데이터를 처리 - receiptImg 대신 imageKey 사용
     const processedTicketDataList = ticketDataList.map(ticketData => ({
       ...ticketData,
+      receiptImg: ticketData.imageKey, // imageKey를 receiptImg로 사용
       ticketType: ticketTypeMap[ticketData.ticketType] || 0,
       // sessionId가 0이면 undefined로 처리 (서버에서 자동 할당)
       ...(ticketData.sessionId === 0 && { sessionId: undefined })
