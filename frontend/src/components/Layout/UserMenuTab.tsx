@@ -137,7 +137,7 @@ const MenuText = styled.div<{ isSelected?: boolean }>`
 const LoginButton = styled.button`
   width: 100%;
   height: 63px;
-  background: #FEECAA;
+  background: #feecaa;
   border-bottom: 1px solid #8b6852;
   border-top: none;
   border-left: none;
@@ -156,14 +156,14 @@ const LoginButton = styled.button`
   color: #8b6852;
 
   &:hover {
-    background: #F5E6A0;
+    background: #f5e6a0;
   }
 `;
 
 const LogoutButton = styled.button`
   width: 100%;
   height: 63px;
-  background: #FFE6E6;
+  background: #ffe6e6;
   border-bottom: 1px solid #8b6852;
   border-top: none;
   border-left: none;
@@ -179,10 +179,10 @@ const LogoutButton = styled.button`
   font-weight: 600;
   font-size: 20px;
   line-height: 24px;
-  color: #DC3545;
+  color: #dc3545;
 
   &:hover {
-    background: #FFD6D6;
+    background: #ffd6d6;
   }
 `;
 
@@ -208,11 +208,17 @@ const UserMenuTab = ({
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { isLoggedIn: authIsLoggedIn, userName: authUserName, logout } = useAuth();
-  
+  const {
+    isLoggedIn: authIsLoggedIn,
+    userName: authUserName,
+    logout,
+  } = useAuth();
+
   // AuthContext의 상태를 우선 사용하고, props로 전달된 값은 fallback으로 사용
   const currentIsLoggedIn = authIsLoggedIn || isLoggedIn;
-  const currentUserName = authUserName || userName;
+  const [currentUserName, setCurrentUserName] = useState(
+    authUserName || userName
+  );
 
   // 현재 경로에 따라 선택된 메뉴 설정
   useEffect(() => {
@@ -290,13 +296,11 @@ const UserMenuTab = ({
         <HeaderSection>
           <UserName>{currentIsLoggedIn ? currentUserName : ""}</UserName>
           <UserGreeting>
-            {currentIsLoggedIn ? 
-              (currentUserName ? 
-                `오늘도 예매했냥?` : 
-                "사용자님 오늘도 예매했냥?"
-              ) : 
-              "로그인하고 예매해보라냥!"
-            }
+            {currentIsLoggedIn
+              ? currentUserName
+                ? `오늘도 예매했냥?`
+                : "사용자님 오늘도 예매했냥?"
+              : "로그인하고 예매해보라냥!"}
           </UserGreeting>
           <CloseButton onClick={onClose} aria-label="닫기">
             <CloseIcon />
@@ -316,7 +320,9 @@ const UserMenuTab = ({
                   style={{ width: 30, height: 30, objectFit: "contain" }}
                 />
               </MenuIcon>
-              <MenuText isSelected={selectedItem === "info"}>정보 관리</MenuText>
+              <MenuText isSelected={selectedItem === "info"}>
+                정보 관리
+              </MenuText>
             </MenuItem>
 
             <MenuItem
@@ -335,14 +341,10 @@ const UserMenuTab = ({
               </MenuText>
             </MenuItem>
 
-            <LogoutButton onClick={handleLogoutClick}>
-              로그아웃
-            </LogoutButton>
+            <LogoutButton onClick={handleLogoutClick}>로그아웃</LogoutButton>
           </>
         ) : (
-          <LoginButton onClick={handleLoginClick}>
-            로그인
-          </LoginButton>
+          <LoginButton onClick={handleLoginClick}>로그인</LoginButton>
         )}
       </MenuContainer>
     </>
