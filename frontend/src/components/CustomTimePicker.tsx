@@ -164,9 +164,17 @@ const CustomTimePicker = ({
     const snappedTranslateY = Math.round(newTranslateY / 40) * 40;
     
     if (hourRef.current?.contains(e.target as Node)) {
-      setHourTranslateY(snappedTranslateY);
+      // hour 드래그 제한: 0 ~ (hours.length - 1) * 40 범위
+      const maxHourTranslateY = 40; // 최대값 (0시)
+      const minHourTranslateY = -(hours.length - 1) * 40 + 40; // 최소값 (23시)
+      const clampedHourTranslateY = Math.max(minHourTranslateY, Math.min(maxHourTranslateY, snappedTranslateY));
+      setHourTranslateY(clampedHourTranslateY);
     } else if (minuteRef.current?.contains(e.target as Node)) {
-      setMinuteTranslateY(snappedTranslateY);
+      // minute 드래그 제한: 0 ~ (minutes.length - 1) * 40 범위
+      const maxMinuteTranslateY = 40; // 최대값 (0분)
+      const minMinuteTranslateY = -(minutes.length - 1) * 40 + 40; // 최소값 (55분)
+      const clampedMinuteTranslateY = Math.max(minMinuteTranslateY, Math.min(maxMinuteTranslateY, snappedTranslateY));
+      setMinuteTranslateY(clampedMinuteTranslateY);
     }
   };
 
@@ -206,9 +214,17 @@ const CustomTimePicker = ({
     const snappedTranslateY = Math.round(newTranslateY / 40) * 40;
     
     if (type === 'hour') {
-      setHourTranslateY(snappedTranslateY);
+      // hour 드래그 제한: 0 ~ (hours.length - 1) * 40 범위
+      const maxHourTranslateY = 40; // 최대값 (0시)
+      const minHourTranslateY = -(hours.length - 1) * 40 + 40; // 최소값 (23시)
+      const clampedHourTranslateY = Math.max(minHourTranslateY, Math.min(maxHourTranslateY, snappedTranslateY));
+      setHourTranslateY(clampedHourTranslateY);
     } else {
-      setMinuteTranslateY(snappedTranslateY);
+      // minute 드래그 제한: 0 ~ (minutes.length - 1) * 40 범위
+      const maxMinuteTranslateY = 40; // 최대값 (0분)
+      const minMinuteTranslateY = -(minutes.length - 1) * 40 + 40; // 최소값 (55분)
+      const clampedMinuteTranslateY = Math.max(minMinuteTranslateY, Math.min(maxMinuteTranslateY, snappedTranslateY));
+      setMinuteTranslateY(clampedMinuteTranslateY);
     }
   };
 
