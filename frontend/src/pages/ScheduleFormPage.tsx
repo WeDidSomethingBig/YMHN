@@ -1,10 +1,11 @@
 import styled from "styled-components";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import PageContainer from "../components/Layout/PageContainerNav";
 import { useAuth } from "../contexts/AuthContext";
 import myCalApiClient from "../services/MyCalendarApi";
 import type { Schedule } from "../services/MyCalendarApi";
+import CustomTimePicker from "../components/CustomTimePicker";
 
 const ScheduleFormTitle = styled.div`
   font-size: 24px;
@@ -78,7 +79,7 @@ const DateInput = styled.input`
   }
 `;
 
-const TimeInput = styled.input`
+const TimeInputWrapper = styled.div`
   width: 100%;
   height: 37px;
   padding: 12px 16px;
@@ -87,16 +88,20 @@ const TimeInput = styled.input`
   background: #ffffff;
   font-size: 15px;
   color: #77513a;
-
-  &:focus {
-    outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  &:hover {
     border-color: #77513a;
   }
+`;
 
-  &::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
-  }
+const TimeIcon = styled.span`
+  font-size: 16px;
+  color: #8b6852;
+  filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
 `;
 
 const FormTextarea = styled.textarea`
@@ -175,9 +180,11 @@ const ButtonContainer = styled.div`
 const ScheduleFormPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { isLoggedIn } = useAuth();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [formData, setFormData] = useState({
     date: "",
     time: "",
@@ -224,20 +231,33 @@ const ScheduleFormPage = () => {
     if (id) {
       fetchScheduleData();
     } else {
-      // 새 일정 등록 시 오늘 날짜와 현재 시간으로 초기화
+      // 새 일정 등록 시 URL 파라미터의 날짜 또는 오늘 날짜로 초기화
+      const dateParam = searchParams.get('date');
+      let initialDate: string;
+      
+      if (dateParam) {
+        // URL 파라미터에서 전달된 날짜 사용
+        initialDate = dateParam;
+      } else {
+        // 오늘 날짜 사용
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        initialDate = `${year}-${month}-${day}`;
+      }
+      
       const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const day = String(today.getDate()).padStart(2, "0");
       const hours = String(today.getHours()).padStart(2, "0");
       const minutes = String(today.getMinutes()).padStart(2, "0");
+      
       setFormData((prev) => ({
         ...prev,
-        date: `${year}-${month}-${day}`,
+        date: initialDate,
         time: `${hours}:${minutes}`,
       }));
     }
-  }, [id]);
+  }, [id, searchParams]);
 
   const fetchScheduleData = async () => {
     setLoading(true);
@@ -347,13 +367,10 @@ const ScheduleFormPage = () => {
 
             <FormField>
               <FormLabel>시간</FormLabel>
-              <TimeInput
-                type="time"
-                value={formData.time}
-                onChange={(e) =>
-                  setFormData({ ...formData, time: e.target.value })
-                }
-              />
+              <TimeInputWrapper onClick={() => setShowTimePicker(true)}>
+                <span>{formData.time || '시간 선택'}</span>
+                <TimeIcon>🕐</TimeIcon>
+              </TimeInputWrapper>
             </FormField>
           </FormFieldRow>
 
@@ -392,6 +409,17 @@ const ScheduleFormPage = () => {
           )}
         </FormContainer>
       )}
+
+      {/* 커스텀 타임피커 모달 */}
+      <CustomTimePicker
+        isOpen={showTimePicker}
+        onClose={() => setShowTimePicker(false)}
+        onConfirm={(time) => {
+          setFormData({ ...formData, time });
+          setShowTimePicker(false);
+        }}
+        initialTime={formData.time}
+      />
     </PageContainer>
   );
 };
