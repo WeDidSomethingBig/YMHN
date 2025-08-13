@@ -10,6 +10,7 @@ import com.ssafy.YMHN.domain.ticket.entity.Ticket;
 import com.ssafy.YMHN.domain.ticket.repository.TicketRepository;
 import com.ssafy.YMHN.global.exception.BaseException;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.service.S3Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -274,6 +275,14 @@ public class ScheduleService {
     public void deleteSchedule(Long memberId, Long scheduleId) {
         Schedule schedule = scheduleRepository.findByIdAndMemberId(scheduleId, memberId)
                 .orElseThrow(() -> new BaseException(ErrorCode.SCHEDULE_NOT_FOUND));
+
+        scheduleRepository.delete(schedule);
+    }
+
+    @Transactional
+    public void deleteTicketingSchedule(Round round) {
+        Schedule schedule = scheduleRepository.findByRound(round)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
 
         scheduleRepository.delete(schedule);
     }
