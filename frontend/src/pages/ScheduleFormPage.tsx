@@ -101,6 +101,7 @@ const TimeInputWrapper = styled.div`
 const TimeIcon = styled.span`
   font-size: 16px;
   color: #8b6852;
+  filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
 `;
 
 const FormTextarea = styled.textarea`
