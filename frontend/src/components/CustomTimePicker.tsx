@@ -120,8 +120,15 @@ const CustomTimePicker = ({
       const [hour, minute] = initialTime.split(':').map(Number);
       setSelectedHour(hour);
       setSelectedMinute(minute);
-      setHourTranslateY(-hour * 40);
-      setMinuteTranslateY(-minute * 40);
+      
+      // 중앙에 오도록 translateY 계산 수정
+      // 120px 높이의 컨테이너에서 40px 높이의 아이템이 중앙에 오려면
+      // (120 - 40) / 2 = 40px만큼 위로 이동해야 함
+      const hourIndex = hours.indexOf(hour);
+      const minuteIndex = minutes.indexOf(minute);
+      
+      setHourTranslateY(-hourIndex * 40 + 40);
+      setMinuteTranslateY(-minuteIndex * 40 + 40);
     }
   }, [initialTime]);
 
@@ -134,7 +141,7 @@ const CustomTimePicker = ({
 
   // 시간 옵션 생성
   const hours = Array.from({ length: 24 }, (_, i) => i);
-  const minutes = Array.from({ length: 60 }, (_, i) => i);
+  const minutes = Array.from({ length: 12 }, (_, i) => i * 5); // 5분 단위로 변경 (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55)
 
   // 드래그 시작
   const handleMouseDown = (e: React.MouseEvent, type: 'hour' | 'minute') => {
@@ -169,12 +176,19 @@ const CustomTimePicker = ({
     document.removeEventListener('mousemove', handleMouseMove);
     document.removeEventListener('mouseup', handleMouseUp);
     
-    // 선택된 값 업데이트
-    const hourIndex = Math.abs(hourTranslateY / 40);
-    const minuteIndex = Math.abs(minuteTranslateY / 40);
+    // 선택된 값 업데이트 및 중앙 정렬
+    const hourIndex = Math.abs((hourTranslateY - 40) / 40);
+    const minuteIndex = Math.abs((minuteTranslateY - 40) / 40);
     
-    setSelectedHour(hours[hourIndex]);
-    setSelectedMinute(minutes[minuteIndex]);
+    const clampedHourIndex = Math.max(0, Math.min(hourIndex, hours.length - 1));
+    const clampedMinuteIndex = Math.max(0, Math.min(minuteIndex, minutes.length - 1));
+    
+    setSelectedHour(hours[clampedHourIndex]);
+    setSelectedMinute(minutes[clampedMinuteIndex]);
+    
+    // 중앙 정렬 유지
+    setHourTranslateY(-clampedHourIndex * 40 + 40);
+    setMinuteTranslateY(-clampedMinuteIndex * 40 + 40);
   };
 
   // 터치 이벤트 지원
@@ -217,13 +231,13 @@ const CustomTimePicker = ({
             onTouchMove={(e) => handleTouchMove(e, 'hour')}
             onTouchEnd={handleTouchEnd}
           >
-            <PickerWheel translateY={hourTranslateY}>
-              {hours.map((hour, index) => (
-                <PickerItem key={hour} isSelected={index === Math.abs(hourTranslateY / 40)}>
-                  {hour.toString().padStart(2, '0')}
-                </PickerItem>
-              ))}
-            </PickerWheel>
+                         <PickerWheel translateY={hourTranslateY}>
+               {hours.map((hour, index) => (
+                 <PickerItem key={hour} isSelected={index === Math.abs((hourTranslateY - 40) / 40)}>
+                   {hour.toString().padStart(2, '0')}
+                 </PickerItem>
+               ))}
+             </PickerWheel>
           </PickerColumn>
           
           <Colon>:</Colon>
@@ -235,13 +249,13 @@ const CustomTimePicker = ({
             onTouchMove={(e) => handleTouchMove(e, 'minute')}
             onTouchEnd={handleTouchEnd}
           >
-            <PickerWheel translateY={minuteTranslateY}>
-              {minutes.map((minute, index) => (
-                <PickerItem key={minute} isSelected={index === Math.abs(minuteTranslateY / 40)}>
-                  {minute.toString().padStart(2, '0')}
-                </PickerItem>
-              ))}
-            </PickerWheel>
+                         <PickerWheel translateY={minuteTranslateY}>
+               {minutes.map((minute, index) => (
+                 <PickerItem key={minute} isSelected={index === Math.abs((minuteTranslateY - 40) / 40)}>
+                   {minute.toString().padStart(2, '0')}
+                 </PickerItem>
+               ))}
+             </PickerWheel>
           </PickerColumn>
         </TimePickerContainer>
         
