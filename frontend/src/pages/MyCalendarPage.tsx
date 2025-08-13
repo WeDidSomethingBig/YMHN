@@ -94,6 +94,10 @@ const DayCell = styled.div<{
       ? `translateX(${props.animationDelay ? props.animationDelay * 30 : 0}px)`
       : "translateX(0)"};
   background: ${(props) => {
+    if (props.isToday && props.selected) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px, url("/selectedDay.svg") no-repeat center 5px`;
+    }
+
     if (props.isToday) {
       return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }
@@ -141,6 +145,10 @@ const MonthDayCell = styled.div<{
   color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
   position: relative;
   background: ${(props) => {
+    if (props.isToday && props.selected) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px, url("/selectedDay.svg") no-repeat center 5px`;
+    }
+
     if (props.isToday) {
       return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }

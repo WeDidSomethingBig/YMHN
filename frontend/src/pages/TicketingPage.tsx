@@ -81,6 +81,9 @@ const MonthDayCell = styled.div<{
   color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
   position: relative;
   background: ${(props) => {
+    if (props.isToday && props.selected) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px, url("/selectedDay.svg") no-repeat center 5px`;
+    }
     if (props.isToday) {
       return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }
@@ -281,6 +284,10 @@ const TicketingPage = () => {
     setCurrentMonth(newMonth);
     setCurrentYear(newYear);
     setMonthData(generateMonthData(newYear, newMonth));
+    
+    // 해당 월의 1일로 선택된 날짜 변경
+    const newSelectedDate = new Date(newYear, newMonth - 1, 1);
+    setSelectedDate(newSelectedDate);
   };
 
   const handleNextMonth = () => {
@@ -295,6 +302,10 @@ const TicketingPage = () => {
     setCurrentMonth(newMonth);
     setCurrentYear(newYear);
     setMonthData(generateMonthData(newYear, newMonth));
+    
+    // 해당 월의 1일로 선택된 날짜 변경
+    const newSelectedDate = new Date(newYear, newMonth - 1, 1);
+    setSelectedDate(newSelectedDate);
   };
 
   const handleScheduleItemClick = (schedule: TicketingPerformanceRO) => {
