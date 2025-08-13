@@ -84,7 +84,7 @@ const ShowTitle = styled.div`
 `;
 
 const DateRange = styled.div`
-  font-size: 6px;
+  font-size: 7px;
   color: rgba(0,0,0,0.6);
   text-align: left;
   line-height: 1.3;
