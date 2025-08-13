@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import apiClient from "../services/api";
 import { requestFcmToken } from "../services/notifications";
 import type { ReactNode } from "react";
@@ -60,7 +66,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []); // 의존성 배열을 빈 배열로 변경하여 마운트 시에만 실행
 
   const handleSetUserId = useCallback((id: string) => {
-    console.log('사용자 ID 설정:', id);
     setUserId(id);
     localStorage.setItem("userId", id);
   }, []);
@@ -68,7 +73,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string, name?: string) => {
     // 로그인 로직은 LoginPage에서 처리하고, 여기서는 상태만 업데이트
     setIsLoggedIn(true);
-    
+
     // 서버에서 받은 사용자 이름이 있으면 "{name}님" 형태로 저장, 없으면 이메일에서 추출
     const userDisplayName = name ? `${name}님` : email.split("@")[0] + "님";
     setUserName(userDisplayName);

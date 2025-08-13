@@ -441,7 +441,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -485,7 +485,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -513,7 +513,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -569,25 +569,31 @@ const TicketPage = () => {
   // 고양이 아이콘 클릭 핸들러 (삭제)
   const handleCatIconClick = async (e: React.MouseEvent, itemId: number) => {
     e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
-    
-    try {
-      console.log('🗑️ 삭제할 아이템 ID:', itemId);
-      
-      // 삭제 API 호출
-      await deleteTicketWishlist(itemId);
-      
-      // 삭제 성공 시 목록에서 제거
-      setUpcomingTickets(prev => prev.filter(item => item.id !== itemId));
-      
-      openModal('삭제 완료', '예매 예정 티켓이 삭제되었습니다.', 'success');
-    } catch (error: any) {
-      console.error('❌ 삭제 실패:', error);
-      
-      // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
-      if (error.status === 401 || error.status === 403 || error.message === 'AccessToken이 없습니다.') {
-        console.log('🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.');
-        window.location.href = 'https://ymhn.site/login';
-        return;
+
+    if (window.confirm("정말로 삭제하시겠습니까?")) {
+      try {
+        // 삭제 API 호출
+        await deleteTicketWishlist(itemId);
+
+        // 삭제 성공 시 목록에서 제거
+        setUpcomingTickets((prev) => prev.filter((item) => item.id !== itemId));
+
+        alert("삭제되었습니다.");
+      } catch (error: any) {
+        console.error("❌ 삭제 실패:", error);
+
+        // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
+        if (
+          error.status === 401 ||
+          error.status === 403 ||
+          error.message === "AccessToken이 없습니다."
+        ) {
+          // 인증이 필요합니다. 로그인 페이지로 이동합니다.
+          window.location.href = "https://ymhn.site/login";
+          return;
+        }
+
+        alert("삭제에 실패했습니다.");
       }
       
       openModal('삭제 실패', '예매 예정 티켓 삭제에 실패했습니다.', 'error');

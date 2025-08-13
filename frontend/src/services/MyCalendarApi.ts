@@ -182,11 +182,6 @@ export const testServerConnection = async (): Promise<boolean> => {
       },
       mode: "cors",
     });
-    console.log("🔍 Server connection test:", {
-      status: response.status,
-      ok: response.ok,
-      url: response.url,
-    });
     return response.ok;
   } catch (error) {
     console.error("💥 Server connection failed:", error);
