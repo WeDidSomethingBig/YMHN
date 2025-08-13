@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SearchInput from './SearchInput';
 import SearchIcon from './SearchIcon';
@@ -43,6 +43,7 @@ const SearchBar = ({
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // URL state에서 검색어 가져오기
   useEffect(() => {
@@ -51,6 +52,20 @@ const SearchBar = ({
       setSearchQuery(state.query);
     }
   }, [location.state]);
+
+  // SearchPage에 도착했을 때 자동으로 input에 포커스
+  useEffect(() => {
+    if (location.pathname === '/search' && inputRef.current) {
+      // 약간의 지연을 두어 페이지 렌더링 완료 후 포커스
+      const timer = setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+        }
+      }, 100);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname]);
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
@@ -83,17 +98,29 @@ const SearchBar = ({
     }
   };
 
+  const handleSearchIconClick = () => {
+    // 검색 아이콘 클릭 시 input에 포커스
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+    // 검색어가 있으면 검색 실행
+    if (searchQuery.trim()) {
+      handleSearch();
+    }
+  };
+
   return (
     <SearchContainer>
       <SearchInputWrapper>
         <SearchInput
+          ref={inputRef}
           value={searchQuery}
           placeholder={placeholder}
           onChange={setSearchQuery}
           onKeyPress={handleKeyPress}
           onClick={handleInputClick}
         />
-        <SearchIcon onClick={handleSearch} />
+        <SearchIcon onClick={handleSearchIconClick} />
       </SearchInputWrapper>
     </SearchContainer>
   );

@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { TicketingService } from "../services/TicketingService";
 import type { TicketingPerformanceRO } from "../services/TicketingService";
+import { useAuth } from "../contexts/AuthContext";
+import { PreferenceService } from "../services/PreferenceService";
+import Modal from "../components/Modal";
 
 // Month Navigation
 const MonthNav = styled.div`
@@ -214,6 +217,23 @@ const generateMonthData = (year: number, month: number) => {
 
 const TicketingPage = () => {
   const navigate = useNavigate();
+  const { userId } = useAuth();
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "success" | "error" | "warning";
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success",
+  });
+
+  // 모달 닫기 핸들러
+  const handleCloseModal = () => {
+    setModalConfig((prev) => ({ ...prev, isOpen: false }));
+  };
 
   // 오늘 날짜 계산
   const today = new Date();
@@ -226,7 +246,8 @@ const TicketingPage = () => {
   );
   const [currentMonth, setCurrentMonth] = useState(todayMonth);
   const [currentYear, setCurrentYear] = useState(todayYear);
-  const [schedules, setSchedules] = useState<TicketingPerformanceRO[]>(initialSchedules);
+  const [schedules, setSchedules] =
+    useState<TicketingPerformanceRO[]>(initialSchedules);
   const [loading, setLoading] = useState(false);
   const [monthData, setMonthData] = useState(() =>
     generateMonthData(todayYear, todayMonth)
@@ -282,18 +303,66 @@ const TicketingPage = () => {
 
   const handleSearch = (query: string) => {
     // 티켓팅 페이지에서 검색할 때는 source를 "ticketing"으로 설정
-    navigate("/search", { 
-      state: { 
-        query: query, 
-        source: "ticketing" 
-      } 
+    navigate("/search", {
+      state: {
+        query: query,
+        source: "ticketing",
+      },
     });
   };
 
-  const handleHeartClick = async (schedule: TicketingPerformanceRO, e: React.MouseEvent) => {
+  const handleHeartClick = async (
+    schedule: TicketingPerformanceRO,
+    e: React.MouseEvent
+  ) => {
     e.stopPropagation(); // 부모 요소의 클릭 이벤트 방지
 
     try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) {
+        setModalConfig({
+          isOpen: true,
+          title: "로그인이 필요합니다",
+          message: "위시리스트 기능을 사용하려면 로그인이 필요합니다.",
+          type: "error",
+        });
+        return;
+      }
+      const response = await PreferenceService.togglePreference(
+        schedule.performanceId,
+        schedule.isPreferred
+      );
+      console.log(schedule.isPreferred);
+      console.log(response.code);
+      if (!schedule.isPreferred && Number(response.code) === 1000) {
+        setModalConfig({
+          isOpen: true,
+          title: "좋아요 등록 완료",
+          message: "좋아요가 등록되었습니다.",
+          type: "success",
+        });
+        setSchedules((prevSchedules) =>
+          prevSchedules.map((s) =>
+            s.roundId === schedule.roundId
+              ? { ...s, isPreferred: !s.isPreferred }
+              : s
+          )
+        );
+      } else if (schedule.isPreferred && Number(response.code) === 1000) {
+        setModalConfig({
+          isOpen: true,
+          title: "좋아요 취소",
+          message: "좋아요가 취소되었습니다.",
+          type: "success",
+        });
+        setSchedules((prevSchedules) =>
+          prevSchedules.map((s) =>
+            s.roundId === schedule.roundId
+              ? { ...s, isPreferred: !s.isPreferred }
+              : s
+          )
+        );
+      }
       // TODO 선호 공연 이벤트
       // const response = await fetch("/performance/preference", {
       //   method: "POST",
@@ -301,14 +370,16 @@ const TicketingPage = () => {
       //     "Content-Type": "application/json",
       //   },
       //   body: JSON.stringify({
-      //     performanceId: schedule.performanceId
+      //     performanceId: schedule.performanceId,
       //   }),
       // });
       // if (response.ok) {
       //   // 성공적으로 좋아요 상태가 변경되면 스케줄 목록 업데이트
       //   setSchedules((prevSchedules) =>
       //     prevSchedules.map((s) =>
-      //       s.roundId === schedule.roundId ? { ...s, isPreferred: !s.isPreferred } : s
+      //       s.roundId === schedule.roundId
+      //         ? { ...s, isPreferred: !s.isPreferred }
+      //         : s
       //     )
       //   );
       // }
@@ -354,16 +425,24 @@ const TicketingPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
     >
+      <Modal
+        isOpen={modalConfig.isOpen}
+        onClose={handleCloseModal}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
       <SearchBar
         placeholder="티켓팅 검색어를 입력해보라냥"
         onSearch={handleSearch}
         source="ticketing"
       />
-      
+
       {/* Month Navigation */}
       <MonthNav>
         <IconButton
@@ -440,10 +519,10 @@ const TicketingPage = () => {
             schedules.map((schedule) => {
               // ticketingDatetime에서 시간 추출 (HH:mm 형식)
               const ticketingTime = new Date(schedule.ticketingDatetime);
-              const timeString = ticketingTime.toLocaleTimeString('ko-KR', {
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
+              const timeString = ticketingTime.toLocaleTimeString("ko-KR", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
               });
 
               return (
@@ -457,7 +536,11 @@ const TicketingPage = () => {
                     <EventTitle>{schedule.name}</EventTitle>
                   </EventDetails>
                   <HeartIcon
-                    src={schedule.isPreferred ? "/heart-menu.svg" : "/heart-menu2.svg"}
+                    src={
+                      schedule.isPreferred
+                        ? "/heart-menu.svg"
+                        : "/heart-menu2.svg"
+                    }
                     alt="Like"
                     onClick={(e) => handleHeartClick(schedule, e)}
                   />

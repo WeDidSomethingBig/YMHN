@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { forwardRef } from 'react';
 
 const SearchField = styled.input`
   flex: 1;
@@ -30,15 +31,16 @@ interface SearchInputProps {
   onClick?: () => void;
 }
 
-const SearchInput = ({ 
+const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(({ 
   value, 
   placeholder = "위",
   onChange,
   onKeyPress,
   onClick
-}: SearchInputProps) => {
+}, ref) => {
   return (
     <SearchField
+      ref={ref}
       type="text"
       placeholder={placeholder}
       value={value}
@@ -47,6 +49,8 @@ const SearchInput = ({
       onClick={onClick}
     />
   );
-};
+});
+
+SearchInput.displayName = 'SearchInput';
 
 export default SearchInput; 

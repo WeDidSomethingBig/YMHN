@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import PageContainer from "../components/Layout/PageContainerNav";
+import { useAuth } from "../contexts/AuthContext";
 import myCalApiClient from "../services/MyCalendarApi";
 import type { PerformanceSchedule, ticket } from "../services/MyCalendarApi";
 
@@ -210,8 +211,8 @@ interface EventData {
 
 const ViewingDetailPage = () => {
   const navigate = useNavigate();
-  const { viewingId } = useParams();
-
+  const { id } = useParams();
+  const { isLoggedIn } = useAuth();
   const [ticketData, setTicketData] = useState<TicketData[]>(initialTicketData);
   const [eventData, setEventData] = useState<EventData>({
     performanceTitle: "와일드 그레이",
@@ -220,6 +221,19 @@ const ViewingDetailPage = () => {
     poster: "/image 22.jpg",
   });
   const [isLoading, setIsLoading] = useState(true);
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
 
   // API 응답을 컴포넌트에서 사용할 형태로 변환하는 함수
   const transformTicketData = (tickets: ticket[]): TicketData[] => {
@@ -259,13 +273,13 @@ const ViewingDetailPage = () => {
   // 페이지 로드 시 데이터 가져오기
   useEffect(() => {
     fetchViewingData();
-  }, [viewingId]);
+  }, [id]);
 
   const fetchViewingData = async () => {
     setIsLoading(true);
     try {
       const performanceSchedule = await myCalApiClient.getPerformanceSchedule(
-        Number(viewingId)
+        Number(id)
       );
 
       // console.log("API 응답 데이터:", performanceSchedule);

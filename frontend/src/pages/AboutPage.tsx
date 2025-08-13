@@ -79,6 +79,14 @@ const SpeechBubble = styled.div`
   }
 `;
 
+const Arrow = styled.img`
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  z-index: 5;
+  transition: all 0.3s ease;
+`;
+
 const AboutPage = () => {
   const navigate = useNavigate();
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
@@ -96,16 +104,15 @@ const AboutPage = () => {
     "이제 티켓팅을 시작해보라냥!",
     "공연 페이지를 설명하겠다냥!",
     "공연 목록을 확인하고 상세 정보를 볼 수 있다냥!",
-    "공연 이미지와 설명을 통해 원하는 공연을 찾을 수 있다냥!",
     "공연 일정과 장소 정보도 확인할 수 있다냥!",
+    "배우별 필터링을 통한 검색이 가능하다 냥!",
+    "공연 이미지를 통해 공연 정보를 확인할 수 있다 냥!",
     "이제 공연을 둘러보라냥!",
     "티켓 페이지를 설명하겠다냥!",
     "내가 가진 티켓들을 한눈에 볼 수 있다냥!",
     "티켓 상태와 사용 여부를 확인할 수 있다냥!",
-    "티켓 상세 정보와 QR코드도 볼 수 있다냥!",
     "미소유 티켓 페이지를 설명하겠다냥!",
-    "아직 구매하지 않은 티켓들을 확인할 수 있다냥!",
-    "티켓팅 예정인 공연들의 정보를 볼 수 있다냥!",
+    "아직 구매하지 않은 티켓들과 관심 공연을 확인할 수 있다냥!",
     "이제 미소유 티켓도 확인해보라냥! "
   ];
 
@@ -126,6 +133,38 @@ const AboutPage = () => {
     };
   }, []);
 
+  // 화살표 위치를 결정하는 함수
+  const getArrowPosition = (messageIndex: number) => {
+    switch (messageIndex) {
+      // 티켓팅 설명 (0-5) - 화살표 숨김
+      case 0: return null; // "티켓팅을 설명하겠다냥!" - 화살표 없음
+      case 1: return null; // "티켓팅 일정을 확인하고 검색할 수 있다냥!" - 화살표 없음
+      case 2: return { top: '45%', left: '13%', transform: 'rotate(45deg)' }; // 캘린더
+      case 3: return { top: '65%', left: '80%', transform: 'rotate(45deg)' }; // 하트 버튼
+      case 4: return { top: '6%', left: '15%', transform: 'rotate(45deg)' }; // 검색창
+      case 5: return null; // "이제 티켓팅을 시작해보라냥!" - 화살표 없음
+      
+      // 공연 페이지 설명 (6-10)
+      case 6: return null;
+      case 7: return null;
+      case 8: return { top: '18%', left: '40%', transform: 'rotate(45deg)' };
+      case 9: return  { top: '73%', left: '1%', transform: 'rotate(45deg)' };
+      case 10: return  { top: '50%', left: '0.1%', transform: 'rotate(45deg)' };
+      case 11: return null;
+
+      // 티켓 페이지 설명 (11-14)
+      case 12: return null;
+      case 13: return { top: '38%', left: '5%', transform: 'rotate(45deg)' }; // 내 티켓들
+      case 14: return { top: '45%', left: '68%', transform: 'rotate(45deg)' }; // 티켓 상태
+
+      // 미소유 티켓 페이지 설명 (15-18)
+      case 15: return null;
+      case 16: return { top: '26%', left: '0%', transform: 'rotate(45deg)' }; // 미구매 티켓
+      case 17: return null;
+      default: return { top: '50%', left: '50%', transform: 'rotate(45deg)' };
+    }
+  };
+
   const handleCatClick = () => {
     if (isStarted) {
       // 마지막 메시지에서 한 번 더 클릭하면 이전 화면으로 돌아가기
@@ -141,11 +180,26 @@ const AboutPage = () => {
       if (currentMessageIndex === 5) { // "이제 티켓팅을 시작해보라냥!" 다음
         setCurrentBackground("About_Perform.svg");
       }
-      
+
+      // 공연 일정과 장소 정보 설명 시 배경 변경
+      if (currentMessageIndex === 7) { // "공연 일정과 장소 정보도 확인할 수 있다냥!" 다음
+        setCurrentBackground("About_Perform_Actor.svg");
+      }
+
+      // 공연 이미지와 설명 설명 시 배경 변경
+      if (currentMessageIndex === 9) { // "공연 이미지와 설명을 공연 정보를 확인할 수 있다 냥!" 다음
+        setCurrentBackground("About_Perform_Detail.svg");
+      }
+
       // 공연 설명이 끝나면 배경을 티켓 페이지로 변경
       if (currentMessageIndex === 10) { // "이제 공연을 둘러보라냥!" 다음
+        setCurrentBackground("About_Perform.svg");
+      }
+
+      if (currentMessageIndex === 11) { // "이제 공연을 둘러보라냥!" 다음
         setCurrentBackground("About_Ticket.svg");
       }
+
       
       // 티켓 상세 설명이 끝나면 배경을 미소유 티켓 페이지로 변경
       if (currentMessageIndex === 14) { // "티켓 상세 정보와 QR코드도 볼 수 있다냥!" 다음
@@ -181,6 +235,15 @@ const AboutPage = () => {
             }}
           />
         </div>
+      )}
+      
+      {/* 화살표 표시 */}
+      {isStarted && getArrowPosition(currentMessageIndex) && (
+        <Arrow
+          src="/arrow.svg"
+          alt="화살표"
+          style={getArrowPosition(currentMessageIndex)}
+        />
       )}
       
       <CatCharacter onClick={handleCatClick}>

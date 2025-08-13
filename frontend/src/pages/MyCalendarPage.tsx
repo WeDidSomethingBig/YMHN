@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { data, useNavigate } from "react-router-dom";
 import PageContainer from "../components/Layout/PageContainer";
 import { useSwipeable } from "react-swipeable";
+import { useAuth } from "../contexts/AuthContext";
 
 import myCalApiClient from "../services/MyCalendarApi";
 import type { DaySchedule, Schedule } from "../services/MyCalendarApi";
@@ -442,6 +443,20 @@ const generateWeekData = async (
 
 const MyCalendarPage = () => {
   const navigate = useNavigate();
+  const { isLoggedIn } = useAuth();
+
+  // 로그인 상태 체크 및 리다이렉트
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+  }, [isLoggedIn, navigate]);
+
+  // 로그인되지 않은 경우 렌더링하지 않음
+  if (!isLoggedIn) {
+    return null;
+  }
 
   // 오늘 날짜 계산
   const today = new Date();
@@ -745,6 +760,7 @@ const MyCalendarPage = () => {
     <PageContainer
       userName="OOO님"
       hasNotification={false}
+      isLoggedIn={!!userId}
       onNotificationClick={() => navigate("/notifications")}
       onInfoManagementClick={() => navigate("/info-edit")}
       onFavoriteWorksClick={() => navigate("/favorite-works")}
