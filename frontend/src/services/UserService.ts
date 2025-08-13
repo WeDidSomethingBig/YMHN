@@ -36,9 +36,12 @@ export class UserService {
    */
   static async getMyInfo(): Promise<UserInfo> {
     try {
-      const response = await apiClient.getMyInfo();
-      const userInfo = response.data.data;
-      return userInfo;
+      const userInfo = await apiClient.getMyInfo();
+      return {
+        name: userInfo.name,
+        email: userInfo.email,
+        phone: userInfo.phone,
+      };
     } catch (error) {
       throw error;
     }
@@ -49,10 +52,9 @@ export class UserService {
    * @param userInfo 수정할 사용자 정보
    * @returns 수정 결과
    */
-  static async updateMyInfo(userInfo: Partial<UserInfo>): Promise<UserInfo> {
+  static async updateMyInfo(userInfo: UpdateUserInfoRequest): Promise<void> {
     try {
-      const response = await apiClient.updateMyInfo(userInfo);
-      return response.data.data;
+      await apiClient.updateMyInfo(userInfo);
     } catch (error) {
       throw error;
     }

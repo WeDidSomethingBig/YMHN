@@ -281,17 +281,17 @@ const SignupPage = () => {
         email: email,
         password: password,
         name: name,
-        phone: phone,
+        number: phone, // phone을 number로 매핑
       };
 
-      const response = await signupApi.signup(signupData);
+      const response = await signupApi(signupData);
 
       if (response.status === "201 CREATED") {
         // 회원가입 성공 시 로그인 페이지로 이동
         navigate("/login");
       } else {
         console.error("⚠️ 회원가입 실패:", response);
-        setError("회원가입에 실패했습니다.");
+        setErrors((prev) => ({ ...prev, email: "회원가입에 실패했습니다." }));
       }
     } catch (error: any) {
       console.error("💥 회원가입 중 에러 발생:", error);
@@ -305,7 +305,7 @@ const SignupPage = () => {
         setErrors((prev) => ({ ...prev, email: error.data.message }));
       } else {
         // 기타 에러
-        console.error("회원가입 중 오류가 발생했습니다.");
+        setErrors((prev) => ({ ...prev, email: "회원가입 중 오류가 발생했습니다." }));
       }
     }
   };
