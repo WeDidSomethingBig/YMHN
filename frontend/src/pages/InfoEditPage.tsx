@@ -138,7 +138,7 @@ const SubmitButton = styled.button`
 
 const InfoEditPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn, userId } = useAuth();
+  const { isLoggedIn, userId, setUserInfo } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -223,6 +223,8 @@ const InfoEditPage = () => {
   const handleSubmit = async () => {
     try {
       await UserService.updateMyInfo(formData);
+      // 수정 완료시 사용자 이름 업데이트
+      setUserInfo(formData.name);
       // 성공 시 홈페이지로 이동
       navigate("/");
     } catch (error) {
