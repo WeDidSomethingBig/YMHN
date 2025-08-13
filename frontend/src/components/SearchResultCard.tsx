@@ -83,12 +83,19 @@ const Place = styled.div`
 
 interface SearchResultCardProps {
   searchResults?: TicketingPerformanceRO[] | null;
+  performanceSearchResults?: any[] | null;
   isLoading?: boolean;
   error?: string;
   searchSource?: "ticketing" | "performance";
 }
 
-const SearchResultCard = ({ searchResults, isLoading, error, searchSource = "performance" }: SearchResultCardProps) => {
+const SearchResultCard = ({ 
+  searchResults, 
+  performanceSearchResults, 
+  isLoading, 
+  error, 
+  searchSource = "performance" 
+}: SearchResultCardProps) => {
   const navigate = useNavigate();
 
   const handleImageError = (event: React.SyntheticEvent<HTMLImageElement, Event>) => {
@@ -143,19 +150,61 @@ const SearchResultCard = ({ searchResults, isLoading, error, searchSource = "per
   }
 
   // 검색 결과가 없거나 실패한 경우
-  if (!searchResults || searchResults.length === 0) {
+  if (searchSource === "performance") {
+    if (!performanceSearchResults || performanceSearchResults.length === 0) {
+      return (
+        <CardList>
+          <div style={{ textAlign: 'center', color: '#8b6b4a' }}>
+            검색 결과가 없습니다.
+          </div>
+        </CardList>
+      );
+    }
+  } else {
+    if (!searchResults || searchResults.length === 0) {
+      return (
+        <CardList>
+          <div style={{ textAlign: 'center', color: '#8b6b4a' }}>
+            검색 결과가 없습니다.
+          </div>
+        </CardList>
+      );
+    }
+  }
+
+  // 공연 정보 검색 결과 표시
+  if (searchSource === "performance" && performanceSearchResults) {
     return (
       <CardList>
-        <div style={{ textAlign: 'center', color: '#8b6b4a' }}>
-          검색 결과가 없습니다.
-        </div>
+        {performanceSearchResults.map((performance) => (
+          <Card 
+            key={performance.id}
+            onClick={() => navigate(`/performance/${performance.id}`)}
+            style={{ cursor: 'pointer' }}
+          >
+            <Poster 
+              src={performance.poster} 
+              alt={performance.name} 
+              onError={handleImageError}
+            />
+            <PosterPlaceholder style={{ display: 'none' }}>
+              포스터 없음
+            </PosterPlaceholder>
+            <Info>
+              <Title>{performance.name}</Title>
+              <DateRange>{`${performance.startDateTime} ~ ${performance.endDateTime}`}</DateRange>
+              <Place>{performance.place}</Place>
+            </Info>
+          </Card>
+        ))}
       </CardList>
     );
   }
 
+  // 티켓팅 정보 검색 결과 표시 (기존 로직)
   return (
     <CardList>
-      {searchResults.map((performance) => (
+      {searchResults?.map((performance) => (
         <Card 
           key={performance.roundId}
           onClick={() => handleCardClick(performance)}

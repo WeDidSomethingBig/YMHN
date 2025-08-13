@@ -181,7 +181,7 @@ class ApiClient {
     if (params?.genre) queryParams.append("genre", params.genre);
     if (params?.type) queryParams.append("type", params.type);
     if (params?.state) queryParams.append("state", params.state);
-    if (params?.query) queryParams.append("query", params.query);
+    if (params?.query) queryParams.append("name", params.query); // query를 name으로 변경
 
     const url = `/performance${
       queryParams.toString() ? `?${queryParams.toString()}` : ""
@@ -395,7 +395,7 @@ export const searchPerformances = async (
       queryParams.append("size", query.size.toString());
     if (query.genre) queryParams.append("genre", query.genre);
     if (query.state) queryParams.append("state", query.state);
-    if (query.query) queryParams.append("query", query.query);
+    if (query.query) queryParams.append("name", query.query); // query를 name으로 변경
 
     queryParams.append("type", query.type || "name");
 
