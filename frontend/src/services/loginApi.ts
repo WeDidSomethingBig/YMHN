@@ -35,8 +35,15 @@ export const loginApi = async (
       throw { status: response.status, data };
     }
 
-    // AccessToken을 localStorage에 저장
-    localStorage.setItem("accessToken", data.accessToken);
+    // AccessToken을 헤더에서 가져와서 localStorage에 저장
+    const accessToken = response.headers.get("Authorization");
+    if (accessToken) {
+      // "Bearer " 접두사 제거
+      const token = accessToken.replace("Bearer ", "");
+      localStorage.setItem("accessToken", token);
+    } else {
+      console.warn("⚠️ Authorization 헤더에서 accessToken을 찾을 수 없습니다.");
+    }
 
     // RefreshToken은 쿠키로 자동 관리됨
 

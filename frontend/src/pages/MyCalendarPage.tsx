@@ -443,7 +443,7 @@ const generateWeekData = async (
 
 const MyCalendarPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, userId } = useAuth();
 
   // 로그인 상태 체크 및 리다이렉트
   useEffect(() => {
