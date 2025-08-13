@@ -69,7 +69,7 @@ class MinioClient:
         self._session = session
 
         if not src or not src.strip():
-            img = self.generate_placeholder(target_size or (480, 720))
+            img = self.generate_placeholder(target_size or (120, 160))
         else:
             response = session.get(src, timeout=5)
             if response.status_code != 200:
@@ -87,14 +87,6 @@ class MinioClient:
                 raise ValueError("target_size must be specified when keep_original_ratio=False")
 
             img.thumbnail(target_size, Image.Resampling.LANCZOS)
-
-            background = Image.new("RGB", target_size, (255, 255, 255))
-            offset = (
-                (target_size[0] - img.width) // 2,
-                (target_size[1] - img.height) // 2
-            )
-            background.paste(img, offset)
-            img = background
 
         # WebP 저장
         webp_buffer = BytesIO()
