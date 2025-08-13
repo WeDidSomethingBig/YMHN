@@ -394,11 +394,11 @@ const ModalContent = styled.div`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.7rem;
+  right: 0.6rem;
   background: none;
   border: none;
-  font-size: 14px;
+  font-size: 23px;
   cursor: pointer;
   color: #8b6852;
   width: 30px;
@@ -448,6 +448,7 @@ interface TicketFormData {
   image: File;
   imagePreview: string;
   imageSaveLink: string;
+  imageKey: string; // imageKey 필드 추가
   seatInfo: string;
   reservationNumber: string;
   buyerName: string;

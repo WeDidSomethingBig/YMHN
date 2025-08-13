@@ -6,18 +6,21 @@ import com.ssafy.YMHN.domain.performance.entity.Platform;
 import com.ssafy.YMHN.domain.performance.entity.Round;
 import com.ssafy.YMHN.domain.performance.entity.Session;
 import com.ssafy.YMHN.domain.performance.entity.TicketingState;
-import com.ssafy.YMHN.domain.performance.repository.PlatformRepository;
-import com.ssafy.YMHN.domain.performance.repository.PreferredPerformanceRepository;
-import com.ssafy.YMHN.domain.performance.repository.PreferredSessionRepository;
-import com.ssafy.YMHN.domain.performance.repository.PerformanceSessionRepository;
+import com.ssafy.YMHN.domain.performance.repository.*;
+import com.ssafy.YMHN.domain.ticket.util.OcrComponent;
+import com.ssafy.YMHN.domain.ticket.util.S3Util;
 import com.ssafy.YMHN.domain.ticketing.dto.*;
 import com.ssafy.YMHN.domain.ticketing.repository.TicketingRepository;
 import com.ssafy.YMHN.global.exception.ErrorCode;
+import com.ssafy.YMHN.global.exception.PerformanceException;
 import com.ssafy.YMHN.global.exception.TicketingException;
 import com.ssafy.YMHN.global.service.S3Service;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -29,11 +32,15 @@ import java.util.stream.Collectors;
 public class TicketingService {
 
     private final TicketingRepository ticketingRepository;
+    private final PerformanceRepository performanceRepository;
+    private final RoundRepository roundRepository;
+    private final CastRepository castRepository;
     private final PerformanceSessionRepository performanceSessionRepository;
     private final PreferredPerformanceRepository preferredPerformanceRepository;
     private final PreferredSessionRepository preferredSessionRepository;
     private final PlatformRepository platformRepository;
     private final S3Service s3Service;
+    private final OcrComponent ocrComponent;
 
     public TicketingSearchResponseDto findByDate(int year, int month, int day, Long memberId) {
         LocalDate searchDate = LocalDate.of(year, month, day);
@@ -194,7 +201,7 @@ public class TicketingService {
                 ticketingState = TicketingState.OWNED;
             }
         }
-        
+
         return SessionDto.builder()
                 .sessionId(session.getId())
                 .datetime(formatter.format(session.getDatetime()))
@@ -203,4 +210,56 @@ public class TicketingService {
                 .ticketingState(ticketingState)
                 .build();
     }
-} 
+
+    @Transactional
+    public void insertRound(Long performanceId, LocalDateTime ticketingDatetime, Long roundNum, MultipartFile castingImg) throws IOException {
+        String s3key = S3Util.generateFileKey(castingImg.getOriginalFilename());
+
+        // minio 업로드
+        s3Service.uploadObject(castingImg, s3key);
+
+        // ocr 서버 호출
+        CastingOCRResponseDto ocrResponseDto = ocrComponent.callCastingOcr(s3key);
+
+        System.out.println("ocrResponseDto = " + ocrResponseDto);
+
+        Performance performance = performanceRepository.findById(performanceId)
+                .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_NOT_FOUND));
+
+        Round round = Round.builder()
+                .roundNum(roundNum)
+                .ticketingDatetime(ticketingDatetime)
+                .openStart(ocrResponseDto.getResult().getSessions().getFirst().getDatetime())
+                .openEnd(ocrResponseDto.getResult().getSessions().getLast().getDatetime())
+                .performance(performance)
+                .build();
+
+        roundRepository.save(round);
+
+        List<CastingOCRResponseDto.Session> sessionList = ocrResponseDto.getResult().getSessions();
+        List<String> characterNames = ocrResponseDto.getResult().getCharacterName();
+
+        for (CastingOCRResponseDto.Session sessionDto : sessionList) {
+            Session session = Session.builder()
+                    .datetime(sessionDto.getDatetime())
+                    .round(round)
+                    .performance(performance)
+                    .build();
+
+            performanceSessionRepository.save(session);
+
+            List<String> actorNames = sessionDto.getActorName();
+
+            for (int j = 0; j < characterNames.size(); j++) {
+                Cast cast = Cast.builder()
+                        .roleName(characterNames.get(j))
+                        .actor(actorNames.get(j))
+                        .priority(j)
+                        .session(session)
+                        .build();
+
+                castRepository.save(cast);
+            }
+        }
+    }
+}
