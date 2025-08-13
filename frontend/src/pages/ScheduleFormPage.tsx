@@ -5,6 +5,7 @@ import PageContainer from "../components/Layout/PageContainerNav";
 import { useAuth } from "../contexts/AuthContext";
 import myCalApiClient from "../services/MyCalendarApi";
 import type { Schedule } from "../services/MyCalendarApi";
+import CustomTimePicker from "../components/CustomTimePicker";
 
 const ScheduleFormTitle = styled.div`
   font-size: 24px;
@@ -78,7 +79,7 @@ const DateInput = styled.input`
   }
 `;
 
-const TimeInput = styled.input`
+const TimeInputWrapper = styled.div`
   width: 100%;
   height: 37px;
   padding: 12px 16px;
@@ -87,16 +88,19 @@ const TimeInput = styled.input`
   background: #ffffff;
   font-size: 15px;
   color: #77513a;
-
-  &:focus {
-    outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  &:hover {
     border-color: #77513a;
   }
+`;
 
-  &::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(0.5) sepia(1) saturate(5) hue-rotate(30deg);
-  }
+const TimeIcon = styled.span`
+  font-size: 16px;
+  color: #8b6852;
 `;
 
 const FormTextarea = styled.textarea`
@@ -178,6 +182,7 @@ const ScheduleFormPage = () => {
   const { isLoggedIn } = useAuth();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
   const [formData, setFormData] = useState({
     date: "",
     time: "",
@@ -347,13 +352,10 @@ const ScheduleFormPage = () => {
 
             <FormField>
               <FormLabel>시간</FormLabel>
-              <TimeInput
-                type="time"
-                value={formData.time}
-                onChange={(e) =>
-                  setFormData({ ...formData, time: e.target.value })
-                }
-              />
+              <TimeInputWrapper onClick={() => setShowTimePicker(true)}>
+                <span>{formData.time || '시간 선택'}</span>
+                <TimeIcon>🕐</TimeIcon>
+              </TimeInputWrapper>
             </FormField>
           </FormFieldRow>
 
@@ -392,6 +394,17 @@ const ScheduleFormPage = () => {
           )}
         </FormContainer>
       )}
+
+      {/* 커스텀 타임피커 모달 */}
+      <CustomTimePicker
+        isOpen={showTimePicker}
+        onClose={() => setShowTimePicker(false)}
+        onConfirm={(time) => {
+          setFormData({ ...formData, time });
+          setShowTimePicker(false);
+        }}
+        initialTime={formData.time}
+      />
     </PageContainer>
   );
 };
