@@ -328,18 +328,6 @@ const InfoEditPage = () => {
               />
             </InputGroup>
 
-            <InputGroup>
-              <InputLabel>비밀번호</InputLabel>
-              <InputField
-                ref={passwordRef}
-                type="password"
-                value={formData.password}
-                onChange={(e) => handleInputChange("password", e.target.value)}
-                placeholder="비밀번호를 입력하세요"
-                onFocus={() => scrollToInput(passwordRef)}
-              />
-            </InputGroup>
-
             <SubmitButton onClick={handleSubmit}>수정 완료</SubmitButton>
           </FormContainer>
         )}

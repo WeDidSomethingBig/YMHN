@@ -97,8 +97,7 @@ const NavigationButton = styled.button<{ direction: 'left' | 'right' }>`
   }
   
   &:focus {
-    outline: 2px solid #8b6852;
-    outline-offset: 2px;
+    outline: none;
   }
 `;
 

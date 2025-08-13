@@ -61,9 +61,6 @@ public class SessionListResponse {
                                            String posterUrl, List<String> infoUrls) {
         // 공연 정보
         String runtime = performance.getRuntime();
-        if (runtime != null && !runtime.endsWith("분")) {
-            runtime += "분";
-        }
 
         PerformanceInfo performanceInfo = PerformanceInfo.builder()
                 .id(performance.getId())
