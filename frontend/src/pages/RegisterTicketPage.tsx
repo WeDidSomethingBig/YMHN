@@ -394,11 +394,11 @@ const ModalContent = styled.div`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.7rem;
+  right: 0.6rem;
   background: none;
   border: none;
-  font-size: 14px;
+  font-size: 23px;
   cursor: pointer;
   color: #8b6852;
   width: 30px;
@@ -448,6 +448,7 @@ interface TicketFormData {
   image: File;
   imagePreview: string;
   imageSaveLink: string;
+  imageKey: string; // imageKey 필드 추가
   seatInfo: string;
   reservationNumber: string;
   buyerName: string;
@@ -556,29 +557,28 @@ const RegisterTicketPage = () => {
             );
 
             // 성공한 티켓들을 폼으로 변환
-            const successTickets = response.result.successTicketList.map(
-              (ticket, index) => {
-                console.log(`🔄 티켓 ${index + 1} 변환:`, ticket);
-                return {
-                  id: `ticket-${Date.now()}-${index}`,
-                  image: files[index], // 원본 파일 유지
-                  imagePreview: URL.createObjectURL(files[index]),
-                  imageSaveLink: ticket.receiptImg,
-                  seatInfo: ticket.seat || "",
-                  reservationNumber: ticket.code || "",
-                  buyerName: ticket.name || "",
-                  phoneLastDigits: ticket.phoneTail || "",
-                  discountType: ticket.discountType || "",
-                  ticketType: ticket.ticketType || "",
-                  notes: ticket.note || "",
-                  // API에서 받은 세션 정보 추가
-                  session: ticket.session,
-                };
-              }
-            );
-
-            console.log("📝 변환된 폼 데이터:", successTickets);
-
+            const successTickets = response.result.successTicketList.map((ticket, index) => {
+              console.log(`🔄 티켓 ${index + 1} 변환:`, ticket);
+              return {
+                id: `ticket-${Date.now()}-${index}`,
+                image: files[index], // 원본 파일 유지
+                imagePreview: URL.createObjectURL(files[index]),
+                imageSaveLink: ticket.receiptImg,
+                imageKey: ticket.imageKey, // imageKey 추가
+                seatInfo: ticket.seat || '',
+                reservationNumber: ticket.code || '',
+                buyerName: ticket.name || '',
+                phoneLastDigits: ticket.phoneTail || '',
+                discountType: ticket.discountType || '',
+                ticketType: ticket.ticketType || '',
+                notes: ticket.note || '',
+                // API에서 받은 세션 정보 추가
+                session: ticket.session
+              };
+            });
+            
+            console.log('📝 변환된 폼 데이터:', successTickets);
+            
             // 폼을 API 응답으로 업데이트
             setTicketForms(successTickets);
 
@@ -663,43 +663,38 @@ const RegisterTicketPage = () => {
 
     try {
       // 모든 티켓 폼 데이터를 배열로 변환
-      const ticketDataList = ticketForms
-        .map((form) => {
-          console.log("🔄 저장할 폼 데이터:", form);
-
-          const ticketData = {
-            seat: form.seatInfo || "",
-            code: form.reservationNumber || "",
-            name: form.buyerName || "",
-            phoneTail: form.phoneLastDigits || "",
-            discountType: form.discountType || "",
-            ticketType: form.ticketType || "직접예매",
-            receiptImg: form.imageSaveLink || "",
-            note: form.notes || "",
-            sessionId: form.session?.sessionId || 0,
-          };
-
-          console.log("📤 티켓 저장 데이터:", ticketData);
-
-          // 필수 필드 검증
-          if (!ticketData.seat || !ticketData.code || !ticketData.name) {
-            console.error("❌ 필수 필드 누락:", {
-              seat: ticketData.seat,
-              code: ticketData.code,
-              name: ticketData.name,
-            });
-            openModal(
-              "필수 입력 항목",
-              "좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.",
-              "warning"
-            );
-            return null;
-          }
-
-          return ticketData;
-        })
-        .filter(Boolean); // null 값 제거
-
+      const ticketDataList = ticketForms.map(form => {
+        console.log('🔄 저장할 폼 데이터:', form);
+        
+        const ticketData = {
+          seat: form.seatInfo || '',
+          code: form.reservationNumber || '',
+          name: form.buyerName || '',
+          phoneTail: form.phoneLastDigits || '',
+          discountType: form.discountType || '',
+          ticketType: form.ticketType || '직접예매',
+          receiptImg: form.imageKey || '', // imageKey를 receiptImg로 사용
+          note: form.notes || '',
+          imageKey: form.imageKey || '',
+          sessionId: form.session?.sessionId || 0
+        };
+        
+        console.log('📤 티켓 저장 데이터:', ticketData);
+        
+        // 필수 필드 검증
+        if (!ticketData.seat || !ticketData.code || !ticketData.name) {
+          console.error('❌ 필수 필드 누락:', { seat: ticketData.seat, code: ticketData.code, name: ticketData.name });
+          openModal(
+            '필수 입력 항목',
+            '좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.',
+            'warning'
+          );
+          return null;
+        }
+        
+        return ticketData;
+      }).filter(Boolean); // null 값 제거
+      
       if (ticketDataList.length === 0) {
         openModal("저장 불가", "저장할 수 있는 티켓이 없습니다.", "warning");
         return;
