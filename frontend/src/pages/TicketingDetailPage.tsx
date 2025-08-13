@@ -514,7 +514,7 @@ const TicketingDetailPage = () => {
                     fontWeight: "500",
                   }}
                 >
-                  티켓링크 :
+                  예매처 :
                 </LabelText>
                 {show.ticketLinks.map((platform, index) => (
                   <div
