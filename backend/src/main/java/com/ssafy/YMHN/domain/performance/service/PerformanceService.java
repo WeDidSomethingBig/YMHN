@@ -296,8 +296,12 @@ public class PerformanceService {
         PreferredPerformance preferredPerformance = preferredPerformanceRepository.findByMemberIdAndPerformanceId(member.getId(), performanceId)
                 .orElseThrow(() -> new PerformanceException(ErrorCode.PERFORMANCE_LIKE_NOT_FOUND));
 
-        preferredPerformanceRepository.delete(preferredPerformance);
+        List<Round> roundList = roundRepository.findByPerformanceId(performanceId);
+        for (Round round : roundList) {
+            scheduleService.deleteTicketingSchedule(round);
+        }
 
+        preferredPerformanceRepository.delete(preferredPerformance);
     }
 
     // 공연의 세션 리스트 조회
