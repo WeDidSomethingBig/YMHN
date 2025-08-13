@@ -164,32 +164,7 @@ const TicketInfoValue = styled.span`
 `;
 
 // 초기 티켓 데이터(샘플데이터)
-const initialTicketData = [
-  {
-    id: 1,
-    type: "직접 예매",
-    seatInfo: "R석 1층 A열 12번",
-    reservationNumber: "T00000000",
-    bookerName: "이유리",
-    phoneLastDigits: "3288",
-  },
-  {
-    id: 2,
-    type: "양도",
-    seatInfo: "R석 1층 B열 9번",
-    reservationNumber: "T00000000",
-    bookerName: "이유리",
-    phoneLastDigits: "3288",
-  },
-  {
-    id: 3,
-    type: "양수",
-    seatInfo: "R석 1층 B열 13번",
-    reservationNumber: "T00000000",
-    bookerName: "이유리",
-    phoneLastDigits: "3288",
-  },
-];
+const initialTicketData = [];
 
 // 컴포넌트에서 사용할 티켓 타입
 interface TicketData {
@@ -215,10 +190,10 @@ const ViewingDetailPage = () => {
   const { isLoggedIn } = useAuth();
   const [ticketData, setTicketData] = useState<TicketData[]>(initialTicketData);
   const [eventData, setEventData] = useState<EventData>({
-    performanceTitle: "와일드 그레이",
-    dateTime: "2025.07.23 (수) 20:00",
-    casts: "주민진, 김리현, 박준형",
-    poster: "/image 22.jpg",
+    performanceTitle: "",
+    dateTime: "",
+    casts: "",
+    poster: "/AboutLogo.svg",
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -252,7 +227,7 @@ const ViewingDetailPage = () => {
       performanceTitle: schedule.performanceTitle,
       dateTime: `${schedule.date} ${schedule.time}`,
       casts: schedule.casts,
-      poster: schedule.poster || "/image 22.jpg", // API에서 받은 포스터 이미지 사용, 없으면 기본 이미지
+      poster: schedule.poster || "/AboutLogo.svg", // API에서 받은 포스터 이미지 사용, 없으면 기본 이미지
     };
   };
 
