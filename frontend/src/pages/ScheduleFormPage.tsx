@@ -243,10 +243,7 @@ const ScheduleFormPage = () => {
     setLoading(true);
     try {
       const schedule = await myCalApiClient.getPersonalSchedule(Number(id));
-      // console.log("API 응답 데이터:", schedule);
-
       const transformedData = transformScheduleData(schedule);
-      // console.log("변환된 데이터:", transformedData);
       setFormData(transformedData);
     } catch (error) {
       console.error("API 요청 오류:", error);
@@ -282,11 +279,9 @@ const ScheduleFormPage = () => {
       if (id) {
         // 수정
         await myCalApiClient.updateSchedule(Number(id), scheduleData);
-        // console.log("일정 수정 성공");
       } else {
         // 새로 등록
         await myCalApiClient.addSchedule(scheduleData);
-        // console.log("일정 등록 성공");
       }
 
       // 이전 페이지로 돌아가기
@@ -302,7 +297,7 @@ const ScheduleFormPage = () => {
     if (window.confirm("정말로 이 일정을 삭제하시겠습니까?")) {
       try {
         await myCalApiClient.deleteSchedule(Number(id));
-        // console.log("일정 삭제 성공");
+
         // 이전 페이지로 돌아가기
         navigate(-1);
       } catch (error) {

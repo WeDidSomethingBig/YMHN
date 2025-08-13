@@ -332,29 +332,8 @@ const TicketingPage = () => {
         schedule.performanceId,
         schedule.isPreferred
       );
-      console.log(schedule.isPreferred);
-      console.log(response.code);
-      if (!schedule.isPreferred && Number(response.code) === 1000) {
-        setModalConfig({
-          isOpen: true,
-          title: "좋아요 등록 완료",
-          message: "좋아요가 등록되었습니다.",
-          type: "success",
-        });
-        setSchedules((prevSchedules) =>
-          prevSchedules.map((s) =>
-            s.roundId === schedule.roundId
-              ? { ...s, isPreferred: !s.isPreferred }
-              : s
-          )
-        );
-      } else if (schedule.isPreferred && Number(response.code) === 1000) {
-        setModalConfig({
-          isOpen: true,
-          title: "좋아요 취소",
-          message: "좋아요가 취소되었습니다.",
-          type: "success",
-        });
+      if (response.code === 200) {
+        // 성공적으로 처리된 경우
         setSchedules((prevSchedules) =>
           prevSchedules.map((s) =>
             s.roundId === schedule.roundId

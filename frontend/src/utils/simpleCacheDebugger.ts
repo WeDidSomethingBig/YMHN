@@ -5,60 +5,57 @@ export class SimpleCacheDebugger {
   private static isEnabled = process.env.NODE_ENV === "development";
 
   // 캐시 상태 출력
-  public static logCacheStatus(): void {
-    if (!this.isEnabled) return;
+  public static logCacheStatus(): {
+    size: number;
+    maxSize: number;
+    usage: number;
+  } {
+    if (!this.isEnabled) {
+      return { size: 0, maxSize: 0, usage: 0 };
+    }
 
     const stats = simpleImageCache.getStats();
-    console.group("🖼️ Simple Image Cache Status");
-    console.log("Cache Size:", stats.size);
-    console.log("Max Size:", stats.maxSize);
-    console.log("Usage:", `${stats.usage.toFixed(1)}%`);
-    console.groupEnd();
+    return {
+      size: stats.size,
+      maxSize: stats.maxSize,
+      usage: (stats.size / stats.maxSize) * 100,
+    };
   }
 
   // 캐시된 이미지 목록 출력
-  public static logCachedImages(): void {
-    if (!this.isEnabled) return;
+  public static logCachedImages(): number {
+    if (!this.isEnabled) return 0;
 
-    console.group("📋 Cached Images");
-    console.log("Total cached images:", simpleImageCache.size());
-    console.groupEnd();
+    return simpleImageCache.size();
   }
 
   // 캐시 정리
-  public static clearCache(): void {
-    if (!this.isEnabled) return;
+  public static clearCache(): string {
+    if (!this.isEnabled) return "Cache debugger is disabled";
 
     simpleImageCache.clear();
-    console.log("🗑️ Cache cleared successfully");
+    return "Cache cleared successfully";
   }
 
   // 전체 디버그 정보 출력
   public static debugAll(): void {
     if (!this.isEnabled) return;
 
-    console.group("🔍 Simple Cache Debug Information");
     this.logCacheStatus();
     this.logCachedImages();
-    console.groupEnd();
   }
 
   // 개발자 도구 활성화
   public static enableDevTools(): void {
     if (!this.isEnabled) return;
 
-    // 전역 객체에 디버거 추가
+    // 전역 객체에 디버거 함수들을 추가
     (window as any).simpleCacheDebugger = {
-      logStatus: () => this.logCacheStatus(),
-      logImages: () => this.logCachedImages(),
-      debugAll: () => this.debugAll(),
-      clearCache: () => this.clearCache(),
-      getStats: () => simpleImageCache.getStats(),
+      debugAll: this.debugAll,
+      getStats: this.logCacheStatus,
+      getCacheSize: this.logCachedImages,
+      clearCache: this.clearCache,
     };
-
-    console.log("🛠️ Simple Cache Debugger enabled!");
-    console.log("Use window.simpleCacheDebugger to access debug functions");
-    console.log("Example: window.simpleCacheDebugger.debugAll()");
   }
 }
 

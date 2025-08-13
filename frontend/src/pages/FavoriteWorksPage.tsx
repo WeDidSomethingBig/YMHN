@@ -247,7 +247,6 @@ const FavoriteWorksPage = () => {
     setLoading(true);
     try {
       const works = await favWorksApiClient.getFavoriteWorks();
-      // console.log("관심 작품 데이터:", works);
       setFavoriteWorks(works);
     } catch (error) {
       console.error("관심 작품 데이터 가져오기 오류:", error);
@@ -264,7 +263,6 @@ const FavoriteWorksPage = () => {
   }, []);
 
   const handleWorkClick = (workId: number) => {
-    // console.log("관심 작품 클릭:", workId);
     navigate(`/performances/${workId}`);
   };
 

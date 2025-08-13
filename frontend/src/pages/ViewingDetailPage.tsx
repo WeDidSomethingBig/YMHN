@@ -282,8 +282,6 @@ const ViewingDetailPage = () => {
         Number(id)
       );
 
-      // console.log("API 응답 데이터:", performanceSchedule);
-
       // API에서 받은 실제 데이터로 화면 구성
       if (
         performanceSchedule.tickets &&

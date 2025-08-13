@@ -374,11 +374,6 @@ export const testServerConnection = async (): Promise<boolean> => {
       },
       mode: "cors",
     });
-    console.log("🔍 Server connection test:", {
-      status: response.status,
-      ok: response.ok,
-      url: response.url,
-    });
     return response.ok;
   } catch (error) {
     console.error("💥 Server connection failed:", error);
@@ -406,14 +401,6 @@ export const searchPerformances = async (
 
     const url = `${API_BASE_URL}/performance?${queryParams.toString()}`;
 
-    // 요청 디버깅
-    console.log("🔍 Search API Request:", {
-      url,
-      method: "GET",
-      query: Object.fromEntries(queryParams.entries()),
-      fullQuery: query,
-    });
-
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -421,14 +408,6 @@ export const searchPerformances = async (
         Accept: "application/json",
       },
       mode: "cors",
-    });
-
-    // 응답 상태 디버깅
-    console.log("📡 Search API Response Status:", {
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      url: response.url,
     });
 
     if (!response.ok) {
@@ -446,16 +425,6 @@ export const searchPerformances = async (
 
     const data: SearchApiResponse = await response.json();
 
-    // 성공 응답 디버깅
-    console.log("✅ Search API Success Response:", {
-      status: data.status,
-      code: data.code,
-      message: data.message,
-      resultCount: data.result?.performanceList?.length || 0,
-      nextPage: data.result?.nextPage,
-      fullResponse: data,
-    });
-
     return data;
   } catch (error) {
     console.error("💥 Search API Exception:", {
@@ -466,8 +435,7 @@ export const searchPerformances = async (
 
     // 개발용: 서버 연결 실패 시 모의 데이터 반환
     if (error instanceof Error && error.message.includes("Failed to fetch")) {
-      console.log("🔄 Returning mock data for development");
-      return {
+      const mockSearchResponse: SearchApiResponse = {
         status: 200,
         code: 1000,
         message: "조회 성공 (모의 데이터)",
@@ -496,6 +464,8 @@ export const searchPerformances = async (
           ],
         },
       };
+      // 개발 환경에서는 목 데이터 반환
+      return mockSearchResponse;
     }
 
     throw error;

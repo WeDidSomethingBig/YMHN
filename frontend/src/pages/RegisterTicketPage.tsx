@@ -517,10 +517,6 @@ const RegisterTicketPage = () => {
     return null;
   }
 
-  console.log("🎯 RegisterTicketPage 컴포넌트 렌더링됨");
-  console.log("🎯 현재 ticketForms 상태:", ticketForms);
-  console.log("🎯 현재 isLoading 상태:", isLoading);
-
   // 텍스트 영역 자동 높이 조정 함수
   const autoResize = (element: HTMLTextAreaElement) => {
     element.style.height = "auto";
@@ -528,37 +524,21 @@ const RegisterTicketPage = () => {
   };
 
   const handleFileUpload = async () => {
-    console.log("📁 이미지 업로드 버튼 클릭됨!");
-
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
     input.multiple = true;
     input.onchange = async (e) => {
-      console.log("📁 파일 선택됨:", e);
       const files = (e.target as HTMLInputElement).files;
       if (files) {
-        console.log("📁 선택된 파일 개수:", files.length);
-
         setIsLoading(true);
 
         try {
-          console.log("🚀 이미지 업로드와 동시에 OCR 분석 시작...");
           const response = await analyzeOCR(Array.from(files));
-          console.log("📥 OCR 분석 응답 받음:", response);
 
           if (response.result.successCount > 0) {
-            console.log("✅ 성공한 티켓 개수:", response.result.successCount);
-            console.log("❌ 실패한 티켓 개수:", response.result.failureCount);
-            console.log(
-              "📋 성공한 티켓 목록:",
-              response.result.successTicketList
-            );
-
-            // 성공한 티켓들을 폼으로 변환
             const successTickets = response.result.successTicketList.map(
               (ticket, index) => {
-                console.log(`🔄 티켓 ${index + 1} 변환:`, ticket);
                 return {
                   id: `ticket-${Date.now()}-${index}`,
                   image: files[index], // 원본 파일 유지
@@ -577,9 +557,6 @@ const RegisterTicketPage = () => {
               }
             );
 
-            console.log("📝 변환된 폼 데이터:", successTickets);
-
-            // 폼을 API 응답으로 업데이트
             setTicketForms(successTickets);
 
             if (response.result.failureCount > 0) {
@@ -590,25 +567,19 @@ const RegisterTicketPage = () => {
               );
             }
           } else {
-            console.error("❌ 티켓 등록 실패 - 성공한 티켓이 없음");
             openModal("티켓 등록 실패", "티켓 등록에 실패했습니다.", "error");
-            console.error("티켓 등록 실패:", response.message);
           }
         } catch (error: any) {
-          console.error("💥 티켓 등록 중 오류 발생:", error);
-
           // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
           if (
             error.status === 401 ||
             error.status === 403 ||
             error.message === "AccessToken이 없습니다."
           ) {
-            console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
             window.location.href = "https://ymhn.site/login";
             return;
           }
           openModal("오류 발생", "티켓 등록 중 오류가 발생했습니다.", "error");
-          console.error("티켓 등록 오류:", error);
         } finally {
           setIsLoading(false);
         }
@@ -649,24 +620,14 @@ const RegisterTicketPage = () => {
   };
 
   const handleSave = async () => {
-    console.log("🎯 handleSave 함수 시작!");
-    console.log("🎯 현재 ticketForms:", ticketForms);
-
     if (ticketForms.length === 0) {
-      console.log("❌ 이미지가 업로드되지 않음");
       openModal("업로드 필요", "이미지를 업로드해주세요!", "warning");
       return;
     }
 
-    console.log("💾 저장 버튼 클릭");
-    console.log("📋 현재 티켓 폼 개수:", ticketForms.length);
-
     try {
-      // 모든 티켓 폼 데이터를 배열로 변환
       const ticketDataList = ticketForms
         .map((form) => {
-          console.log("🔄 저장할 폼 데이터:", form);
-
           const ticketData = {
             seat: form.seatInfo || "",
             code: form.reservationNumber || "",
@@ -679,15 +640,8 @@ const RegisterTicketPage = () => {
             sessionId: form.session?.sessionId || 0,
           };
 
-          console.log("📤 티켓 저장 데이터:", ticketData);
-
           // 필수 필드 검증
           if (!ticketData.seat || !ticketData.code || !ticketData.name) {
-            console.error("❌ 필수 필드 누락:", {
-              seat: ticketData.seat,
-              code: ticketData.code,
-              name: ticketData.name,
-            });
             openModal(
               "필수 입력 항목",
               "좌석 정보, 예매 번호, 예매자명은 필수 입력 항목입니다.",
@@ -705,30 +659,18 @@ const RegisterTicketPage = () => {
         return;
       }
 
-      console.log("📤 최종 저장할 티켓 배열:", ticketDataList);
-
-      // 티켓 저장 API 호출 (배열로 한 번에 전송)
       const response = await registerTickets(ticketDataList);
-      console.log("✅ 티켓 저장 성공:", response);
 
       // 저장 후 티켓 페이지로 이동 (보유 티켓 탭으로 이동)
       sessionStorage.setItem("ticketPageTab", "보유 티켓");
       navigate("/tickets");
     } catch (error: any) {
-      console.error("💥 티켓 저장 중 오류 발생:", error);
-      console.error("💥 에러 상세 정보:", {
-        status: error.status,
-        message: error.message,
-        data: error.data,
-      });
-
       // 401, 403 에러(인증/권한 필요)인 경우 로그인 페이지로 리다이렉트
       if (
         error.status === 401 ||
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -742,7 +684,6 @@ const RegisterTicketPage = () => {
       }
 
       openModal("저장 오류", errorMessage, "error");
-      console.error("티켓 저장 오류:", error);
     }
   };
 
@@ -917,8 +858,6 @@ const RegisterTicketPage = () => {
 
         <SaveButton
           onClick={(e) => {
-            console.log("🎯 저장 버튼 클릭됨!");
-            console.log("🎯 이벤트:", e);
             handleSave();
           }}
           disabled={isLoading}

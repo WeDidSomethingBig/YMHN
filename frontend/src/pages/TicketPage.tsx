@@ -406,7 +406,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -450,7 +450,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -478,7 +478,7 @@ const TicketPage = () => {
         error.status === 403 ||
         error.message === "AccessToken이 없습니다."
       ) {
-        console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+        // 인증이 필요합니다. 로그인 페이지로 이동합니다.
         window.location.href = "https://ymhn.site/login";
         return;
       }
@@ -537,8 +537,6 @@ const TicketPage = () => {
 
     if (window.confirm("정말로 삭제하시겠습니까?")) {
       try {
-        console.log("🗑️ 삭제할 아이템 ID:", itemId);
-
         // 삭제 API 호출
         await deleteTicketWishlist(itemId);
 
@@ -555,7 +553,7 @@ const TicketPage = () => {
           error.status === 403 ||
           error.message === "AccessToken이 없습니다."
         ) {
-          console.log("🔐 인증이 필요합니다. 로그인 페이지로 이동합니다.");
+          // 인증이 필요합니다. 로그인 페이지로 이동합니다.
           window.location.href = "https://ymhn.site/login";
           return;
         }
