@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import Modal from "../Modal";
 
 const MenuOverlay = styled.div`
   position: fixed;
@@ -220,6 +221,18 @@ const UserMenuTab = ({
     authUserName || userName
   );
 
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "success" | "error" | "warning";
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success",
+  });
+
   // 현재 경로에 따라 선택된 메뉴 설정
   useEffect(() => {
     if (isOpen) {
@@ -285,12 +298,30 @@ const UserMenuTab = ({
 
   const handleLogoutClick = () => {
     logout();
+    setModalConfig({
+      isOpen: true,
+      title: "로그아웃 완료",
+      message: "로그아웃 완료",
+      type: "success",
+    });
+  };
+
+  const handleCloseModal = () => {
     onClose();
     navigate("/");
+    setModalConfig((prev) => ({ ...prev, isOpen: false }));
   };
 
   return (
     <>
+      {" "}
+      <Modal
+        isOpen={modalConfig.isOpen}
+        onClose={handleCloseModal}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+      />
       <MenuOverlay onClick={onClose} />
       <MenuContainer>
         <HeaderSection>
