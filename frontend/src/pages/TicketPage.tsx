@@ -10,6 +10,7 @@ import chevronDown from '/Chevron_down.svg';
 import CommonButton from '../components/CommonButton';
 import { getTicketWishlist, deleteTicketWishlist, getOwnedTickets } from '../services/ticketApi';
 import Modal from '../components/Modal';
+import { useAuth } from '../contexts/AuthContext';
 
 const TabRow = styled.div`
   display: flex;
@@ -343,7 +344,7 @@ const CatIcon = styled.div<{ active?: boolean }>`
 
 const TicketPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, userId } = useAuth();
   const [activeTab, setActiveTab] = useState<"owned" | "wishlist">("owned");
   const [ownedTickets, setOwnedTickets] = useState<OwnedTicketItem[]>([]);
   const [wishlistTickets, setWishlistTickets] = useState<TicketWishlistItem[]>(

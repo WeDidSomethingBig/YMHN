@@ -17,7 +17,7 @@ interface EmailCheckResponse {
   code: string;
   message: string;
   result: {
-    duplicated: boolean;
+    isDuplicated: boolean;
   } | null;
 }
 
@@ -54,12 +54,11 @@ export const checkEmailDuplication = async (
   email: string
 ): Promise<EmailCheckResponse> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/email-duplication`, {
-      method: "POST",
+    const response = await fetch(`${API_BASE_URL}/members/duplication?email=${encodeURIComponent(email)}`, {
+      method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ email }),
     });
 
     if (!response.ok) {

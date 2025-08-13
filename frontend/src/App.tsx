@@ -11,7 +11,7 @@ import {
   NotificationProvider,
   useNotifications,
 } from "./contexts/NotificationContext";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // 간단한 캐시 디버거 초기화 (개발 환경에서만)
 // import "./utils/simpleCacheDebugger";
@@ -42,12 +42,14 @@ const ProfilePage = () => <div>프로필 페이지</div>;
 const ContextConnector = ({ children }: { children: React.ReactNode }) => {
   const { userId } = useAuth();
   const { setCurrentUserId } = useNotifications();
+  const prevUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (userId !== prevUserId.current) {
       prevUserId.current = userId;
+      setCurrentUserId(userId);
     }
-  }, [userId]);
+  }, [userId, setCurrentUserId]);
 
   return <>{children}</>;
 };

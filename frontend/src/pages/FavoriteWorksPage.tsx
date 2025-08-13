@@ -225,7 +225,7 @@ const EmptyState = styled.div`
 
 const FavoriteWorksPage = () => {
   const navigate = useNavigate();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, userId } = useAuth();
   const [favoriteWorks, setFavoriteWorks] = useState<FavoriteWork[]>([]);
   const [loading, setLoading] = useState(true);
 
