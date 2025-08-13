@@ -1,11 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
-import type { ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import type { ReactNode } from 'react';
 
 export interface NotificationItem {
   id: string;
@@ -13,33 +7,26 @@ export interface NotificationItem {
   body: string;
   timestamp: Date;
   isRead: boolean;
-  type?: "ticketing" | "schedule" | "general";
+  type?: 'ticketing' | 'schedule' | 'general';
 }
 
 interface NotificationContextType {
   notifications: NotificationItem[];
-  addNotification: (
-    notification: Omit<NotificationItem, "id" | "timestamp" | "isRead">
-  ) => void;
+  addNotification: (notification: Omit<NotificationItem, 'id' | 'timestamp' | 'isRead'>) => void;
   removeNotification: (id: string) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   unreadCount: number;
   clearAllNotifications: () => void;
   setCurrentUserId: (userId: string | null) => void;
-  forceClearAllNotifications: () => void;
 }
 
-const NotificationContext = createContext<NotificationContextType | undefined>(
-  undefined
-);
+const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const useNotifications = () => {
   const context = useContext(NotificationContext);
   if (context === undefined) {
-    throw new Error(
-      "useNotifications must be used within a NotificationProvider"
-    );
+    throw new Error('useNotifications must be used within a NotificationProvider');
   }
   return context;
 };
@@ -48,117 +35,68 @@ interface NotificationProviderProps {
   children: ReactNode;
 }
 
-export const NotificationProvider: React.FC<NotificationProviderProps> = ({
-  children,
-}) => {
+export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [currentUserId, setCurrentUserIdState] = useState<string | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   // 사용자별 알림 키 생성
   const getUserNotificationKey = (userId: string) => `notifications_${userId}`;
+  const getUserTempNotificationKey = (userId: string) => `tempFcmNotifications_${userId}`;
 
-  // KST 시간대 처리 및 유틸리티 함수
-  const isBetween = (sh: number, sm: number, eh: number, em: number) => {
-    const now = new Date();
-    const s = new Date(now);
-    s.setHours(sh, sm, 0, 0);
-    const e = new Date(now);
-    e.setHours(eh, em, 59, 999);
-    return now >= s && now <= e;
-  };
 
-  const addNotification = useCallback(
-    (notification: Omit<NotificationItem, "id" | "timestamp" | "isRead">) => {
-      if (!currentUserId) {
-        return;
-      }
 
-      const newNotification = {
-        ...notification,
-        id: Date.now().toString(),
-        timestamp: new Date(),
-        isRead: false,
-      };
+  const addNotification = useCallback((notification: Omit<NotificationItem, 'id' | 'timestamp' | 'isRead'>) => {
+    if (!currentUserId) {
+      return;
+    }
 
-      setNotifications((prev) => {
-        // 02:49~02:50 구간: localStorage 완전 정리
-        if (isBetween(2, 49, 2, 50)) {
-          localStorage.removeItem(getUserNotificationKey(currentUserId));
-          return [newNotification];
-        }
+    
+    const newNotification: NotificationItem = {
+      ...notification,
+      id: `notification-${Date.now()}-${Math.random()}`,
+      timestamp: new Date(),
+      isRead: false,
+    };
 
-        // 02:50~02:51 구간: 알림 조회 및 저장
-        if (isBetween(2, 50, 2, 51)) {
-          const existing = localStorage.getItem(
-            getUserNotificationKey(currentUserId)
-          );
-          const parsed = existing ? JSON.parse(existing) : [];
-          const updated = [...parsed, newNotification];
-          localStorage.setItem(
-            getUserNotificationKey(currentUserId),
-            JSON.stringify(updated)
-          );
-          return updated;
-        }
 
-        // 특별한 시간대가 아닌 경우: 기존 알림에 추가
-        const updated = [...prev, newNotification];
-        localStorage.setItem(
-          getUserNotificationKey(currentUserId),
-          JSON.stringify(updated)
-        );
-        return updated;
-      });
-    },
-    [currentUserId]
-  );
-
-  const removeNotification = useCallback(
-    (id: string) => {
-      setNotifications((prev) => {
-        const updated = prev.filter((n) => n.id !== id);
-        if (currentUserId) {
-          localStorage.setItem(
-            getUserNotificationKey(currentUserId),
-            JSON.stringify(updated)
-          );
-        }
-        return updated;
-      });
-    },
-    [currentUserId]
-  );
-
-  const markAsRead = useCallback(
-    (id: string) => {
-      setNotifications((prev) => {
-        const updated = prev.map((n) =>
-          n.id === id ? { ...n, isRead: true } : n
-        );
-        if (currentUserId) {
-          localStorage.setItem(
-            getUserNotificationKey(currentUserId),
-            JSON.stringify(updated)
-          );
-        }
-        return updated;
-      });
-    },
-    [currentUserId]
-  );
-
-  const markAllAsRead = useCallback(() => {
-    setNotifications((prev) => {
-      const updated = prev.map((n) => ({ ...n, isRead: true }));
-      if (currentUserId) {
-        localStorage.setItem(
-          getUserNotificationKey(currentUserId),
-          JSON.stringify(updated)
-        );
-      }
+    // 새로운 알림을 목록에 추가
+    setNotifications(prev => {
+      const updated = [newNotification, ...prev];
       return updated;
     });
+
+    // 브라우저 알림 표시 (권한이 허용된 경우)
+    if (Notification.permission === 'granted') {
+      new Notification(notification.title, {
+        body: notification.body,
+        icon: '/CAT.svg',
+        badge: '/CAT.svg',
+        tag: 'fcm-notification',
+      });
+    }
+
   }, [currentUserId]);
+
+  const removeNotification = useCallback((id: string) => {
+    setNotifications(prev => prev.filter(notification => notification.id !== id));
+  }, []);
+
+  const markAsRead = useCallback((id: string) => {
+    setNotifications(prev => 
+      prev.map(notification => 
+        notification.id === id 
+          ? { ...notification, isRead: true }
+          : notification
+      )
+    );
+  }, []);
+
+  const markAllAsRead = useCallback(() => {
+    setNotifications(prev => 
+      prev.map(notification => ({ ...notification, isRead: true }))
+    );
+  }, []);
 
   const clearAllNotifications = useCallback(() => {
     setNotifications([]);
@@ -167,126 +105,103 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     }
   }, [currentUserId]);
 
-  const forceClearAllNotifications = useCallback(() => {
-    setNotifications([]);
+
+
+  const handleSetCurrentUserId = useCallback((userId: string | null) => {
+    
+    if (currentUserId === userId) return; // 같은 사용자면 변경하지 않음
+    
+    // 이전 사용자의 알림을 정리
     if (currentUserId) {
-      localStorage.removeItem(getUserNotificationKey(currentUserId));
+      // 이전 사용자의 알림은 그대로 보존 (로그아웃 시에도)
+    }
+    
+    setCurrentUserId(userId);
+    
+    if (userId) {
+      // 새로운 사용자로 로그인한 경우
+      // 해당 사용자의 알림을 불러오는 것은 useEffect에서 처리
+    } else {
+      // 로그아웃한 경우
+      setNotifications([]); // 현재 상태의 알림만 클리어
     }
   }, [currentUserId]);
 
-  const setCurrentUserId = useCallback(
-    (userId: string | null) => {
-      if (currentUserId && userId !== currentUserId) {
-        // 이전 사용자 알림 정리
-        localStorage.removeItem(getUserNotificationKey(currentUserId));
-      }
-
-      if (userId) {
-        // 새로운 사용자로 로그인
-        setCurrentUserIdState(userId);
-      } else {
-        // 사용자 로그아웃
-        setNotifications([]);
-      }
-    },
-    [currentUserId]
-  );
-
-  const loadNotifications = useCallback(() => {
+  // 로컬 스토리지에서 알림 불러오기
+  useEffect(() => {
     if (!currentUserId) {
       return;
     }
 
-    try {
-      const savedNotifications = localStorage.getItem(
-        getUserNotificationKey(currentUserId)
-      );
-      if (savedNotifications) {
+    
+    const userNotificationKey = getUserNotificationKey(currentUserId);
+    const savedNotifications = localStorage.getItem(userNotificationKey);
+    
+    if (savedNotifications) {
+      try {
         const parsed = JSON.parse(savedNotifications);
+        
         const notificationsWithDates = parsed.map((notification: any) => ({
           ...notification,
-          timestamp: new Date(notification.timestamp),
+          timestamp: new Date(notification.timestamp)
         }));
+        
         setNotifications(notificationsWithDates);
-      }
-    } catch (error) {
-      console.error("알림 로드 중 오류 발생:", error);
-    }
-  }, [currentUserId]);
-
-  // 컴포넌트 마운트 시 알림 로드
-  useEffect(() => {
-    loadNotifications();
-  }, [loadNotifications]);
-
-  // 사용자 ID 변경 시 알림 초기화
-  useEffect(() => {
-    if (currentUserId) {
-      try {
-        const savedNotifications = localStorage.getItem(
-          getUserNotificationKey(currentUserId)
-        );
-        if (savedNotifications) {
-          const parsed = JSON.parse(savedNotifications);
-          const notificationsWithDates = parsed.map((notification: any) => ({
-            ...notification,
-            timestamp: new Date(notification.timestamp),
-          }));
-          setNotifications(notificationsWithDates);
-        } else {
-          setNotifications([]);
-        }
       } catch (error) {
-        console.error("알림 초기화 중 오류 발생:", error);
-        setNotifications([]);
+        localStorage.removeItem(userNotificationKey); // 손상된 데이터 제거
+      }
+    } else {
+      setNotifications([]); // 저장된 알림이 없으면 빈 배열로 초기화
+    }
+
+    // 임시 저장된 FCM 알림 처리
+    const userTempNotificationKey = getUserTempNotificationKey(currentUserId);
+    const tempNotifications = localStorage.getItem(userTempNotificationKey);
+    if (tempNotifications) {
+      try {
+        const parsed = JSON.parse(tempNotifications);
+        const tempNotificationsWithDates = parsed.map((notification: any) => ({
+          ...notification,
+          timestamp: new Date(notification.timestamp)
+        }));
+        
+        // 임시 알림을 실제 알림 목록에 추가
+        setNotifications(prev => [...tempNotificationsWithDates, ...prev]);
+        
+        // 임시 알림 삭제
+        localStorage.removeItem(userTempNotificationKey);
+      } catch (error) {
+        localStorage.removeItem(userTempNotificationKey);
       }
     }
+
+    setIsInitialized(true);
   }, [currentUserId]);
 
-  // 전역 함수를 통해 알림 추가하는 함수
-  const addNotificationGlobal = useCallback(
-    (
-      title: string,
-      body: string,
-      type: "ticketing" | "schedule" | "general" = "general"
-    ) => {
-      addNotification({
-        title,
-        body,
-        type,
-      });
-    },
-    [addNotification]
-  );
-
-  // 전역 함수 등록
+  // 전역 함수 설정 및 정리
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      (window as any).addNotificationGlobal = addNotificationGlobal;
-    }
-  }, [addNotificationGlobal]);
+    if (!isInitialized || !currentUserId) return; // 초기화가 완료되고 사용자 ID가 있는 경우에만 전역 함수 설정
+    
+    // 전역 함수 설정
+    window.addFcmNotification = (title: string, body: string, type: 'ticketing' | 'schedule' | 'general' = 'general') => {
+      addNotification({ title, body, type });
+    };
 
-  // 알림을 로컬스토리지에 저장하는 함수
-  const saveNotificationsToStorage = useCallback(
-    (notifications: NotificationItem[]) => {
-      if (currentUserId) {
-        localStorage.setItem(
-          getUserNotificationKey(currentUserId),
-          JSON.stringify(notifications)
-        );
-      }
-    },
-    [currentUserId]
-  );
+    // 컴포넌트 언마운트 시 전역 함수 정리
+    return () => {
+      delete window.addFcmNotification;
+    };
+  }, [isInitialized, currentUserId, addNotification]);
 
-  // 알림 상태 변경 시 로컬스토리지에 저장
+  // 알림이 변경될 때마다 로컬 스토리지에 저장
   useEffect(() => {
-    saveNotificationsToStorage(notifications);
-  }, [notifications, saveNotificationsToStorage]);
+    if (!isInitialized || !currentUserId) return;
+    
+    const userNotificationKey = getUserNotificationKey(currentUserId);
+    localStorage.setItem(userNotificationKey, JSON.stringify(notifications));
+  }, [notifications, isInitialized, currentUserId]);
 
-  const unreadCount = notifications.filter(
-    (notification) => !notification.isRead
-  ).length;
+  const unreadCount = notifications.filter(notification => !notification.isRead).length;
 
   const value: NotificationContextType = {
     notifications,
@@ -296,8 +211,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     markAllAsRead,
     unreadCount,
     clearAllNotifications,
-    setCurrentUserId,
-    forceClearAllNotifications,
+    setCurrentUserId: handleSetCurrentUserId,
   };
 
   return (
