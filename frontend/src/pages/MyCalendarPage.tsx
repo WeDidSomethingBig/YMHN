@@ -876,7 +876,7 @@ const MyCalendarPage = () => {
           <AddButton
             src="/plus_icon.svg"
             alt="Add"
-            onClick={() => navigate("/schedule-form")}
+            onClick={() => navigate(`/schedule-form?date=${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`)}
           />
         </ScheduleHeader>
 
