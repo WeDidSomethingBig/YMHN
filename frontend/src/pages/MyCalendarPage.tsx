@@ -94,6 +94,10 @@ const DayCell = styled.div<{
       ? `translateX(${props.animationDelay ? props.animationDelay * 30 : 0}px)`
       : "translateX(0)"};
   background: ${(props) => {
+    if (props.isToday && props.selected) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px, url("/selectedDay.svg") no-repeat center 5px`;
+    }
+
     if (props.isToday) {
       return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }
@@ -141,6 +145,10 @@ const MonthDayCell = styled.div<{
   color: ${(props) => (props.isOtherMonth ? "#ccc" : "#8b6852")};
   position: relative;
   background: ${(props) => {
+    if (props.isToday && props.selected) {
+      return `url("/Ellipse 463.svg") no-repeat center 5px, url("/selectedDay.svg") no-repeat center 5px`;
+    }
+
     if (props.isToday) {
       return `url("/Ellipse 463.svg") no-repeat center 5px`;
     }
@@ -276,40 +284,7 @@ const ActionButton = styled.img`
 `;
 
 // Sample data based on the image
-const sampleSchedules = [
-  {
-    id: 1,
-    time: "11:00",
-    title: "[뮤지컬] 멤피스 - 4차",
-    subtitle: "",
-    action: "티켓팅",
-    actionColor: "#FF6B6B",
-  },
-  {
-    id: 2,
-    time: "18:30",
-    title: "큰일레슨 저녁 식사",
-    subtitle: "장소: 프레퍼스 혜화",
-    action: "",
-    actionColor: "",
-  },
-  {
-    id: 3,
-    time: "19:30",
-    title: "[뮤지컬] 위키드 내한 공...",
-    subtitle: "코트니 몬스마, 세리든 아담스, ...",
-    action: "양도",
-    actionColor: "#8B8B8B",
-  },
-  {
-    id: 4,
-    time: "20:00",
-    title: "[뮤지컬] 와일드 그레이",
-    subtitle: "주민진, 김리헌, 박준형",
-    action: "관람",
-    actionColor: "#A259FF",
-  },
-];
+const sampleSchedules = [];
 
 // 월별 스케쥴 목록 데이터
 let dayList: Array<DaySchedule> = [];
