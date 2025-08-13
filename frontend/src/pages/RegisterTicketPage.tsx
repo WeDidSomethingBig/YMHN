@@ -545,6 +545,7 @@ const RegisterTicketPage = () => {
                   image: files[index], // 원본 파일 유지
                   imagePreview: URL.createObjectURL(files[index]),
                   imageSaveLink: ticket.receiptImg,
+                  imageKey: ticket.receiptImg || "", // imageKey 필드 추가
                   seatInfo: ticket.seat || "",
                   reservationNumber: ticket.code || "",
                   buyerName: ticket.name || "",
