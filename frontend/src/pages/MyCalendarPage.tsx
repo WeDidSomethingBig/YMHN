@@ -271,18 +271,14 @@ const EventSubtitle = styled.div`
   line-height: 1.3;
 `;
 
-const ActionButtonWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 15%;
-  padding-right: 10px;
-`;
-
 const ActionButton = styled.img`
   width: 62px;
   height: 40px;
   cursor: pointer;
+  margin: 0 10px 0 0;
+  padding: 0;
+  display: block;
+  align-self: flex-start;
 `;
 
 // Sample data based on the image
@@ -909,18 +905,16 @@ const MyCalendarPage = () => {
                   )}
                 </EventDetails>
                 {schedule.action && schedule.action !== "개인" && (
-                  <ActionButtonWrapper>
-                    <ActionButton
-                      src={
-                        schedule.action === "티켓팅"
-                          ? "/MyCal_Tag1.svg"
-                          : schedule.action === "관람"
-                          ? "/MyCal_Tag2.svg"
-                          : "/MyCal_Tag3.svg"
-                      }
-                      alt={schedule.action}
-                    />
-                  </ActionButtonWrapper>
+                  <ActionButton
+                    src={
+                      schedule.action === "티켓팅"
+                        ? "/MyCal_Tag1.svg"
+                        : schedule.action === "관람"
+                        ? "/MyCal_Tag2.svg"
+                        : "/MyCal_Tag3.svg"
+                    }
+                    alt={schedule.action}
+                  />
                 )}
               </ScheduleItem>
             ))
