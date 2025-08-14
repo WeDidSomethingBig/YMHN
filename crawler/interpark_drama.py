@@ -1,7 +1,7 @@
-from utils.db import MySQLConnection
-from kopis_crawler.crawler import KopisCrawler
-from config import DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
+from interpark_crawler.ongoing_crawler import InterparkOngoingCrawler
 from utils.minio_util import MinioClient
+from utils.db import MySQLConnection
+from config import DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
 
 
 def main():
@@ -14,11 +14,8 @@ def main():
         database=DB_NAME,
     )
 
-    crawler = KopisCrawler(db_conn, minio_client)
-    crawler.fetch_performance_rank('GGGA')
-    crawler.fetch_performance_rank('AAAA')
-
-    db_conn.close()
+    interpark_drama_crawler = InterparkOngoingCrawler(minio_client, db_conn, "DRAMA")
+    interpark_drama_crawler.run()
 
 
 if __name__ == "__main__":
