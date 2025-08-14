@@ -13,6 +13,7 @@ import {
 import { wishlistService } from "../services/wishlistService";
 import { PreferenceService } from "../services/PreferenceService";
 import Modal from "../components/Modal";
+import React from "react"; // Added missing import
 
 const Container = styled.div`
   max-width: 412px;
@@ -197,6 +198,95 @@ const RoleFilterButton = styled.button<{ isSelected: boolean }>`
   cursor: pointer;
   transition: all 0.2s ease;
 `;
+
+// TopInfo를 별도 컴포넌트로 분리하여 메모이제이션
+const TopInfoSection = React.memo(({ 
+  show, 
+  isLiked, 
+  onLikeToggle 
+}: { 
+  show: {
+    title?: string;
+    status?: string;
+    poster?: string;
+    startDate?: string;
+    endDate?: string;
+    runTime?: string;
+    genre?: string;
+  } | null; 
+  isLiked: boolean; 
+  onLikeToggle: () => void; 
+}) => (
+  <TopInfo>
+    <Poster src={show?.poster} alt={show?.title || "공연 포스터"} />
+    <InfoCol>
+      <Status>{show?.status}</Status>
+      <ShowTitle>{show?.title}</ShowTitle>
+      <OpenInfo>
+        공연기간 : {show?.startDate} ~ {show?.endDate}
+      </OpenInfo>
+      <OpenInfo>공연시간 : {show?.runTime}</OpenInfo>
+      <OpenInfo>장르 : {show?.genre}</OpenInfo>
+      <HeartIcon
+        src={isLiked ? heartIcon : emptyHeartIcon}
+        alt="좋아요"
+        onClick={onLikeToggle}
+      />
+    </InfoCol>
+  </TopInfo>
+), (prevProps, nextProps) => {
+  // 공연 기본 정보가 변경되지 않았으면 리렌더링 방지
+  // 실제 값이 변경되었을 때만 리렌더링
+  if (prevProps.isLiked !== nextProps.isLiked) return false;
+  
+  const prevShow = prevProps.show;
+  const nextShow = nextProps.show;
+  
+  if (!prevShow && !nextShow) return true;
+  if (!prevShow || !nextShow) return false;
+  
+  return (
+    prevShow.title === nextShow.title &&
+    prevShow.status === nextShow.status &&
+    prevShow.poster === nextShow.poster &&
+    prevShow.startDate === nextShow.startDate &&
+    prevShow.endDate === nextShow.endDate &&
+    prevShow.runTime === nextShow.runTime &&
+    prevShow.genre === nextShow.genre
+  );
+});
+
+TopInfoSection.displayName = 'TopInfoSection';
+
+// TabContainer를 별도 컴포넌트로 분리하여 메모이제이션
+const TabSection = React.memo(({ 
+  activeTab, 
+  onTabChange 
+}: { 
+  activeTab: "sessions" | "details"; 
+  onTabChange: (tab: "sessions" | "details") => void; 
+}) => (
+  <TabContainer>
+    <Tab
+      isActive={activeTab === "sessions"}
+      onClick={() => onTabChange("sessions")}
+    >
+      회차정보
+    </Tab>
+    <TabDivider />
+    <Tab
+      isActive={activeTab === "details"}
+      onClick={() => onTabChange("details")}
+    >
+      상세정보
+    </Tab>
+  </TabContainer>
+), (prevProps, nextProps) => {
+  // activeTab이 변경되지 않았으면 리렌더링 방지
+  return prevProps.activeTab === nextProps.activeTab;
+});
+
+TabSection.displayName = 'TabSection';
 
 const PerformanceDetailPage = () => {
   const { id } = useParams();
@@ -427,7 +517,7 @@ const PerformanceDetailPage = () => {
         type,
       });
     }
-  }, [isLiked, performanceData]);
+  }, [isLiked, performanceData?.result.performance.id]);
 
   // 초기 데이터 로드 - performanceId가 변경될 때만
   useEffect(() => {
@@ -468,7 +558,20 @@ const PerformanceDetailPage = () => {
           selectedRole,
           selectedActor || undefined
         );
-        setPerformanceData(data);
+        
+        // 세션 데이터만 업데이트하고 공연 기본 정보는 유지
+        setPerformanceData((prevData) => {
+          if (!prevData) return data;
+          
+          return {
+            ...prevData,
+            result: {
+              ...prevData.result,
+              sessions: data.result.sessions,
+              roles: data.result.roles,
+            },
+          };
+        });
       } catch (err) {
         console.error("Error fetching cast data:", err);
         setError("배우 정보를 불러오는데 실패했습니다.");
@@ -528,8 +631,8 @@ const PerformanceDetailPage = () => {
     });
   }, []);
 
-  // API 데이터를 기반으로 표시할 정보 구성 최적화
-  const show = useMemo(() => {
+  // 공연 기본 정보만 메모이제이션 (세션 정보 제외)
+  const performanceInfo = useMemo(() => {
     if (!performanceData) return null;
     
     return {
@@ -542,29 +645,51 @@ const PerformanceDetailPage = () => {
       genre: performanceData.result.performance.genre,
       infoImages: performanceData.result.performance.infoImg,
       isPreferred: performanceData.result.performance.is_preferred,
-      sessions: performanceData.result.sessions.map((session) => ({
-        id: session.sessionId,
-        time: `${session.date} ${session.time}`,
-        cast: session.actors.replace(/^,\s*/, "").trim(), // 앞의 쉼표 제거
-        status:
-          session.sessionStatus === "WISH"
-            ? "liked"
-            : session.sessionStatus === "OWNED"
-            ? "owned"
-            : ("normal" as SessionStatus),
-        isSelected: session.sessionStatus === "WISH",
-      })),
-      roles: performanceData.result.roles.filter(
-        (role) => role.roleName.trim() !== ""
-      ), // 빈 역할명 필터링
     };
-  }, [performanceData]);
+  }, [
+    performanceData?.result.performance.name,
+    performanceData?.result.performance.state,
+    performanceData?.result.performance.poster,
+    performanceData?.result.performance.startDateTime,
+    performanceData?.result.performance.endDateTime,
+    performanceData?.result.performance.runTime,
+    performanceData?.result.performance.genre,
+    performanceData?.result.performance.infoImg,
+    performanceData?.result.performance.is_preferred,
+  ]);
+
+  // 역할 정보만 메모이제이션
+  const rolesInfo = useMemo(() => {
+    if (!performanceData) return [];
+    
+    return performanceData.result.roles.filter(
+      (role) => role.roleName.trim() !== ""
+    );
+  }, [performanceData?.result.roles]);
+
+  // 세션 정보만 메모이제이션
+  const sessionsInfo = useMemo(() => {
+    if (!performanceData) return [];
+    
+    return performanceData.result.sessions.map((session) => ({
+      id: session.sessionId,
+      time: `${session.date} ${session.time}`,
+      cast: session.actors.replace(/^,\s*/, "").trim(),
+      status:
+        session.sessionStatus === "WISH"
+          ? "liked"
+          : session.sessionStatus === "OWNED"
+          ? "owned"
+          : ("normal" as SessionStatus),
+      isSelected: session.sessionStatus === "WISH",
+    }));
+  }, [performanceData?.result.sessions]);
 
   // 날짜별 필터링 시 달별로 그룹화된 세션 최적화
   const groupedSessions = useMemo(() => {
-    if (!show || activeFilter !== "date") return [];
-    return groupSessionsByMonth(show.sessions);
-  }, [activeFilter, show, groupSessionsByMonth]);
+    if (!sessionsInfo || activeFilter !== "date") return [];
+    return groupSessionsByMonth(sessionsInfo);
+  }, [activeFilter, sessionsInfo, groupSessionsByMonth]);
 
   // 필터 변경 핸들러 최적화
   const handleFilterChange = useCallback((filter: "date" | "cast") => {
@@ -638,39 +763,16 @@ const PerformanceDetailPage = () => {
           message={modalConfig.message}
           type={modalConfig.type}
         />
-        <TopInfo>
-          <Poster src={show?.poster} alt={show?.title || "공연 포스터"} />
-          <InfoCol>
-            <Status>{show?.status}</Status>
-            <ShowTitle>{show?.title}</ShowTitle>
-            <OpenInfo>
-              공연기간 : {show?.startDate} ~ {show?.endDate}
-            </OpenInfo>
-            <OpenInfo>공연시간 : {show?.runTime}</OpenInfo>
-            <OpenInfo>장르 : {show?.genre}</OpenInfo>
-            <HeartIcon
-              src={isLiked ? heartIcon : emptyHeartIcon}
-              alt="좋아요"
-              onClick={handleLikeToggle}
-            />
-          </InfoCol>
-        </TopInfo>
+        <TopInfoSection
+          show={performanceInfo}
+          isLiked={isLiked}
+          onLikeToggle={handleLikeToggle}
+        />
 
-        <TabContainer>
-          <Tab
-            isActive={activeTab === "sessions"}
-            onClick={() => setActiveTab("sessions")}
-          >
-            회차정보
-          </Tab>
-          <TabDivider />
-          <Tab
-            isActive={activeTab === "details"}
-            onClick={() => setActiveTab("details")}
-          >
-            상세정보
-          </Tab>
-        </TabContainer>
+        <TabSection
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
 
         {activeTab === "sessions" && (
           <SectionContainer>
@@ -691,11 +793,11 @@ const PerformanceDetailPage = () => {
               </FilterContainer>
             </MonthHeader>
 
-            {activeFilter === "cast" && show?.roles && show.roles.length > 0 && (
+            {activeFilter === "cast" && rolesInfo && rolesInfo.length > 0 && (
               <RoleFilterContainer>
                 <RoleFilterTitle>배역 선택</RoleFilterTitle>
                 <RoleFilterButtons>
-                  {show.roles.map((role) => (
+                  {rolesInfo.map((role) => (
                     <RoleFilterButton
                       key={role.roleName}
                       isSelected={selectedRole === role.roleName}
@@ -708,11 +810,11 @@ const PerformanceDetailPage = () => {
               </RoleFilterContainer>
             )}
 
-            {activeFilter === "cast" && selectedRole && show?.roles && (
+            {activeFilter === "cast" && selectedRole && rolesInfo && (
               <RoleFilterContainer>
                 <RoleFilterTitle>배우 선택</RoleFilterTitle>
                 <RoleFilterButtons>
-                  {show.roles
+                  {rolesInfo
                     .find((role) => role.roleName === selectedRole)
                     ?.actorList.map((actor) => (
                       <RoleFilterButton
@@ -766,7 +868,7 @@ const PerformanceDetailPage = () => {
             ) : (
               // 배우별 필터링 시 기존 방식으로 표시
               <SessionList>
-                {show?.sessions && show.sessions.map((session) => (
+                {sessionsInfo && sessionsInfo.map((session) => (
                   <SessionCard
                     key={session.id}
                     time={session.time}
@@ -804,8 +906,8 @@ const PerformanceDetailPage = () => {
                     gap: "16px",
                   }}
                 >
-                  {show?.infoImages && show.infoImages.length > 0 ? (
-                    show.infoImages.map((imageUrl, index) => (
+                  {performanceInfo?.infoImages && performanceInfo.infoImages.length > 0 ? (
+                    performanceInfo.infoImages.map((imageUrl, index) => (
                       <img
                         key={index}
                         src={imageUrl}
