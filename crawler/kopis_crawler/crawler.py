@@ -80,7 +80,7 @@ class KopisCrawler:
         state = PERFORMANCE_STATE_ENUM_MAP.get(soup.find('prfstate').text.strip() if soup.find('prfstate') else None,
                                                None)
 
-        poster = self.minio.upload_webp("/poster", poster, 90, (120, 160), keep_original_ratio=False)
+        poster = self.minio.upload_webp("/poster", poster, 70, (360, 480), keep_original_ratio=False)
 
         relates = soup.find_all('relate')
         relates_data = []
