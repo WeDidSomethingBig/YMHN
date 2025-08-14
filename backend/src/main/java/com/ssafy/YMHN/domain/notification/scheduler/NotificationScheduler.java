@@ -25,7 +25,7 @@ public class NotificationScheduler {
     private final MemberRepository memberRepository;
 
     @Transactional
-    @Scheduled(cron = "0 */3 * * * *")
+    @Scheduled(cron = "0 0 8 * * *")
     public void sendScheduleNotification() {
 
         // 스케줄 조회
