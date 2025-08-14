@@ -749,9 +749,8 @@ const TicketPage = () => {
        <Modal
          isOpen={deleteModalConfig.isOpen}
          onClose={closeDeleteModal}
-         title="티켓 삭제"
-         message="예매 예정 티켓을 삭제하시겠습니까?"
-         type="warning"
+         title="관심 회차 제거"
+         message="관심 회차에서 제거하시겠습니까?"
          showConfirm={true}
          onConfirm={handleDeleteTicket}
          confirmText="삭제"
