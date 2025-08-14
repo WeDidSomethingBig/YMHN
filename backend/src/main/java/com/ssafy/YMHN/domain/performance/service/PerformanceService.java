@@ -79,7 +79,7 @@ public class PerformanceService {
                 .map(performance ->
                         PerformanceResponse.from(
                                 performance,
-                                s3Service.generatePresignedUrl(performance.getPoster())
+                                performance.getPoster()
                         )
                 )
                 .collect(Collectors.toList());
@@ -108,7 +108,7 @@ public class PerformanceService {
                 .map(performance ->
                         PerformanceResponse.from(
                                 performance,
-                                s3Service.generatePresignedUrl(performance.getPoster())
+                                performance.getPoster()
                         )
                 )
                 .collect(Collectors.toList());
@@ -242,7 +242,7 @@ public class PerformanceService {
                 .map(performance ->
                         PerformanceResponse.from(
                                 performance,
-                                s3Service.generatePresignedUrl(performance.getPoster())
+                                performance.getPoster()
                         )
                 )
                 .collect(Collectors.toList());
