@@ -5,7 +5,7 @@ import type { SessionStatus } from "../components/SessionCard";
 import { useParams, useNavigate } from "react-router-dom";
 import heartIcon from "../assets/heartIcon.svg";
 import emptyHeartIcon from "../assets/emptyHeart.svg";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   performanceService,
   type PerformanceDetailResponse,
@@ -227,8 +227,34 @@ const PerformanceDetailPage = () => {
 
   const navigate = useNavigate();
 
-  // 세션 클릭 핸들러
-  const handleSessionClick = async (
+  // 세션 상태만 업데이트하는 최적화된 함수
+  const updateSessionStatus = useCallback((sessionId: number, newStatus: "WISH" | "OWNED" | "NONE") => {
+    setPerformanceData((prevData) => {
+      if (!prevData) return prevData;
+      
+      const updatedSessions = prevData.result.sessions.map((session) =>
+        session.sessionId === sessionId
+          ? { ...session, sessionStatus: newStatus }
+          : session
+      );
+      
+      // 객체 참조가 변경된 경우에만 새 객체 생성
+      if (updatedSessions === prevData.result.sessions) {
+        return prevData;
+      }
+      
+      return {
+        ...prevData,
+        result: {
+          ...prevData.result,
+          sessions: updatedSessions,
+        },
+      };
+    });
+  }, []);
+
+  // 세션 클릭 핸들러 최적화
+  const handleSessionClick = useCallback(async (
     sessionId: number,
     currentStatus: SessionStatus
   ) => {
@@ -253,21 +279,7 @@ const PerformanceDetailPage = () => {
         await wishlistService.addToWishlist(sessionId);
 
         // 성공적으로 등록되면 로컬 상태 업데이트
-        setPerformanceData((prevData) => {
-          if (!prevData) return prevData;
-
-          return {
-            ...prevData,
-            result: {
-              ...prevData.result,
-              sessions: prevData.result.sessions.map((session) =>
-                session.sessionId === sessionId
-                  ? { ...session, sessionStatus: "WISH" }
-                  : session
-              ),
-            },
-          };
-        });
+        updateSessionStatus(sessionId, "WISH");
 
         // 성공 모달 표시
         setModalConfig({
@@ -281,21 +293,7 @@ const PerformanceDetailPage = () => {
         await wishlistService.removeFromWishlist(sessionId);
 
         // 성공적으로 삭제되면 로컬 상태 업데이트
-        setPerformanceData((prevData) => {
-          if (!prevData) return prevData;
-
-          return {
-            ...prevData,
-            result: {
-              ...prevData.result,
-              sessions: prevData.result.sessions.map((session) =>
-                session.sessionId === sessionId
-                  ? { ...session, sessionStatus: "NONE" }
-                  : session
-              ),
-            },
-          };
-        });
+        updateSessionStatus(sessionId, "NONE");
 
         // 성공 모달 표시
         setModalConfig({
@@ -339,16 +337,101 @@ const PerformanceDetailPage = () => {
     } finally {
       setUpdatingSession(null);
     }
-  };
+  }, [performanceData, updateSessionStatus]);
 
-  // 모달 닫기 핸들러
-  const handleCloseModal = () => {
+  // 모달 닫기 핸들러 최적화
+  const handleCloseModal = useCallback(() => {
     setModalConfig((prev) => ({ ...prev, isOpen: false }));
-  };
+  }, []);
 
-  // API에서 데이터 가져오기
+  // 좋아요 토글 핸들러 최적화
+  const handleLikeToggle = useCallback(async () => {
+    try {
+      // 로그인 상태 확인
+      const token = localStorage.getItem("accessToken");
+      if (!token) {
+        setModalConfig({
+          isOpen: true,
+          title: "로그인이 필요합니다",
+          message: "좋아요 기능을 사용하려면 로그인이 필요합니다.",
+          type: "error",
+        });
+        return;
+      }
+
+      // API 호출
+      await PreferenceService.togglePreference(
+        performanceData!.result.performance.id,
+        isLiked
+      );
+
+      // 성공 시 상태 업데이트
+      setIsLiked(!isLiked);
+
+      // 성공 모달 표시
+      setModalConfig({
+        isOpen: true,
+        title: isLiked ? "좋아요 취소 완료" : "좋아요 등록 완료",
+        message: isLiked
+          ? "좋아요가 취소되었습니다."
+          : "좋아요가 등록되었습니다.",
+        type: "success",
+      });
+    } catch (error: any) {
+      console.error("좋아요 작업 실패:", error);
+
+      // 에러 코드에 따른 모달 메시지 설정
+      let title = "오류 발생";
+      let message = "좋아요 작업 중 오류가 발생했습니다.";
+      let type: "success" | "error" | "warning" = "error";
+
+      if (error.response?.data) {
+        const {
+          status,
+          code,
+          message: errorMessage,
+        } = error.response.data;
+
+        if (status === 409 && code === 3004) {
+          title = "이미 등록된 공연";
+          message = "이미 좋아요가 등록된 공연입니다.";
+          type = "warning";
+        } else if (status === 404 && code === 3005) {
+          title = "존재하지 않는 공연";
+          message = "존재하지 않는 공연입니다.";
+          type = "error";
+        } else if (status === 401 && code === 3006) {
+          title = "로그인이 필요합니다";
+          message = "좋아요 기능을 사용하려면 로그인이 필요합니다.";
+          type = "error";
+        } else if (status === 500 && code === 9000) {
+          title = "서버 오류";
+          message = "내부 서버 오류가 발생했습니다.";
+          type = "error";
+        } else {
+          title = "오류 발생";
+          message =
+            errorMessage || "좋아요 작업 중 오류가 발생했습니다.";
+          type = "error";
+        }
+      } else if (error.message === "로그인이 필요합니다.") {
+        title = "로그인이 필요합니다";
+        message = "좋아요 기능을 사용하려면 로그인이 필요합니다.";
+        type = "error";
+      }
+
+      setModalConfig({
+        isOpen: true,
+        title,
+        message,
+        type,
+      });
+    }
+  }, [isLiked, performanceData]);
+
+  // 초기 데이터 로드 - performanceId가 변경될 때만
   useEffect(() => {
-    const fetchPerformanceDetail = async () => {
+    const fetchInitialData = async () => {
       if (!performanceId) {
         setError("공연 ID가 없습니다.");
         setLoading(false);
@@ -357,20 +440,9 @@ const PerformanceDetailPage = () => {
 
       try {
         setLoading(true);
-        let data: PerformanceDetailResponse;
-
-        if (activeFilter === "date") {
-          data = await performanceService.getPerformanceDetailByDate(
-            parseInt(performanceId)
-          );
-        } else {
-          data = await performanceService.getPerformanceDetailByCast(
-            parseInt(performanceId),
-            selectedRole,
-            selectedActor || undefined
-          );
-        }
-
+        const data = await performanceService.getPerformanceDetailByDate(
+          parseInt(performanceId)
+        );
         setPerformanceData(data);
         setIsLiked(data.result.performance.is_preferred);
       } catch (err) {
@@ -381,43 +453,35 @@ const PerformanceDetailPage = () => {
       }
     };
 
-    fetchPerformanceDetail();
+    fetchInitialData();
+  }, [performanceId]);
+
+  // 배우별 필터링 시에만 API 호출
+  useEffect(() => {
+    const fetchCastData = async () => {
+      if (!performanceId || activeFilter !== "cast") return;
+
+      try {
+        setLoading(true);
+        const data = await performanceService.getPerformanceDetailByCast(
+          parseInt(performanceId),
+          selectedRole,
+          selectedActor || undefined
+        );
+        setPerformanceData(data);
+      } catch (err) {
+        console.error("Error fetching cast data:", err);
+        setError("배우 정보를 불러오는데 실패했습니다.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCastData();
   }, [performanceId, activeFilter, selectedRole, selectedActor]);
 
-  // 로딩 중일 때 표시
-  if (loading) {
-    return (
-      <>
-        <HeaderNavigation onBack={() => navigate(-1)} />
-        <Container>
-          <div
-            style={{ padding: "20px", textAlign: "center", color: "#8b6852" }}
-          >
-            로딩 중...
-          </div>
-        </Container>
-      </>
-    );
-  }
-
-  // 에러가 있을 때 표시
-  if (error || !performanceData) {
-    return (
-      <>
-        <HeaderNavigation onBack={() => navigate(-1)} />
-        <Container>
-          <div
-            style={{ padding: "20px", textAlign: "center", color: "#ff6b6b" }}
-          >
-            {error || "공연 정보를 불러올 수 없습니다."}
-          </div>
-        </Container>
-      </>
-    );
-  }
-
-  // 세션을 달별로 그룹화하는 함수
-  const groupSessionsByMonth = (sessions: any[]) => {
+  // 세션을 달별로 그룹화하는 함수 최적화
+  const groupSessionsByMonth = useCallback((sessions: any[]) => {
     const grouped: { [key: string]: { title: string; sessions: any[] } } = {};
 
     sessions.forEach((session) => {
@@ -462,58 +526,106 @@ const PerformanceDetailPage = () => {
       const dateB = new Date(b.sessions[0].time);
       return dateA.getTime() - dateB.getTime();
     });
-  };
+  }, []);
 
-  // API 데이터를 기반으로 표시할 정보 구성
-  const show = {
-    title: performanceData.result.performance.name,
-    status: performanceData.result.performance.state,
-    poster: performanceData.result.performance.poster,
-    startDate: performanceData.result.performance.startDateTime,
-    endDate: performanceData.result.performance.endDateTime,
-    runTime: performanceData.result.performance.runTime,
-    genre: performanceData.result.performance.genre,
-    infoImages: performanceData.result.performance.infoImg,
-    isPreferred: performanceData.result.performance.is_preferred,
-    sessions: performanceData.result.sessions.map((session) => ({
-      id: session.sessionId,
-      time: `${session.date} ${session.time}`,
-      cast: session.actors.replace(/^,\s*/, "").trim(), // 앞의 쉼표 제거
-      status:
-        session.sessionStatus === "WISH"
-          ? "liked"
-          : session.sessionStatus === "OWNED"
-          ? "owned"
-          : ("normal" as SessionStatus),
-      isSelected: session.sessionStatus === "WISH",
-    })),
-    roles: performanceData.result.roles.filter(
-      (role) => role.roleName.trim() !== ""
-    ), // 빈 역할명 필터링
-  };
+  // API 데이터를 기반으로 표시할 정보 구성 최적화
+  const show = useMemo(() => {
+    if (!performanceData) return null;
+    
+    return {
+      title: performanceData.result.performance.name,
+      status: performanceData.result.performance.state,
+      poster: performanceData.result.performance.poster,
+      startDate: performanceData.result.performance.startDateTime,
+      endDate: performanceData.result.performance.endDateTime,
+      runTime: performanceData.result.performance.runTime,
+      genre: performanceData.result.performance.genre,
+      infoImages: performanceData.result.performance.infoImg,
+      isPreferred: performanceData.result.performance.is_preferred,
+      sessions: performanceData.result.sessions.map((session) => ({
+        id: session.sessionId,
+        time: `${session.date} ${session.time}`,
+        cast: session.actors.replace(/^,\s*/, "").trim(), // 앞의 쉼표 제거
+        status:
+          session.sessionStatus === "WISH"
+            ? "liked"
+            : session.sessionStatus === "OWNED"
+            ? "owned"
+            : ("normal" as SessionStatus),
+        isSelected: session.sessionStatus === "WISH",
+      })),
+      roles: performanceData.result.roles.filter(
+        (role) => role.roleName.trim() !== ""
+      ), // 빈 역할명 필터링
+    };
+  }, [performanceData]);
 
-  // 날짜별 필터링 시 달별로 그룹화된 세션
-  const groupedSessions =
-    activeFilter === "date" ? groupSessionsByMonth(show.sessions) : [];
+  // 날짜별 필터링 시 달별로 그룹화된 세션 최적화
+  const groupedSessions = useMemo(() => {
+    if (!show || activeFilter !== "date") return [];
+    return groupSessionsByMonth(show.sessions);
+  }, [activeFilter, show, groupSessionsByMonth]);
 
-  const handleFilterChange = (filter: "date" | "cast") => {
+  // 필터 변경 핸들러 최적화
+  const handleFilterChange = useCallback((filter: "date" | "cast") => {
+    // 같은 필터를 다시 클릭하는 경우 무시
+    if (activeFilter === filter) return;
+    
     setActiveFilter(filter);
-    setSelectedRole("");
-    setSelectedActor("");
-  };
+    
+    // 배우별 필터로 변경할 때만 상태 초기화
+    if (filter === "cast") {
+      setSelectedRole("");
+      setSelectedActor("");
+    }
+  }, [activeFilter]);
 
-  const handleRoleSelect = (roleName: string) => {
+  // 역할 선택 핸들러 최적화
+  const handleRoleSelect = useCallback((roleName: string) => {
     if (selectedRole === roleName) {
       setSelectedRole("");
     } else {
       setSelectedRole(roleName);
     }
     setSelectedActor("");
-  };
+  }, [selectedRole]);
 
-  const handleActorSelect = (actorName: string) => {
+  // 배우 선택 핸들러 최적화
+  const handleActorSelect = useCallback((actorName: string) => {
     setSelectedActor(actorName);
-  };
+  }, []);
+
+  // 로딩 중일 때 표시
+  if (loading) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div
+            style={{ padding: "20px", textAlign: "center", color: "#8b6852" }}
+          >
+            로딩 중...
+          </div>
+        </Container>
+      </>
+    );
+  }
+
+  // 에러가 있을 때 표시
+  if (error || !performanceData) {
+    return (
+      <>
+        <HeaderNavigation onBack={() => navigate(-1)} />
+        <Container>
+          <div
+            style={{ padding: "20px", textAlign: "center", color: "#ff6b6b" }}
+          >
+            {error || "공연 정보를 불러올 수 없습니다."}
+          </div>
+        </Container>
+      </>
+    );
+  }
 
   return (
     <>
@@ -527,101 +639,19 @@ const PerformanceDetailPage = () => {
           type={modalConfig.type}
         />
         <TopInfo>
-          <Poster src={show.poster} alt={show.title} />
+          <Poster src={show?.poster} alt={show?.title || "공연 포스터"} />
           <InfoCol>
-            <Status>{show.status}</Status>
-            <ShowTitle>{show.title}</ShowTitle>
+            <Status>{show?.status}</Status>
+            <ShowTitle>{show?.title}</ShowTitle>
             <OpenInfo>
-              공연기간 : {show.startDate} ~ {show.endDate}
+              공연기간 : {show?.startDate} ~ {show?.endDate}
             </OpenInfo>
-            <OpenInfo>공연시간 : {show.runTime}</OpenInfo>
-            <OpenInfo>장르 : {show.genre}</OpenInfo>
+            <OpenInfo>공연시간 : {show?.runTime}</OpenInfo>
+            <OpenInfo>장르 : {show?.genre}</OpenInfo>
             <HeartIcon
               src={isLiked ? heartIcon : emptyHeartIcon}
               alt="좋아요"
-              onClick={async () => {
-                try {
-                  // 로그인 상태 확인
-                  const token = localStorage.getItem("accessToken");
-                  if (!token) {
-                    setModalConfig({
-                      isOpen: true,
-                      title: "로그인이 필요합니다",
-                      message: "좋아요 기능을 사용하려면 로그인이 필요합니다.",
-                      type: "error",
-                    });
-                    return;
-                  }
-
-                  // API 호출
-                  await PreferenceService.togglePreference(
-                    performanceData.result.performance.id,
-                    isLiked
-                  );
-
-                  // 성공 시 상태 업데이트
-                  setIsLiked(!isLiked);
-
-                  // 성공 모달 표시
-                  setModalConfig({
-                    isOpen: true,
-                    title: isLiked ? "좋아요 취소 완료" : "좋아요 등록 완료",
-                    message: isLiked
-                      ? "좋아요가 취소되었습니다."
-                      : "좋아요가 등록되었습니다.",
-                    type: "success",
-                  });
-                } catch (error: any) {
-                  console.error("좋아요 작업 실패:", error);
-
-                  // 에러 코드에 따른 모달 메시지 설정
-                  let title = "오류 발생";
-                  let message = "좋아요 작업 중 오류가 발생했습니다.";
-                  let type: "success" | "error" | "warning" = "error";
-
-                  if (error.response?.data) {
-                    const {
-                      status,
-                      code,
-                      message: errorMessage,
-                    } = error.response.data;
-
-                    if (status === 409 && code === 3004) {
-                      title = "이미 등록된 공연";
-                      message = "이미 좋아요가 등록된 공연입니다.";
-                      type = "warning";
-                    } else if (status === 404 && code === 3005) {
-                      title = "존재하지 않는 공연";
-                      message = "존재하지 않는 공연입니다.";
-                      type = "error";
-                    } else if (status === 401 && code === 3006) {
-                      title = "로그인이 필요합니다";
-                      message = "좋아요 기능을 사용하려면 로그인이 필요합니다.";
-                      type = "error";
-                    } else if (status === 500 && code === 9000) {
-                      title = "서버 오류";
-                      message = "내부 서버 오류가 발생했습니다.";
-                      type = "error";
-                    } else {
-                      title = "오류 발생";
-                      message =
-                        errorMessage || "좋아요 작업 중 오류가 발생했습니다.";
-                      type = "error";
-                    }
-                  } else if (error.message === "로그인이 필요합니다.") {
-                    title = "로그인이 필요합니다";
-                    message = "좋아요 기능을 사용하려면 로그인이 필요합니다.";
-                    type = "error";
-                  }
-
-                  setModalConfig({
-                    isOpen: true,
-                    title,
-                    message,
-                    type,
-                  });
-                }
-              }}
+              onClick={handleLikeToggle}
             />
           </InfoCol>
         </TopInfo>
@@ -661,7 +691,7 @@ const PerformanceDetailPage = () => {
               </FilterContainer>
             </MonthHeader>
 
-            {activeFilter === "cast" && show.roles.length > 0 && (
+            {activeFilter === "cast" && show?.roles && show.roles.length > 0 && (
               <RoleFilterContainer>
                 <RoleFilterTitle>배역 선택</RoleFilterTitle>
                 <RoleFilterButtons>
@@ -678,7 +708,7 @@ const PerformanceDetailPage = () => {
               </RoleFilterContainer>
             )}
 
-            {activeFilter === "cast" && selectedRole && (
+            {activeFilter === "cast" && selectedRole && show?.roles && (
               <RoleFilterContainer>
                 <RoleFilterTitle>배우 선택</RoleFilterTitle>
                 <RoleFilterButtons>
@@ -736,7 +766,7 @@ const PerformanceDetailPage = () => {
             ) : (
               // 배우별 필터링 시 기존 방식으로 표시
               <SessionList>
-                {show.sessions.map((session) => (
+                {show?.sessions && show.sessions.map((session) => (
                   <SessionCard
                     key={session.id}
                     time={session.time}
@@ -774,7 +804,7 @@ const PerformanceDetailPage = () => {
                     gap: "16px",
                   }}
                 >
-                  {show.infoImages && show.infoImages.length > 0 ? (
+                  {show?.infoImages && show.infoImages.length > 0 ? (
                     show.infoImages.map((imageUrl, index) => (
                       <img
                         key={index}
