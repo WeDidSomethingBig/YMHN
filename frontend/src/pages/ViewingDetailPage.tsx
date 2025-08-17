@@ -186,8 +186,9 @@ interface EventData {
 
 const ViewingDetailPage = () => {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { viewingId } = useParams(); // 라우팅 파라미터 이름을 viewingId로 변경
   const { isLoggedIn } = useAuth();
+  
   const [ticketData, setTicketData] = useState<TicketData[]>(initialTicketData);
   const [eventData, setEventData] = useState<EventData>({
     performanceTitle: "",
@@ -248,13 +249,14 @@ const ViewingDetailPage = () => {
   // 페이지 로드 시 데이터 가져오기
   useEffect(() => {
     fetchViewingData();
-  }, [id]);
+  }, [viewingId]);
 
   const fetchViewingData = async () => {
     setIsLoading(true);
     try {
+      
       const performanceSchedule = await myCalApiClient.getPerformanceSchedule(
-        Number(id)
+        Number(viewingId)
       );
 
       // API에서 받은 실제 데이터로 화면 구성

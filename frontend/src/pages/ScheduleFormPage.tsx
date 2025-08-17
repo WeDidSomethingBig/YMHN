@@ -359,6 +359,11 @@ const ScheduleFormPage = () => {
   // 모달 닫기 핸들러
   const handleCloseModal = () => {
     setModalConfig((prev) => ({ ...prev, isOpen: false }));
+    
+    // 성공 모달인 경우 이전 페이지로 이동
+    if (modalConfig.type === "success") {
+      navigate(-1);
+    }
   };
 
   return (

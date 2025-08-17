@@ -16,7 +16,7 @@ export interface ApiResponseMsg {
 }
 
 export interface Schedule {
-  scheduleId: number;
+  scheduleId: number | string; // API에서 문자열로 올 수 있으므로 union 타입으로 변경
   type: string;
   date: string;
   time: string;
@@ -50,7 +50,7 @@ export interface ticket {
 }
 
 export interface PerformanceSchedule {
-  scheduleId: number;
+  scheduleId: number | string; // API에서 문자열로 올 수 있으므로 union 타입으로 변경
   type: string;
   date: string;
   time: string;
@@ -164,7 +164,7 @@ class ApiClient {
 
   // 공연 일정 조회
   async getPerformanceSchedule(
-    scheduleId: number
+    scheduleId: number | string
   ): Promise<PerformanceSchedule> {
     const response: AxiosResponse<ApiResponse<PerformanceSchedule>> =
       await this.client.get(`/schedules/performance/${scheduleId}`);

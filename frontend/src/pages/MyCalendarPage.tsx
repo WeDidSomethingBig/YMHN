@@ -366,29 +366,37 @@ const generateMonthData = async (year: number, month: number) => {
 
 // API에서 받은 Schedule[]을 sampleSchedules 형태로 변환하는 함수
 const convertSchedules = (scheduleList: Schedule[]) => {
-  return (
-    scheduleList.map((schedule) => ({
-      id: schedule.scheduleId,
-      time: schedule.time,
-      title: schedule.content,
-      subtitle: schedule.casts || "", // subtitle 속성 추가
-      type: schedule.type,
-      casts: schedule.casts || "",
-      content: schedule.content,
-      note: schedule.note || "",
-      sessionId: schedule.sessionId,
-      roundId: schedule.roundId,
-      action: schedule.type,
-      actionColor:
-        schedule.type === "티켓팅"
-          ? "#FF6B6B"
-          : schedule.type === "관람"
-          ? "#A259FF"
-          : schedule.type === "양도"
-          ? "#8B8B8B"
-          : "", // 개인일 때는 빈 문자열
-    })) || []
-  );
+  
+  const result = scheduleList.map((schedule) => {
+    const convertedId = Number(schedule.scheduleId);
+    
+         const convertedSchedule = {
+       id: convertedId,
+       scheduleId: convertedId, // scheduleId도 추가하여 원본 데이터 유지
+       time: schedule.time,
+       title: schedule.content,
+       subtitle: schedule.casts || "", // subtitle 속성 추가
+       type: schedule.type,
+       casts: schedule.casts || "",
+       content: schedule.content,
+       note: schedule.note || "",
+       sessionId: schedule.sessionId,
+       roundId: schedule.roundId,
+       action: schedule.type,
+       actionColor:
+         schedule.type === "티켓팅"
+           ? "#FF6B6B"
+           : schedule.type === "관람"
+           ? "#A259FF"
+           : schedule.type === "양도"
+           ? "#8B8B8B"
+           : "", // 개인일 때는 빈 문자열
+     };
+    
+    return convertedSchedule;
+  }) || [];
+  
+  return result;
 };
 
 // 동적으로 주 데이터를 생성하는 함수
@@ -673,6 +681,7 @@ const MyCalendarPage = () => {
   };
 
   const handleScheduleItemClick = (schedule: any) => {
+    
     if (schedule.action === "티켓팅") {
       navigate("/ticketing/" + schedule.roundId);
     } else if (schedule.action === "양도") {
