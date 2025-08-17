@@ -204,10 +204,11 @@ public class ScheduleService {
                     builder.performanceId(schedule.getSession().getPerformance().getId().toString());
 
                     // poster 정보 추가 (infoImg의 첫 번째 이미지를 poster로 사용)
-
+                    // S3 서비스를 통해 완전한 URL로 변환
                     List<String> infoImages = schedule.getSession().getPerformance().getInfoImg();
                     if (infoImages != null && !infoImages.isEmpty()) {
-                        builder.poster(infoImages.get(0));
+                        String posterUrl = s3Service.generatePresignedUrl(infoImages.get(0));
+                        builder.poster(posterUrl);
                     }
                 }
             }
