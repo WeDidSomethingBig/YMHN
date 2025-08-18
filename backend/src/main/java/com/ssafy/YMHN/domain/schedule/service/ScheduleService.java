@@ -205,9 +205,9 @@ public class ScheduleService {
 
                     // poster 정보 추가 (infoImg의 첫 번째 이미지를 poster로 사용)
                     // S3 서비스를 통해 완전한 URL로 변환
-                    List<String> infoImages = schedule.getSession().getPerformance().getInfoImg();
-                    if (infoImages != null && !infoImages.isEmpty()) {
-                        String posterUrl = s3Service.generatePresignedUrl(infoImages.get(0));
+                    String poster = schedule.getSession().getPerformance().getPoster();
+                    if (poster != null && !poster.isEmpty()) {
+                        String posterUrl = s3Service.generatePresignedUrl(poster);
                         builder.poster(posterUrl);
                     }
                 }
