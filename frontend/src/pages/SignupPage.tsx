@@ -185,6 +185,68 @@ const SignupButton = styled.button`
   }
 `;
 
+// 성공 모달 스타일
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+`;
+
+const ModalContent = styled.div`
+  background: ${theme.colors.background};
+  border-radius: ${theme.borderRadius.lg};
+  padding: 2rem;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+`;
+
+const ModalTitle = styled.h2`
+  font-family: ${theme.fonts.primary};
+  font-weight: ${theme.fontWeights.bold};
+  font-size: ${theme.fontSizes.xl};
+  color: #8b6852;
+  margin-bottom: 1rem;
+`;
+
+const ModalMessage = styled.p`
+  font-family: ${theme.fonts.primary};
+  font-weight: ${theme.fontWeights.medium};
+  font-size: ${theme.fontSizes.base};
+  color: ${theme.colors.text.primary};
+  margin-bottom: 2rem;
+  line-height: 1.5;
+`;
+
+const ModalButton = styled.button`
+  background: #8b6852;
+  color: ${theme.colors.background};
+  border: none;
+  border-radius: ${theme.borderRadius.md};
+  padding: 12px 24px;
+  font-family: ${theme.fonts.primary};
+  font-weight: ${theme.fontWeights.semibold};
+  font-size: ${theme.fontSizes.base};
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #7a5a42;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+`;
+
 const SignupPage = () => {
   const navigate = useNavigate();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -211,6 +273,9 @@ const SignupPage = () => {
   const [emailChecked, setEmailChecked] = useState(false);
   const [emailAvailable, setEmailAvailable] = useState(false);
   const [emailCheckMessage, setEmailCheckMessage] = useState("");
+
+  // 성공 모달 상태 추가
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const [errors, setErrors] = useState({
     name: "",
@@ -284,11 +349,15 @@ const SignupPage = () => {
         number: phone, // phone을 number로 매핑
       };
 
+      console.log("🚀 회원가입 시도:", signupData);
       const response = await signupApi(signupData);
+      console.log("📡 회원가입 응답:", response);
 
-      if (response.status === "201 CREATED") {
-        // 회원가입 성공 시 로그인 페이지로 이동
-        navigate("/login");
+      // 응답 구조 확인 및 성공 판단
+      if (response.status === "SUCCESS" && response.result === "CREATED") {
+        console.log("✅ 회원가입 성공! 모달 표시");
+        // 회원가입 성공 시 성공 모달 표시
+        setShowSuccessModal(true);
       } else {
         console.error("⚠️ 회원가입 실패:", response);
         setErrors((prev) => ({ ...prev, email: "회원가입에 실패했습니다." }));
@@ -308,6 +377,12 @@ const SignupPage = () => {
         setErrors((prev) => ({ ...prev, email: "회원가입 중 오류가 발생했습니다." }));
       }
     }
+  };
+
+  // 성공 모달에서 로그인 페이지로 이동하는 함수
+  const handleSuccessModalConfirm = () => {
+    setShowSuccessModal(false);
+    navigate("/login");
   };
 
   const handleEmailCheck = async () => {
@@ -603,6 +678,22 @@ const SignupPage = () => {
           <SignupButton onClick={handleSignup}>SIGN UP</SignupButton>
         </FormContainer>
       </ContentContainer>
+
+      {/* 성공 모달 */}
+      {showSuccessModal && (
+        <ModalOverlay>
+          <ModalContent>
+            <ModalTitle>🎉 회원가입 완료!</ModalTitle>
+            <ModalMessage>
+              환영합니다! 회원가입이 성공적으로 완료되었습니다.<br />
+              이제 로그인하여 서비스를 이용해보세요.
+            </ModalMessage>
+            <ModalButton onClick={handleSuccessModalConfirm}>
+              로그인하기
+            </ModalButton>
+          </ModalContent>
+        </ModalOverlay>
+      )}
     </SignupContainer>
   );
 };
